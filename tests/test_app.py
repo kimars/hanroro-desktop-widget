@@ -304,3 +304,25 @@ def test_clock_controls_update_live_without_resetting_layout(program):
     assert clock.property('strokeWidth')==1
     panel.clock_time.setChecked(False);assert not clock.isVisible()
     assert p.store.data['widgets']==before
+
+def test_settings_reentrant_open_before_memo_creation_is_coalesced(program,monkeypatch):
+    from panels import Settings
+    p=program;original=Settings.layout_page;seen=[]
+    def during_build(panel):
+        assert p.bridge._settings is None
+        assert not hasattr(panel,'memo')
+        p.settings(5);panel.show_section(5);seen.append(panel)
+        original(panel)
+    monkeypatch.setattr(Settings,'layout_page',during_build)
+    p.settings(0);QTest.qWait(20)
+    assert len(seen)==1 and p.bridge._settings is seen[0]
+    assert hasattr(p.bridge._settings,'memo') and p.bridge._settings.stack.currentIndex()==5
+
+def test_failed_settings_construction_does_not_publish_partial_panel(program,monkeypatch):
+    from panels import Settings
+    original=Settings.notes
+    monkeypatch.setattr(Settings,'notes',lambda _:(_ for _ in ()).throw(ValueError('fixture failure')))
+    with pytest.raises(ValueError,match='fixture failure'):program.settings(0)
+    assert program.bridge._settings is None and not program._opening_settings
+    monkeypatch.setattr(Settings,'notes',original);QTest.qWait(10);program.settings(0)
+    assert program.bridge._settings.memo is not None

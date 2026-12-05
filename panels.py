@@ -73,7 +73,7 @@ class DatePickerButton(QPushButton):
 
 class Settings(QDialog):
     def __init__(self,bridge,app):
-        super().__init__();self.b=bridge;self.app=app;bridge._settings=self;app.setStyle(QStyleFactory.create('Fusion'))
+        super().__init__();self.b=bridge;self.app=app;self._ready=False;self._deferred_section=None;app.setStyle(QStyleFactory.create('Fusion'))
         self.setFont(settings_font());self.setObjectName('settingsWindow');self.setWindowTitle('한로로 바탕화면 위젯');g=app.primaryScreen().availableGeometry()
         self.setMinimumSize(min(960,g.width()-24),min(640,g.height()-24));self.resize(min(1220,g.width()-48),min(840,g.height()-48));self.setStyleSheet(STYLE)
         self.task_state_timer=QTimer(self);self.task_state_timer.setSingleShot(True);self.task_state_timer.setInterval(300);self.task_state_timer.timeout.connect(self.b.refresh_state)
@@ -83,10 +83,18 @@ class Settings(QDialog):
         for text,glyph in [('시작 · 화면','home'),('배경','image'),('위젯','settings'),('바로가기','app'),('가구 · 사진','room'),('업데이트','download')]:self.nav.addItem(QListWidgetItem(icon(glyph,True),text))
         left.addWidget(self.nav,1);root.addWidget(side)
         self.stack=QStackedWidget();root.addWidget(self.stack,1)
-        self.general();self.media();self.layout_page();self.music();self.shortcuts();self.notes();self.backups();self.extras();self.room();self.update_page()
-        self.nav_routes=[0,1,2,4,8,9]
-        self.nav.currentRowChanged.connect(lambda i:self.stack.setCurrentIndex(self.nav_routes[i]) if i>=0 else None);self.nav.setCurrentRow(0)
-        self.b.stateChanged.connect(self.refresh_theme);self.b.mediaImported.connect(self.imported_background);self.refresh_theme()
+        try:
+            self.general();self.media();self.layout_page();self.music();self.shortcuts();self.notes();self.backups();self.extras();self.room();self.update_page()
+            self.nav_routes=[0,1,2,4,8,9]
+            self.nav.currentRowChanged.connect(lambda i:self.stack.setCurrentIndex(self.nav_routes[i]) if i>=0 else None)
+            self.nav.itemClicked.connect(lambda item:self.stack.setCurrentIndex(self.nav_routes[self.nav.row(item)]))
+            self.nav.setCurrentRow(0)
+            self.b.stateChanged.connect(self.refresh_theme);self.b.mediaImported.connect(self.imported_background);self.refresh_theme()
+        except Exception:
+            self.close();self.deleteLater();raise
+        self._ready=True;bridge._settings=self
+        if self._deferred_section is not None:
+            target=self._deferred_section;self._deferred_section=None;QTimer.singleShot(0,lambda:self.show_section(target))
     def imported_background(self):
         self.mode.blockSignals(True);self.mode.setCurrentIndex(1 if self.b.store.data['backgroundMode']=='video' else 0);self.mode.blockSignals(False)
         self.wallpaper_rotation.blockSignals(True);self.wallpaper_rotation.setChecked(self.b.store.data['wallpaperRotation']);self.wallpaper_rotation.blockSignals(False);self.refresh_wallpaper_list();self.refresh_wallpaper_preview()
@@ -98,7 +106,8 @@ class Settings(QDialog):
             for glyph,b in self.icon_buttons.items():b.setIcon(icon(glyph,dark))
         if hasattr(self,'link_list'):self.link_list.viewport().update()
     def open_page(self,index):
-        self.nav.setCurrentRow(self.nav_routes.index(index) if index in self.nav_routes else -1)
+        parent={3:2,5:2,6:0,7:2}.get(index,index)
+        self.nav.blockSignals(True);self.nav.setCurrentRow(self.nav_routes.index(parent) if parent in self.nav_routes else 0);self.nav.blockSignals(False)
         self.stack.setCurrentIndex(index)
     def add(self,w):self.stack.addWidget(w)
     def general(self):
@@ -623,6 +632,7 @@ class Settings(QDialog):
             self.b.store.import_scene(path);self.b.features_controller.reload();self.b.room_changed();self.b.media.select(self.b.store.data.get('mediaSource',''));self.b._photo_index=0;self.b.set_slide_timer();self.b.changed();self.b.photoChanged.emit();self.b.musicChanged.emit();self.close();self.deleteLater();self.b._settings=None
         except Exception as e:QMessageBox.warning(self,'가져오기 실패',str(e))
     def show_section(self,index):
+        if not self._ready:self._deferred_section=index;return
         self.refresh_photos();self.refresh_music();self.refresh_tasks();self.refresh_events()
         self.memo.blockSignals(True);self.memo.setPlainText(self.b.store.data['memo']);self.memo.blockSignals(False)
         for key,check in self.widget_checks.items():

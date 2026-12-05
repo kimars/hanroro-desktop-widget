@@ -10,7 +10,17 @@ app=QApplication([])
 with tempfile.TemporaryDirectory() as directory:
     p=Program(app,SimpleNamespace(data_dir=directory,render=None,smoke_run=False,preview=True))
     try:
-        p.settings(2);panel=p.bridge._settings;root=p.preview.rootObject();clock=root.findChild(QObject,'clockTime')
+        from panels import Settings
+        original=Settings.layout_page
+        def early_open(panel):
+            assert p.bridge._settings is None and not hasattr(panel,'memo')
+            p.settings(2);panel.show_section(2);original(panel)
+        Settings.layout_page=early_open
+        try:p.settings(2)
+        finally:Settings.layout_page=original
+        panel=p.bridge._settings;assert panel.memo is not None
+        print('Packaged settings: early/repeated open before memo creation passed.',flush=True)
+        root=p.preview.rootObject();clock=root.findChild(QObject,'clockTime')
         panel.clock_period.setCurrentIndex(2);panel.clock_seconds.setChecked(True);panel.clock_format.setCurrentIndex(1);root.setProperty('now',QDateTime(QDate(2026,12,5),QTime(13,30,20)));assert clock.property('text')=='1시 30분 20초'
         panel.clock_outline.setChecked(True);from PySide6.QtQml import QQmlExpression,QQmlEngine
         assert clock.property('strokeWidth')==1

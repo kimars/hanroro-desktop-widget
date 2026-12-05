@@ -134,10 +134,21 @@ class Program:
         self.tray.setContextMenu(menu);self.tray.activated.connect(lambda reason:self.settings(0) if reason in (QSystemTrayIcon.ActivationReason.Trigger,QSystemTrayIcon.ActivationReason.DoubleClick) else None);self.tray.show()
     def toggle_pause(self):self.manual_pause=not getattr(self,'manual_pause',False);self.bridge.set_paused(self.manual_pause)
     def settings(self,section):
-        if not self.bridge._settings:
-            self.settings_panel=Settings(self.bridge,self.app)
-        else:self.settings_panel=self.bridge._settings
-        self.settings_panel.show_section(section)
+        # Qt may deliver tray/IPC requests while widgets/fonts are being created.
+        if getattr(self,'_opening_settings',False):
+            self._pending_settings_section=section;return
+        self._opening_settings=True
+        try:
+            panel=self.bridge._settings
+            if panel is None:panel=Settings(self.bridge,self.app)
+            self.settings_panel=panel
+            target=getattr(self,'_pending_settings_section',None)
+            self._pending_settings_section=None
+            panel.show_section(section if target is None else target)
+        except Exception:
+            self._pending_settings_section=None;raise
+        finally:
+            self._opening_settings=False
     def show_preview(self):
         if self.bridge.desktop:self.leave_desktop()
         if self.preview:self.preview.show();self.preview.raise_();self.preview.requestActivate()
