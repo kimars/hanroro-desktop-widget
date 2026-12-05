@@ -1,8 +1,8 @@
 {
   "repository": "kimars/hanroro-desktop-widget",
-  "version": "1.7.7",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.7.7/HanroroWidget_Setup_x64.exe",
-  "size": 102784581,
-  "sha256": "18d472490489810f067186a360cbf20d4b83190f6c2b591222fd94a09158ba1a",
-  "notes": "## 한로로 바탕화면 위젯 1.7.7\n\n- 설정창 초기화 도중 다시 열기 요청이 들어올 때 아직 만들어지지 않은 메모 입력칸에 접근할 수 있는 문제를 수정했습니다.\n- 모든 설정 페이지를 만든 뒤에만 설정창을 공유하도록 변경했습니다.\n- 초기화가 중단되면 미완성 창을 정리하고 다시 열 수 있도록 수정했습니다.\n- 메모·음악 등 하위 설정 페이지가 첫 화면으로 돌아가는 문제를 수정했습니다.\n\n기존 시계·사진 전환 기능과 사용자 설정은 유지됩니다. 기존 설치 위에 설치할 수 있습니다.\n"
+  "version": "1.7.8",
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.7.8/HanroroWidget_Setup_x64.exe",
+  "size": 102786504,
+  "sha256": "096e4bba22c060efcb8da3a60a12d7bc84b5838f500656d41439eae3287a096d",
+  "notes": "## 한로로 바탕화면 위젯 1.7.8\n\n- 한국어 Windows에서 CP949 디코딩 오류로 설정창이 열리지 않던 문제를 수정했습니다.\n- 실행 EXE에 필요한 시작 도우미 파일 누락을 수정했습니다.\n- 자동 확인 중에 수동 업데이트 확인을 누르면 새 확인 요청을 실행합니다.\n- 업데이트 정보의 캐시를 갱신하고 실행 중인 앱의 버전·위치를 확인할 수 있게 했습니다.\n- 앱 EXE의 Windows 파일 버전도 실제 배포 버전과 일치하도록 수정했습니다.\n- UTF-8 모드를 끈 CP949 환경과 최종 설치 파일의 실제 EXE 실행을 배포 전 검사에 추가했습니다.\n\n기존 설정과 메모는 유지됩니다. 설치 후 시작 메뉴의 ‘한로로 바탕화면 위젯’으로 실행해주세요.\n"
 }
