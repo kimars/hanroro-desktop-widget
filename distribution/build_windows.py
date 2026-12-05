@@ -2,7 +2,7 @@ import shutil
 """Reproducible per-user runtime and installer build on Windows CI."""
 from pathlib import Path
 import hashlib,subprocess,sys,urllib.request,zipfile,os
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 WORK=ROOT/'build-ci';RUNTIME=WORK/'python';PAYLOAD=WORK/'HanroroWidget'
 if sys.platform!='win32':raise SystemExit('Windows build required')
 required=[ROOT/'assets/ui/update-character.png',ROOT/'assets/loop.mp4',*[ROOT/'assets/photos'/('photo'+str(i)+'.jpg') for i in [1,2,3,4,6]]]

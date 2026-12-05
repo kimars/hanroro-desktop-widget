@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 env:
   PYTHONUTF8: '1'
-  HANRORO_BUILD_PIPELINE: '5'
+  HANRORO_BUILD_PIPELINE: '6'
 permissions:
   contents: write
 concurrency:

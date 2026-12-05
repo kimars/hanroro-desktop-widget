@@ -1,8 +1,8 @@
 from pathlib import Path
 import shutil,pefile,hashlib,json
-import argparse
+import argparse,sys
 parser=argparse.ArgumentParser();parser.add_argument('--runtime',required=True);parser.add_argument('--output',required=True);parser.add_argument('--launcher',required=True);args=parser.parse_args()
-SOURCE=Path(__file__).resolve().parents[1];PYTHON=Path(args.runtime).resolve();SITE=PYTHON/'Lib/site-packages'
+SOURCE=Path(__file__).resolve().parents[1];sys.path.insert(0,str(SOURCE));PYTHON=Path(args.runtime).resolve();SITE=PYTHON/'Lib/site-packages'
 OUT=Path(args.output).resolve();CORE=OUT/'_internal';DEST=CORE/'Lib/site-packages';DEST.mkdir(parents=True,exist_ok=True)
 
 def copy(src,dst):dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
