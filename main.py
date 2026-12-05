@@ -37,6 +37,7 @@ from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
 from PySide6.QtQuick import QQuickView
 from PySide6.QtNetwork import QLocalServer,QLocalSocket
 from state import Store
+from release_info import VERSION
 from backend import Bridge
 import clock_item
 from panels import Settings
@@ -98,6 +99,11 @@ class Program:
         notice=self.preview.rootObject().findChild(QObject,'updateAnnouncement')
         if notice is None or not notice.property('characterReady'):
             self.errors.append('Update character did not load in the packaged application')
+        try:
+            self.settings(0)
+            if self.bridge._settings.memo is None:self.errors.append('Memo editor missing')
+        except Exception as error:self.errors.append('Settings startup: '+str(error))
+        print('Packaged settings startup:',not bool(self.errors),flush=True)
         print('Packaged update character ready:',not bool(self.errors),flush=True)
         self.app.exit(1 if self.errors else 0)
     def auto_check_updates(self):
@@ -129,7 +135,7 @@ class Program:
     def pick_screen(self):return next((s for s in self.app.screens() if s.name()==self.store.data['screen']),self.app.primaryScreen())
     def make_tray(self):
         if self.args.render or self.args.smoke_run or not QSystemTrayIcon.isSystemTrayAvailable():return
-        self.tray=QSystemTrayIcon(QIcon(str(ROOT/'assets/icon.ico')),self.app);self.tray.setToolTip('한로로 바탕화면 위젯')
+        self.tray=QSystemTrayIcon(QIcon(str(ROOT/'assets/icon.ico')),self.app);self.tray.setToolTip('한로로 바탕화면 위젯 · '+VERSION)
         self.tray_menu=QMenu();menu=self.tray_menu;menu.addAction('설정',lambda:self.settings(0));menu.addAction('업데이트 확인',lambda:(self.settings(9),self.bridge.updates.check()));menu.addAction('배치 편집',self.bridge.toggleEdit);menu.addAction('바탕화면에 적용',self.desktop);menu.addAction('미리보기',self.show_preview);menu.addSeparator();menu.addAction('애니메이션 일시 정지',self.toggle_pause);menu.addAction('종료',self.app.quit)
         self.tray.setContextMenu(menu);self.tray.activated.connect(lambda reason:self.settings(0) if reason in (QSystemTrayIcon.ActivationReason.Trigger,QSystemTrayIcon.ActivationReason.DoubleClick) else None);self.tray.show()
     def toggle_pause(self):self.manual_pause=not getattr(self,'manual_pause',False);self.bridge.set_paused(self.manual_pause)
@@ -301,7 +307,7 @@ def main():
     try:handlers.append(logging.FileHandler(Path(sys.executable).parent/'app.log' if getattr(sys,'frozen',False) else ROOT/'app.log',encoding='utf-8'))
     except OSError:pass
     logging.basicConfig(handlers=handlers,level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s',force=True)
-    logging.info('Startup PID=%s data=%s software=%s',os.getpid(),data_dir,os.environ.get('HANRORO_SOFTWARE','0'))
+    logging.info('Startup version=%s exe=%s entry=%s PID=%s data=%s software=%s',VERSION,sys.executable,str(ROOT/'main.py'),os.getpid(),data_dir,os.environ.get('HANRORO_SOFTWARE','0'))
     import faulthandler
     fault_log=(data_dir/'hang.log').open('a',encoding='utf-8');faulthandler.enable(file=fault_log);faulthandler.dump_traceback_later(20,repeat=True,file=fault_log)
     logging.info('Startup stage: loading fonts; platform=%s skip_custom=%s',os.environ.get('QT_QPA_PLATFORM','default'),os.environ.get('HANRORO_SKIP_CUSTOM_FONTS','0'))

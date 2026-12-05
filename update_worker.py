@@ -28,7 +28,7 @@ class SecureRedirect(HTTPRedirectHandler):
 
 def open_url(url):
     trusted_url(url)
-    return build_opener(SecureRedirect()).open(Request(url,headers={'User-Agent':'HanroroDesktopWidget-Updater','Accept':'application/vnd.github+json' if url.startswith('https://api.github.com/') else 'application/octet-stream'}),timeout=30)
+    return build_opener(SecureRedirect()).open(Request(url,headers={'User-Agent':'HanroroDesktopWidget-Updater','Cache-Control':'no-cache','Accept':'application/vnd.github+json' if url.startswith('https://api.github.com/') else 'application/octet-stream'}),timeout=30)
 
 def limited_read(url,limit):
     with open_url(url) as response:
@@ -53,7 +53,7 @@ def probe(repository,current):
 def release_info(repository,current):
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository):raise ValueError('업데이트 저장소가 설정되지 않았습니다.')
     try:
-        feed=json.loads(limited_read('https://raw.githubusercontent.com/'+repository+'/main/update-feed.json?minute='+str(int(time.time()//60)),32768))
+        feed=json.loads(limited_read('https://raw.githubusercontent.com/'+repository+'/main/update-feed.json?check='+str(time.time_ns()),32768))
         return validate_feed(feed,repository,current)
     except (OSError,ValueError,KeyError,TypeError):pass
     try:data=json.loads(limited_read('https://api.github.com/repos/'+repository+'/releases/latest',1024**2))

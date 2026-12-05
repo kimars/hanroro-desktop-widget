@@ -86,7 +86,7 @@ def test_photo_preview_keeps_portrait_landscape_and_square_ratio(panel,tmp_path)
 
 def test_settings_has_no_sidebar_copy_or_card_descriptions(panel):
     from PySide6.QtWidgets import QLabel
-    assert panel.windowTitle()=='한로로 바탕화면 위젯'
+    assert panel.windowTitle()=='한로로 바탕화면 위젯 · '+__import__('release_info').VERSION
     texts=[w.text() for w in panel.findChildren(QLabel) if not w.isHidden()]
     assert '내 공간' not in texts and '바탕화면을 원하는 모습으로' not in texts
     assert '선택한 사진을 바탕화면 배경으로 사용할 수 있어요.' not in texts
@@ -137,3 +137,16 @@ def test_compact_navigation_reaches_secondary_pages_and_dark_mode(panel):
     assert '#182325' in panel.styleSheet()
     panel.theme.setChecked(False)
     assert panel.b.store.data['theme']=='apricot' and not panel.property('darkTheme')
+
+def test_clock_script_is_explicit_utf8_on_cp949_windows(tmp_path,monkeypatch):
+    original=Path.read_text
+    def korean_default(path,encoding=None,errors=None):return original(path,encoding=encoding or 'cp949',errors=errors)
+    monkeypatch.setattr(Path,'read_text',korean_default)
+    b=Bridge(Store(tmp_path),Path(__file__).resolve().parents[1]/'assets')
+    p=None
+    try:
+        p=Settings(b,QApplication.instance());p.show_section(9);assert p.memo is not None
+    finally:
+        b.slides.stop();b.midnight.stop();b.debounce.stop();b.media_importer.close();b.wallpaper_cache.close();b.writer.close();b.media.close();b.telemetry_link.close();b.features_controller.close();b.update_prompt.close();b.updates.close()
+        if p:p.close();p.deleteLater()
+        b.deleteLater();QTest.qWait(10)

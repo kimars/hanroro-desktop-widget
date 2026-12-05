@@ -25,7 +25,10 @@ class Updater(QObject):
         self.data={**self.data,**data,'current':VERSION};self.changed.emit()
         if data.get('status')=='available':self.available.emit(data['version'])
         if data.get('status')=='ready' and self.install_after and not self.process:self.install_after=False;QTimer.singleShot(0,self.install)
-    def check(self):self.start('check')
+    def check(self):
+        if self.closed:return
+        if self.process and self.probing:self.stop();self.probing=False
+        self.start('check')
     def probe(self):
         if self.closed or self.process or time.monotonic()<self.probe_after:return
         if self.data['status'] in ('ready','downloading','installing'):return

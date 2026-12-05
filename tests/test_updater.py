@@ -137,3 +137,16 @@ def test_probe_keeps_polling_after_notice_was_dismissed(tmp_path):
             if u.data['version']=='9.2.0':break
         assert u.data['version']=='9.2.0'
     finally:u.close()
+
+def test_manual_check_preempts_background_probe_instead_of_ignoring_click(tmp_path):
+    from PySide6.QtTest import QTest
+    entry=tmp_path/'worker.py';entry.write_text('import sys,json,time\nr=json.loads(sys.stdin.readline())\nif r["action"]=="probe":time.sleep(8)\nprint(json.dumps({"status":"current","version":"1.0.0"}),flush=True)\n',encoding='utf-8')
+    u=Updater(tmp_path,entry)
+    try:
+        u.probe();old=u.process;assert old is not None
+        u.check();assert not u.probing and u.data['status']=='checking' and u.process is not old
+        for _ in range(200):
+            QTest.qWait(10);time.sleep(.002)
+            if u.data['status']=='current':break
+        assert u.data['status']=='current'
+    finally:u.close()

@@ -74,7 +74,7 @@ class DatePickerButton(QPushButton):
 class Settings(QDialog):
     def __init__(self,bridge,app):
         super().__init__();self.b=bridge;self.app=app;self._ready=False;self._deferred_section=None;app.setStyle(QStyleFactory.create('Fusion'))
-        self.setFont(settings_font());self.setObjectName('settingsWindow');self.setWindowTitle('한로로 바탕화면 위젯');g=app.primaryScreen().availableGeometry()
+        self.setFont(settings_font());self.setObjectName('settingsWindow');self.setWindowTitle('한로로 바탕화면 위젯 · '+__import__('release_info').VERSION);g=app.primaryScreen().availableGeometry()
         self.setMinimumSize(min(960,g.width()-24),min(640,g.height()-24));self.resize(min(1220,g.width()-48),min(840,g.height()-48));self.setStyleSheet(STYLE)
         self.task_state_timer=QTimer(self);self.task_state_timer.setSingleShot(True);self.task_state_timer.setInterval(300);self.task_state_timer.timeout.connect(self.b.refresh_state)
         root=QHBoxLayout(self);root.setContentsMargins(16,16,20,16);root.setSpacing(0)
@@ -255,7 +255,7 @@ class Settings(QDialog):
         self.clock_outline_width=Stepper();self.clock_outline_width.setRange(.5,12);self.clock_outline_width.setDecimals(1);self.clock_outline_width.setSingleStep(.5);self.clock_outline_width.setValue(self.b.store.data['clockOutlineWidth']);self.clock_outline_width.valueChanged.connect(lambda value:self.b.set_option('clockOutlineWidth',value));clockform.addRow('테두리 두께 · px',self.clock_outline_width)
         self.clock_preview=QLabel();self.clock_preview.setMinimumHeight(36);clockform.addRow('미리보기',self.clock_preview)
         from PySide6.QtQml import QJSEngine
-        self.clock_js=QJSEngine(self);self.clock_js.evaluate((Path(__file__).resolve().parent/'qml/ClockFormat.js').read_text().replace('.pragma library',''));self.b.stateChanged.connect(self.refresh_clock_preview);self.refresh_clock_preview()
+        self.clock_js=QJSEngine(self);self.clock_js.evaluate((Path(__file__).resolve().parent/'qml/ClockFormat.js').read_text(encoding='utf-8').replace('.pragma library',''));self.b.stateChanged.connect(self.refresh_clock_preview);self.refresh_clock_preview()
         clockv.addLayout(clockform);clockv.addStretch();clock_scroll=QScrollArea();clock_scroll.setWidgetResizable(True);clock_scroll.setFrameShape(QFrame.NoFrame);clock_scroll.setWidget(clock_box);tabs.addTab(clock_scroll,'시계')
         colors=QWidget();cv=QVBoxLayout(colors);cv.setSpacing(16);cv.addWidget(button('전체 위젯 색',self.global_color));cv.addWidget(button('강조 색',self.accent_color));opacity=QSlider(Qt.Orientation.Horizontal);opacity.setRange(35,100);opacity.setValue(round(self.b.store.data['widgetOpacity']*100));opacity.valueChanged.connect(lambda n:self.b.set_option('widgetOpacity',n/100));cv.addWidget(label('불투명도'));cv.addWidget(opacity);cv.addWidget(button('기본 색으로 복원',self.reset_colors));cv.addStretch();tabs.addTab(colors,'색상')
         lighting_box,lv=card('밤 조명');lighting=QCheckBox('밤 조명');lighting.setChecked(self.b.store.data['nightLighting']);lighting.toggled.connect(lambda enabled:self.b.set_option('nightLighting',enabled));lv.addWidget(lighting);lv.addStretch();tabs.addTab(lighting_box,'밤 조명');self.add(w)
@@ -512,7 +512,7 @@ class Settings(QDialog):
         if i>=0:self.b.store.data['events'].pop(i);self.b.changed();self.refresh_events()
     def update_page(self):
         from release_info import VERSION
-        w,v=page('업데이트');v.addWidget(label('현재 버전  '+VERSION,'heading'))
+        w,v=page('업데이트');v.addWidget(label('현재 버전  '+VERSION,'heading'));location=QLineEdit(str(Path(__file__).resolve().parent.parent if Path(__file__).resolve().parent.name=='_internal' else Path(__file__).resolve().parent));location.setReadOnly(True);location.setToolTip('현재 실행 중인 앱의 위치');v.addWidget(location)
         self.update_status=label('','sub');self.update_status.setWordWrap(True);v.addWidget(self.update_status)
         self.update_notes=QPlainTextEdit();self.update_notes.setReadOnly(True);self.update_notes.setMaximumHeight(180);self.update_notes.setPlaceholderText('새 버전의 변경 내용');v.addWidget(self.update_notes)
         self.update_progress=QProgressBar();self.update_progress.setRange(0,100);v.addWidget(self.update_progress)
