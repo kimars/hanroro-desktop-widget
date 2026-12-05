@@ -1,4 +1,5 @@
 import QtQuick
+import Hanroro.Clock 1.0
 import "ClockFormat.js" as ClockFormat
 import QtQuick.Controls
 import QtQuick.Window
@@ -75,13 +76,11 @@ Item {
         WidgetFrame {
             id:clock;widgetKey:"clock";title:"시계";width:600;height:220;visible:cfg.visible&&scene.fg
             // Keep the clock face clean: no duplicate wordmark above the time.
-            Text {x:0;y:7;width:600;height:130;objectName:"clockTime";visible:s.clockTimeVisible
-                text:ClockFormat.formatClock(scene.now,s.clockFormat,s.clockSeconds)
-                font.family:bridge.clockFont;font.pixelSize:112;font.weight:Font.Light;font.letterSpacing:-1
-                fontSizeMode:Text.Fit;minimumPixelSize:40;verticalAlignment:Text.AlignVCenter
-                color:clock.cfg.color||scene.ink
-                style:s.clockOutline?Text.Outline:Text.Normal
-                styleColor:s.clockOutlineColor||(scene.dark?"#18232b":"#ffffff")
+            ClockText {x:0;y:7;width:600;height:130;objectName:"clockTime";visible:s.clockTimeVisible
+                text:ClockFormat.formatClock(scene.now,s.clockFormat,s.clockSeconds,s)
+                fontFamily:bridge.clockFont;baseFontSize:112;color:clock.cfg.color||scene.ink
+                strokeWidth:s.clockOutline?s.clockOutlineWidth:0
+                strokeColor:s.clockOutlineColor||(scene.dark?"#18232b":"#ffffff")
             }
             Text {y:s.clockTimeVisible?151:16;objectName:"clockDate";text:now.getFullYear()+". "+scene.pad(now.getMonth()+1)+". "+scene.pad(now.getDate())+"   "+["일요일","월요일","화요일","수요일","목요일","금요일","토요일"][now.getDay()];font.family:bridge.uiFont;font.weight:Font.Normal;font.pixelSize:17;font.letterSpacing:.6;color:clock.cfg.color||scene.secondary}
 

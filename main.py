@@ -38,8 +38,10 @@ from PySide6.QtQuick import QQuickView
 from PySide6.QtNetwork import QLocalServer,QLocalSocket
 from state import Store
 from backend import Bridge
+import clock_item
 from panels import Settings
 from native_jobs import NativeJobs
+from photo_transition import PhotoTransition
 from desktop_events import DesktopEventFilter
 from windows_desktop import DesktopHost,IS_WINDOWS,NativeWallpaper,DesktopIcons
 
@@ -61,6 +63,7 @@ class Program:
             except OSError:logging.exception('Automatic startup path migration failed')
         self.server=None;self._shutting_down=False;self._applying=False
         self.desktop_events=DesktopEventFilter(lambda:self.host,lambda:(self.bridge.overlay,self.bridge._interactive_region) if self.bridge.desktop else None);app.installNativeEventFilter(self.desktop_events)
+        self.photo_transition=PhotoTransition(self)
         self.wallpaper_jobs=NativeJobs(data_dir,ROOT/'main.py',app);self.wallpaper_jobs.completed.connect(self.native_finished)
         self._wallpaper_inflight_signature=None
         self._wallpaper_signature=None;self._wallpaper_failed_signature=None;self.native_wallpaper_updates=0
@@ -139,7 +142,7 @@ class Program:
         if self.bridge.desktop:self.leave_desktop()
         if self.preview:self.preview.show();self.preview.raise_();self.preview.requestActivate()
     def leave_desktop(self):
-        self.bridge.setInputActive(False);self.bridge.desktop=False;self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
+        self.photo_transition.close();self.bridge.setInputActive(False);self.bridge.desktop=False;self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
         for v in (self.background,self.overlay):
             if v:v.hide();v.close();v.deleteLater();self.bridge.views.remove(v)
         self.background=None;self.overlay=None;self.bridge.overlay=None
@@ -156,6 +159,7 @@ class Program:
                 self.manual_pause=True;self.bridge.set_paused(True);self.bridge.toast.emit('이전 배경 복원됨')
             else:self.report_native_error(detail)
             return
+        self.photo_transition.native_finished(request,ok)
         signature=tuple(request['signature']);self._wallpaper_inflight_signature=None
         if not self.bridge.desktop:return
         if detail=='cancelled':self.wallpaper_timer.start();return
@@ -182,9 +186,15 @@ class Program:
             if signature in (self._wallpaper_signature,self._wallpaper_failed_signature,self._wallpaper_inflight_signature):return
             if self.wallpaper_jobs.busy:return
             request={'operation':'apply','path':str(path),'screen':self.screen.name(),'directory':str(self.store.directory),'signature':list(signature)}
-            if self.wallpaper_jobs.start(request):self._wallpaper_inflight_signature=signature
+            previous=self._wallpaper_signature[0] if self._wallpaper_signature else None
+            if self.photo_transition.start(previous,request,self.submit_wallpaper):self._wallpaper_inflight_signature=signature
+            else:self.submit_wallpaper(request)
         except Exception as error:
             self._wallpaper_failed_signature=locals().get('signature');logging.exception('Native wallpaper failed');self.bridge.toast.emit('배경 적용 실패. 진단 로그를 확인하세요.')
+    def submit_wallpaper(self,request):
+        if self._shutting_down or not self.bridge.desktop:self.photo_transition.close();return
+        if self.wallpaper_jobs.start(request):self._wallpaper_inflight_signature=tuple(request['signature'])
+        else:self.photo_transition.close();self._wallpaper_inflight_signature=None;self.wallpaper_timer.start()
     def desktop(self):
         if self._shutting_down or self._applying:return
         self._applying=True
@@ -259,7 +269,7 @@ class Program:
     def shutdown(self):
         if self._shutting_down:return
         self._shutting_down=True;logging.info('Shutdown started')
-        self.bridge.media_importer.close();self.bridge.wallpaper_cache.close()
+        self.photo_transition.close();self.bridge.media_importer.close();self.bridge.wallpaper_cache.close()
         self.wallpaper_jobs.cancel()
         if hasattr(self,'update_timer'):self.update_timer.stop()
         self.watch.stop();self.icon_watch.stop();self.wallpaper_timer.stop();self.bridge.slides.stop();self.bridge.midnight.stop();self.bridge.debounce.stop();self.app.inputMethod().commit();self.bridge.setInputActive(False);self.bridge.persist();self.bridge.writer.close();self.bridge.update_prompt.close();self.bridge.updates.close();self.bridge.media.close();self.bridge.telemetry_link.close();self.bridge.features_controller.close();self.icons.restore();self.host.detach()

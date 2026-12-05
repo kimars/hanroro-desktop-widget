@@ -23,3 +23,19 @@ def test_fill_render_has_no_letterbox_for_tall_and_wide_photos(tmp_path):
         result=QImage(str(render_wallpaper(source,tmp_path/'cache',size=(160,90),fit='fill')))
         assert (result.width(),result.height())==(160,90)
         assert all(result.pixelColor(x,y).name()=='#c78a53' for x,y in ((0,0),(159,0),(0,89),(159,89)))
+
+def test_custom_clock_cycles_periods_position_and_templates(qt_application):
+    import json
+    engine=QJSEngine();engine.evaluate((ROOT/'qml/ClockFormat.js').read_text().replace('.pragma library',''))
+    for mode,options,expected in [('korean',{'clockHourCycle':'24','clockPeriod':'none'},'23시 30분 20초'),('ampm',{'clockPeriod':'korean'},'오후 11:30:20'),('ampm',{'clockPeriod':'korean','clockPeriodPosition':'after'},'11:30:20 오후'),('custom',{'clockHourCycle':'24','clockTemplate':'지금 {hour02}시 {minute}분'},'지금 23시 30분')]:
+        value=engine.evaluate('formatClock(new Date(2026,11,5,23,30,20),'+json.dumps(mode)+',true,'+json.dumps(options)+')');assert value.toString()==expected
+    assert engine.evaluate("formatClock(new Date(2026,11,5,23,11,20),'ampm',true,{clockLoro:false,clockHourCycle:'24',clockPeriod:'none'})").toString()=='23:11:20'
+
+def test_adjustable_stroke_really_changes_rendered_pixels(qt_application):
+    from clock_item import ClockItem
+    from PySide6.QtGui import QImage,QPainter,QColor
+    item=ClockItem();item.setWidth(400);item.setHeight(120);item.text='23:30';item.color=QColor('white');item.strokeColor=QColor('red')
+    counts=[]
+    for width in (1.,6.):
+        item.strokeWidth=width;image=QImage(400,120,QImage.Format_ARGB32_Premultiplied);image.fill(0);painter=QPainter(image);item.paint(painter);painter.end();counts.append(sum(1 for y in range(120) for x in range(400) if image.pixelColor(x,y).red()>180 and image.pixelColor(x,y).green()<90))
+    assert counts[1]>counts[0]*2

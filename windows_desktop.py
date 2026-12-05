@@ -83,6 +83,20 @@ class DesktopHost:
         self.setlong(self.overlay,-8,int(self.progman or 0)) # owned, non-topmost desktop tool
         self.position_background(screen)
         return True
+    def attach_photo_transition(self,hwnd,screen):
+        if not IS_WINDOWS:return False
+        parent=getattr(self,'_photo_parent',0)
+        if not parent or not self.u.IsWindow(parent):parent=self.worker()
+        if not parent:return False
+        self._photo_parent=parent
+        old_parent,old_background=self.parent,self.background
+        try:
+            self.setlong(hwnd,-16,(self.getlong(hwnd,-16)|0x40000000|0x04000000|0x02000000)&~0x80000000)
+            self.setlong(hwnd,-20,self.getlong(hwnd,-20)|0x80|0x08000000|0x20)
+            self.u.SetParent(hwnd,parent)
+            if self.u.GetParent(hwnd)!=parent:return False
+            self.parent,self.background=parent,int(hwnd);self.position_background(screen);return True
+        finally:self.parent,self.background=old_parent,old_background
     def position_background(self,screen):
         if not IS_WINDOWS or not self.parent:return
         # EnumDisplayMonitors yields physical coordinates, including mixed-DPI monitors.

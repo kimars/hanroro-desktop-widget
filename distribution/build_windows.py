@@ -26,6 +26,7 @@ subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(PAYLOAD/'_internal/main.
 subprocess.run([sys.executable,str(ROOT/'distribution/check_update_runtime.py'),str(PAYLOAD/'_internal/python.exe'),str(PAYLOAD/'_internal/main.py'),str(WORK/'update-probe')],check=True,timeout=85)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_removed_dock.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_clock_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
+subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_transition_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=25)
 output=ROOT/'release/HanroroWidget_Setup_x64.exe';output.parent.mkdir(exist_ok=True)
 subprocess.run([sys.executable,str(ROOT/'distribution/installer/build_installer.py'),'--payload',str(PAYLOAD),'--output',str(output),'--work',str(WORK/'nsis'),'--makensis',r'C:\Program Files (x86)\NSIS\makensis.exe'],check=True)
 subprocess.run([sys.executable,str(ROOT/'distribution/release/publish.py'),'--installer',str(output)],check=True)

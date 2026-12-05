@@ -299,8 +299,8 @@ def test_pending_wallpaper_never_applies_original_or_wrong_aspect_cache(program,
 def test_clock_controls_update_live_without_resetting_layout(program):
     from PySide6.QtCore import QDate,QDateTime,QTime
     p=program;p.settings(2);panel=p.bridge._settings;root=p.preview.rootObject();clock=root.findChild(QObject,'clockTime');before=copy.deepcopy(p.store.data['widgets'])
-    panel.clock_seconds.setChecked(True);panel.clock_format.setCurrentIndex(1);root.setProperty('now',QDateTime(QDate(2026,12,5),QTime(13,30,20)));assert clock.property('text')=='1시 30분 20초'
+    panel.clock_period.setCurrentIndex(2);panel.clock_seconds.setChecked(True);panel.clock_format.setCurrentIndex(1);root.setProperty('now',QDateTime(QDate(2026,12,5),QTime(13,30,20)));assert clock.property('text')=='1시 30분 20초'
     panel.clock_outline.setChecked(True);from PySide6.QtQml import QQmlExpression,QQmlEngine
-    assert QQmlExpression(QQmlEngine.contextForObject(clock),clock,'Number(style)').evaluate()[0]==1
+    assert clock.property('strokeWidth')==1
     panel.clock_time.setChecked(False);assert not clock.isVisible()
     assert p.store.data['widgets']==before
