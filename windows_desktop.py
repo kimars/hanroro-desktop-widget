@@ -308,7 +308,7 @@ class NativeWallpaper:
             if 'wallpapers' not in records:records={'wallpapers':records,'position':4}
             if chosen not in records['wallpapers']:
                 records['wallpapers'][chosen]=self.read_string(4,chosen);backup.write_text(json.dumps(records,ensure_ascii=False),encoding='utf-8')
-            self.call(10,[ctypes.c_uint],4)
+            self.call(10,[ctypes.c_uint],4) # DWPOS_FILL (not FIT=3 or SPAN=5).
             self.call(3,[ctypes.c_wchar_p,ctypes.c_wchar_p],chosen,str(path))
             return True
         finally:self.close()

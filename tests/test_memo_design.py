@@ -27,4 +27,4 @@ def test_clock_wordmark_is_removed():
     qml = (ROOT / "qml" / "Scene.qml").read_text(encoding="utf-8")
     assert "HANRORO" not in qml
     assert "한로로" not in qml
-    assert 'scene.pad(now.getHours())' in qml
+    assert 'ClockFormat.formatClock' in qml

@@ -59,7 +59,7 @@ def test_scene_new_cards_loro_clock_and_settings(tmp_path):
         for name in ['systemCard','focusCard']:assert root.findChild(QObject,name) is not None
         clock=root.findChild(QObject,'clockTime')
         from PySide6.QtCore import QTime
-        for hour,minute,expected in [(11,11,'로로시'),(23,11,'로로시'),(11,12,'11:12'),(0,11,'00:11')]:
+        for hour,minute,expected in [(11,11,'로로시'),(23,11,'로로시'),(11,12,'AM 11:12'),(0,11,'AM 12:11')]:
             root.setProperty('now',QDateTime(QDate(2026,11,22),QTime(hour,minute)));assert clock.property('text')==expected
         p.settings(7);panel=p.bridge._settings;tabs=panel.stack.widget(7).findChild(QTabWidget);assert tabs.count()==1
         panel.focus_minutes.setValue(35);assert p.bridge.features['remaining']==2100

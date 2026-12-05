@@ -176,6 +176,8 @@ class Program:
             self.desktop();return
         try:
             path=self.bridge.wallpaper_path()
+            # Never apply the raw original or an old-aspect cache while rendering.
+            if self.bridge._wallpaper_cache_key!=self.bridge._wallpaper_request:return
             signature=(str(path),self.screen.name())
             if signature in (self._wallpaper_signature,self._wallpaper_failed_signature,self._wallpaper_inflight_signature):return
             if self.wallpaper_jobs.busy:return
@@ -249,7 +251,7 @@ class Program:
         if self.bridge.desktop:
             if not self.host.alive():
                 self.bridge.toast.emit('바탕화면 재연결');self.desktop();return
-            self.host.sync_overlay();self.host.sync_auxiliary()
+            self.host.sync_overlay()
             self.bridge.set_paused(getattr(self,'manual_pause',False) or self.host.fullscreen_app(self.screen))
         else:self.bridge.set_paused(getattr(self,'manual_pause',False))
     def render(self):

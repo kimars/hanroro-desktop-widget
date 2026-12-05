@@ -1,4 +1,5 @@
 import QtQuick
+import "ClockFormat.js" as ClockFormat
 import QtQuick.Controls
 import QtQuick.Window
 import QtMultimedia
@@ -53,7 +54,7 @@ Item {
     function scheduleRegions(){if(scene.layerRole==="overlay"&&!regionThrottle.running)regionThrottle.start()}
     Timer {id:regionsSettled;interval:260;onTriggered:scene.updateRegions()}
     Connections {target:bridge;function onStateChanged(){if(scene.layerRole==="overlay")regionsSettled.restart()} function onEditChanged(){if(scene.layerRole==="overlay")scene.updateRegions()} function onDecorationsChanged(){scene.scheduleRegions()} function onLayoutChanged(){scene.scheduleRegions()} function onDragActivity(){scene.scheduleRegions()} function onUpdateNoticeChanged(){scene.scheduleRegions()}}
-    Image {anchors.fill:parent;visible:scene.bg;source:s.wallpaperUrl;fillMode:Image.PreserveAspectCrop;mipmap:true;asynchronous:true}
+    Image {anchors.fill:parent;visible:scene.bg;source:s.wallpaperUrl;fillMode:s.wallpaperFit==="fit"?Image.PreserveAspectFit:Image.PreserveAspectCrop;mipmap:true;asynchronous:true}
     MediaPlayer {
         id:wallVideo;objectName:"wallpaperVideo";source:scene.bg&&s.backgroundMode==="video"?s.backgroundUrl:"";loops:MediaPlayer.Infinite
         videoOutput:videoOutput;audioOutput:AudioOutput {muted:true}
@@ -74,8 +75,16 @@ Item {
         WidgetFrame {
             id:clock;widgetKey:"clock";title:"시계";width:600;height:220;visible:cfg.visible&&scene.fg
             // Keep the clock face clean: no duplicate wordmark above the time.
-            Text {x:-5;y:7;objectName:"clockTime";text:(now.getHours()%12===11&&now.getMinutes()===11)?"로로시":scene.pad(now.getHours())+":"+scene.pad(now.getMinutes());font.family:bridge.clockFont;font.pixelSize:112;font.weight:Font.Light;font.letterSpacing:-3;color:clock.cfg.color||scene.ink}
-            Text {y:151;text:now.getFullYear()+". "+scene.pad(now.getMonth()+1)+". "+scene.pad(now.getDate())+"   "+["일요일","월요일","화요일","수요일","목요일","금요일","토요일"][now.getDay()];font.family:bridge.uiFont;font.weight:Font.Normal;font.pixelSize:17;font.letterSpacing:.6;color:clock.cfg.color||scene.secondary}
+            Text {x:0;y:7;width:600;height:130;objectName:"clockTime";visible:s.clockTimeVisible
+                text:ClockFormat.formatClock(scene.now,s.clockFormat,s.clockSeconds)
+                font.family:bridge.clockFont;font.pixelSize:112;font.weight:Font.Light;font.letterSpacing:-1
+                fontSizeMode:Text.Fit;minimumPixelSize:40;verticalAlignment:Text.AlignVCenter
+                color:clock.cfg.color||scene.ink
+                style:s.clockOutline?Text.Outline:Text.Normal
+                styleColor:s.clockOutlineColor||(scene.dark?"#18232b":"#ffffff")
+            }
+            Text {y:s.clockTimeVisible?151:16;objectName:"clockDate";text:now.getFullYear()+". "+scene.pad(now.getMonth()+1)+". "+scene.pad(now.getDate())+"   "+["일요일","월요일","화요일","수요일","목요일","금요일","토요일"][now.getDay()];font.family:bridge.uiFont;font.weight:Font.Normal;font.pixelSize:17;font.letterSpacing:.6;color:clock.cfg.color||scene.secondary}
+
         }
         MusicCard {id:player;objectName:"musicCard";visible:cfg.visible&&scene.fg;moving:scene.moving}
         MemoCard {id:memo;objectName:"memoCard";visible:cfg.visible&&scene.fg;available:scene.fg&&scene.surfaceActive}

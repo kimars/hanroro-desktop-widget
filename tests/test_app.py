@@ -1,4 +1,4 @@
-import copy,os,sys,wave
+import copy,os,sys,wave,time
 from pathlib import Path
 from types import SimpleNamespace
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
@@ -107,7 +107,12 @@ def test_static_desktop_does_not_depend_on_worker_or_open_preview(program,monkey
     def submit(request):
         requests.append(request);p.host.calls.append('wallpaper');return True
     monkeypatch.setattr(p.wallpaper_jobs,'start',submit)
-    p.desktop();QTest.qWait(50)
+    p.store.data['wallpaperQuality']='native'
+    p.desktop()
+    for _ in range(200):
+        if requests:break
+        QTest.qWait(20);time.sleep(.005)
+    assert requests
     p.native_finished(requests[0],True,'')
     assert p.bridge.desktop and not p.preview.isVisible()
     assert p.overlay.flags() & Qt.WindowType.FramelessWindowHint
@@ -179,7 +184,12 @@ def test_failed_wallpaper_is_not_retried_on_each_memo_edit(program,monkeypatch):
     p.bridge.desktop=True;p._desktop_background_mode=p.store.data['backgroundMode']
     monkeypatch.setattr(p.wallpaper_jobs,'start',lambda request:count.append(request) or True)
     monkeypatch.setattr(main,'IS_WINDOWS',True)
-    p.refresh_wallpaper();p.native_finished(count[0],False,'native failure');p.bridge.setMemo('unrelated change');p.refresh_wallpaper()
+    p.refresh_wallpaper()
+    for _ in range(200):
+        if count:break
+        QTest.qWait(20);time.sleep(.005)
+    assert count
+    p.native_finished(count[0],False,'native failure');p.bridge.setMemo('unrelated change');p.refresh_wallpaper()
     assert len(count)==1
     p.bridge.desktop=False
 
@@ -273,3 +283,24 @@ def test_update_character_has_its_own_desktop_paint_region(program):
     assert masks[-1].contains(point) and not b._interactive_region.contains(point)
     b.dismissUpdateNotice();root.updateRegions();assert not masks[-1].contains(point)
     assert not p.errors
+
+
+def test_pending_wallpaper_never_applies_original_or_wrong_aspect_cache(program,monkeypatch):
+    import main
+    p=program;b=p.bridge;calls=[];b.desktop=True;p._desktop_background_mode=p.store.data['backgroundMode']
+    monkeypatch.setattr(main,'IS_WINDOWS',True);monkeypatch.setattr(p.wallpaper_jobs,'start',lambda request:calls.append(request) or True)
+    monkeypatch.setattr(b,'wallpaper_path',lambda:Path('old-aspect.png'))
+    b._wallpaper_request=('new',);b._wallpaper_cache_key=('old',)
+    p.refresh_wallpaper();assert not calls
+    b._wallpaper_cache_key=b._wallpaper_request
+    p.refresh_wallpaper();assert len(calls)==1
+    b.desktop=False
+
+def test_clock_controls_update_live_without_resetting_layout(program):
+    from PySide6.QtCore import QDate,QDateTime,QTime
+    p=program;p.settings(2);panel=p.bridge._settings;root=p.preview.rootObject();clock=root.findChild(QObject,'clockTime');before=copy.deepcopy(p.store.data['widgets'])
+    panel.clock_seconds.setChecked(True);panel.clock_format.setCurrentIndex(1);root.setProperty('now',QDateTime(QDate(2026,12,5),QTime(13,30,20)));assert clock.property('text')=='1시 30분 20초'
+    panel.clock_outline.setChecked(True);from PySide6.QtQml import QQmlExpression,QQmlEngine
+    assert QQmlExpression(QQmlEngine.contextForObject(clock),clock,'Number(style)').evaluate()[0]==1
+    panel.clock_time.setChecked(False);assert not clock.isVisible()
+    assert p.store.data['widgets']==before

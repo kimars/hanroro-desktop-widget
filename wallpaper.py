@@ -6,7 +6,7 @@ from PySide6.QtGui import QImage,QImageReader,QPainter,QColor,QColorSpace
 
 def render_wallpaper(source,directory,theme='apricot',dim=0.,size=(1920,1080),fit='fill'):
     source=Path(source);directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-    signature=f'{source.resolve()}:{source.stat().st_mtime_ns if source.exists() else 0}:{theme}:{dim}:{size}:{fit}:desktop-v4'
+    signature=f'{source.resolve()}:{source.stat().st_mtime_ns if source.exists() else 0}:{theme}:{dim}:{size}:{fit}:desktop-v5'
     destination=directory/('wallpaper-'+hashlib.sha256(signature.encode()).hexdigest()[:16]+'.png')
     if destination.exists():return destination
     width,height=size;image=QImage(width,height,QImage.Format.Format_RGB32);image.fill(QColor('#151719' if theme=='night' else '#e6e7e5'));image.setColorSpace(QColorSpace(QColorSpace.SRgb))
