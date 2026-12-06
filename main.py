@@ -71,6 +71,8 @@ class Program:
         self.wallpaper_timer=QTimer();self.wallpaper_timer.setSingleShot(True);self.wallpaper_timer.setInterval(400);self.wallpaper_timer.timeout.connect(self.refresh_wallpaper)
         self.bridge.stateChanged.connect(lambda:self.wallpaper_timer.start() if self.bridge.desktop else None)
         self.screen=self.pick_screen()
+        from desktop_pet import DesktopPet
+        self.pet=DesktopPet(self)
         self.bridge.requestRestore.connect(self.restore_background);self.bridge.requestSection.connect(self.settings);self.bridge.requestShowDesktop.connect(self.show_desktop);self.bridge.requestSettings.connect(lambda:self.settings(0));self.bridge.requestMemo.connect(lambda:self.settings(5));self.bridge.requestEvents.connect(lambda:self.settings(5))
         self.app.setFont(QFont(self.bridge.uiFont,10));self.bridge.stateChanged.connect(self.update_font);self.bridge.stateChanged.connect(self.sync_icons)
         self.bridge.inputChanged.connect(self.input_changed);app.focusWindowChanged.connect(self.focus_changed)
@@ -159,7 +161,7 @@ class Program:
         if self.bridge.desktop:self.leave_desktop()
         if self.preview:self.preview.show();self.preview.raise_();self.preview.requestActivate()
     def leave_desktop(self):
-        self.photo_transition.close();self.bridge.setInputActive(False);self.bridge.desktop=False;self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
+        self.pet.hide();self.photo_transition.close();self.bridge.setInputActive(False);self.bridge.desktop=False;self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
         for v in (self.background,self.overlay):
             if v:v.hide();v.close();v.deleteLater();self.bridge.views.remove(v)
         self.background=None;self.overlay=None;self.bridge.overlay=None
@@ -247,6 +249,7 @@ class Program:
                 self.background.hide();self.background.close();self.background.deleteLater();self.bridge.views.remove(self.background);self.background=None
                 self.host.attach_widgets(int(self.overlay.winId()));self.bridge.toast.emit('영상 배경 연결 실패. 사진 배경을 유지합니다.')
         QMetaObject.invokeMethod(self.overlay.rootObject(),'updateRegions');self.host.sync_overlay();self.sync_icons()
+        self.pet.configure()
         logging.info('Desktop ready; wallpaper job runs independently')
     def reserve_shell_space(self,active,top=0):
         if not self.overlay:return
@@ -279,14 +282,15 @@ class Program:
             if not self.host.alive():
                 self.bridge.toast.emit('바탕화면 재연결');self.desktop();return
             self.host.sync_overlay()
-            self.bridge.set_paused(getattr(self,'manual_pause',False) or self.host.fullscreen_app(self.screen))
+            paused=getattr(self,'manual_pause',False) or self.host.fullscreen_app(self.screen)
+            self.bridge.set_paused(paused);self.pet.pause(paused);self.pet.sync_stack()
         else:self.bridge.set_paused(getattr(self,'manual_pause',False))
     def render(self):
         self.preview.grabWindow().save(self.args.render);print('Rendered:',self.args.render,'QML errors:',self.errors,flush=True);self.app.exit(1 if self.errors else 0)
     def shutdown(self):
         if self._shutting_down:return
         self._shutting_down=True;logging.info('Shutdown started')
-        self.photo_transition.close();self.bridge.media_importer.close();self.bridge.wallpaper_cache.close()
+        self.pet.close();self.photo_transition.close();self.bridge.media_importer.close();self.bridge.wallpaper_cache.close()
         self.wallpaper_jobs.cancel()
         if hasattr(self,'update_timer'):self.update_timer.stop()
         self.watch.stop();self.icon_watch.stop();self.wallpaper_timer.stop();self.bridge.slides.stop();self.bridge.midnight.stop();self.bridge.debounce.stop();self.app.inputMethod().commit();self.bridge.setInputActive(False);self.bridge.persist();self.bridge.writer.close();self.bridge.update_prompt.close();self.bridge.updates.close();self.bridge.media.close();self.bridge.telemetry_link.close();self.bridge.features_controller.close();self.icons.restore();self.host.detach()

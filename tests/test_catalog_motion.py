@@ -36,7 +36,7 @@ def test_all_furniture_motion_settings_and_audio_position(tmp_path):
         assert audio and audio.parentItem() is music and audio.parentItem() is not record
         assert audio.property('y')+audio.property('height')<362
         assert root.findChild(QObject,'countdownCard') is None
-        p.settings(8);panel=b._settings;catalog=panel.findChild(QTabWidget,'furnitureCatalog');assert catalog.count()==6
+        p.settings(8);panel=b._settings;catalog=panel.findChild(QTabWidget,'furnitureCatalog');assert catalog.count()==7
         assert len([btn for btn in panel.findChildren(QAbstractButton) if btn.objectName().startswith('addFurniture_')])==25
         assert not p.errors
     finally:

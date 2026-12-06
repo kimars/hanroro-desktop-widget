@@ -64,6 +64,16 @@
       "path": "ui/update-character.png",
       "size": 1075954,
       "sha256": "dc338bbf4551afab81d4013a98d408132a79484f0e89fe250f9dd989e81a7d92"
+    },
+    {
+      "path": "pet/standing.png",
+      "size": 425174,
+      "sha256": "b01903612bea56427612bdb04fadaf3bd3387e508e6a2009da673942566a824e"
+    },
+    {
+      "path": "pet/seated.png",
+      "size": 791882,
+      "sha256": "7d4bdf643f815dc7b34505a816abdd87f94c7aca87730a29a6a974eff3b270af"
     }
   ]
 }

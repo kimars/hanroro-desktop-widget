@@ -80,7 +80,7 @@ class Settings(QDialog):
         root=QHBoxLayout(self);root.setContentsMargins(16,16,20,16);root.setSpacing(0)
         side=QFrame();side.setObjectName('sidebar');side.setFixedWidth(210);left=QVBoxLayout(side);left.setContentsMargins(15,24,15,18);left.setSpacing(14)
         self.nav=QListWidget();self.nav.setObjectName('navigation');self.nav.setIconSize(QSize(18,18));self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        for text,glyph in [('시작 · 화면','home'),('배경','image'),('위젯','settings'),('바로가기','app'),('가구 · 사진','room'),('업데이트','download')]:self.nav.addItem(QListWidgetItem(icon(glyph,True),text))
+        for text,glyph in [('시작 · 화면','home'),('배경','image'),('위젯','settings'),('바로가기','app'),('한로로 · 가구','room'),('업데이트','download')]:self.nav.addItem(QListWidgetItem(icon(glyph,True),text))
         left.addWidget(self.nav,1);root.addWidget(side)
         self.stack=QStackedWidget();root.addWidget(self.stack,1)
         try:
@@ -89,12 +89,17 @@ class Settings(QDialog):
             self.nav.currentRowChanged.connect(lambda i:self.stack.setCurrentIndex(self.nav_routes[i]) if i>=0 else None)
             self.nav.itemClicked.connect(lambda item:self.stack.setCurrentIndex(self.nav_routes[self.nav.row(item)]))
             self.nav.setCurrentRow(0)
-            self.b.stateChanged.connect(self.refresh_theme);self.b.mediaImported.connect(self.imported_background);self.refresh_theme()
+            self.b.stateChanged.connect(self.refresh_pet);self.b.stateChanged.connect(self.refresh_theme);self.b.mediaImported.connect(self.imported_background);self.refresh_theme()
         except Exception:
             self.close();self.deleteLater();raise
         self._ready=True;bridge._settings=self
         if self._deferred_section is not None:
             target=self._deferred_section;self._deferred_section=None;QTimer.singleShot(0,lambda:self.show_section(target))
+    def refresh_pet(self):
+        for name,key in [('pet_enabled','petEnabled'),('pet_walking','petWalking')]:
+            control=getattr(self,name,None)
+            if control:
+                control.blockSignals(True);control.setChecked(self.b.store.data.get(key,True));control.blockSignals(False)
     def imported_background(self):
         self.mode.blockSignals(True);self.mode.setCurrentIndex(1 if self.b.store.data['backgroundMode']=='video' else 0);self.mode.blockSignals(False)
         self.wallpaper_rotation.blockSignals(True);self.wallpaper_rotation.setChecked(self.b.store.data['wallpaperRotation']);self.wallpaper_rotation.blockSignals(False);self.refresh_wallpaper_list();self.refresh_wallpaper_preview()
@@ -536,7 +541,19 @@ class Settings(QDialog):
         self.update_check.setEnabled(not busy);self.update_apply.setEnabled(status in ('available','ready'));self.update_cancel.setVisible(status=='downloading')
     def room(self):
         from room_items import CATALOG
-        w,v=page('가구 · 사진');catalog=QTabWidget();catalog.setObjectName('furnitureCatalog')
+        w,v=page('한로로 · 가구');catalog=QTabWidget();catalog.setObjectName('furnitureCatalog')
+        pet=QWidget();pv=QVBoxLayout(pet);pv.setSpacing(18)
+        image=QLabel();sprite=QPixmap(str(self.b.assets/'pet'/('seated.png' if self.b.store.data.get('petPhoto')=='tee' else 'standing.png')));image.setPixmap(sprite.scaled(150,190,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));image.setAlignment(Qt.AlignmentFlag.AlignCenter);pv.addWidget(image)
+        look=QComboBox();look.addItems(['코트','흰 티셔츠']);look.setCurrentIndex(1 if self.b.store.data.get('petPhoto')=='tee' else 0)
+        def change_look(index):
+            self.b.set_option('petPhoto','tee' if index else 'coat');image.setPixmap(QPixmap(str(self.b.assets/'pet'/('seated.png' if index else 'standing.png'))).scaled(150,190,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        look.currentIndexChanged.connect(change_look);pv.addWidget(look)
+        self.pet_enabled=QCheckBox('한로로 표시');self.pet_enabled.setObjectName('petEnabled');self.pet_enabled.setChecked(self.b.store.data.get('petEnabled',True));self.pet_enabled.toggled.connect(lambda x:self.b.set_option('petEnabled',x));pv.addWidget(self.pet_enabled)
+        self.pet_walking=QCheckBox('자유롭게 움직이기');self.pet_walking.setObjectName('petWalking');self.pet_walking.setChecked(self.b.store.data.get('petWalking',True));self.pet_walking.toggled.connect(lambda x:self.b.set_option('petWalking',x));pv.addWidget(self.pet_walking)
+        form=QFormLayout();form.setSpacing(16)
+        for key,title,lo,hi,step in [('petSize','크기',120,400,10),('petSpeed','이동 속도',20,160,5)]:
+            control=Stepper();control.setObjectName(key);control.setRange(lo,hi);control.setDecimals(0);control.setSingleStep(step);control.setValue(self.b.store.data.get(key,240 if key=='petSize' else 55));control.valueChanged.connect(lambda value,k=key:self.b.set_option(k,int(value)));form.addRow(title,control)
+        pv.addLayout(form);pv.addWidget(button('이쪽으로 부르기',lambda:getattr(self.b,'pet_controller',None) and self.b.pet_controller.reset()));pv.addStretch();catalog.addTab(pet,'한로로')
         order=['desk','chair','sofa','armchair','coffee_table','side_table','bed','shelf','wardrobe','drawers','vinyl_rack','record_crate','lamp','pendant','string_lights','candle','plant','vase','books','mug','fan','speaker','rug','curtain','mirror']
         for group in ['가구','수납','조명','식물','소품','패브릭 · 벽']:
             tab=QWidget();grid=QGridLayout(tab);grid.setSpacing(8);index=0

@@ -47,7 +47,7 @@ DEFAULT_LINKS = [
     {'title':'버튼 관리','target':'action:shortcuts','glyph':'app'},
 ]
 DEFAULT = {
-    'version': 4, 'macDock':False, 'dockAutoHide':False, 'hideTaskbar':False, 'winKeySearch':False, 'shellRevision':4, 'wallpaperQuality':'4k', 'nightLighting':False, 'theme': 'apricot', 'backgroundMode': 'image', 'background': '',
+    'version': 4, 'petPhoto':'coat', 'petEnabled':True, 'petWalking':True, 'petSize':240, 'petSpeed':55, 'petPosition':{}, 'macDock':False, 'dockAutoHide':False, 'hideTaskbar':False, 'winKeySearch':False, 'shellRevision':4, 'wallpaperQuality':'4k', 'nightLighting':False, 'theme': 'apricot', 'backgroundMode': 'image', 'background': '',
     'imageBackground': '', 'videoBackground': '', 'wallpaperSlides': [], 'wallpaperRotation': False, 'screen': '', 'motion': True, 'fps': 30, 'photoInterval': 30,
     'clockHourCycle':'12','clockPeriod':'english','clockPeriodPosition':'before','clockHourPadding':False,'clockLoro':True,'clockTemplate':'{period} {hour}:{minute}:{second}','clockOutlineWidth':1.,'photoTransition':True,'photoTransitionMs':800,
     'clockFormat':'ampm','clockSeconds':False,'clockTimeVisible':True,'clockOutline':False,'clockOutlineColor':'',
@@ -74,9 +74,9 @@ def validate(data):
         if data.get(key) in options: out[key] = 'image' if key=='backgroundMode' and data[key]=='room' else data[key]
     for key in ('background','imageBackground','videoBackground','screen','memo','mediaSource'):
         if isinstance(data.get(key),str): out[key] = data[key][:20000]
-    for key in ('photoTransition','clockHourPadding','clockLoro','clockSeconds','clockTimeVisible','clockOutline','nightLighting','motion','slideshow','wallpaperRotation','hideDesktopIcons','audioReactive','updatesAutoCheck','updatesAutoInstall'):
+    for key in ('petEnabled','petWalking','photoTransition','clockHourPadding','clockLoro','clockSeconds','clockTimeVisible','clockOutline','nightLighting','motion','slideshow','wallpaperRotation','hideDesktopIcons','audioReactive','updatesAutoCheck','updatesAutoInstall'):
         if isinstance(data.get(key),bool): out[key] = data[key]
-    for name,lo,hi,cast in [('clockOutlineWidth',.5,12,float),('photoTransitionMs',150,2000,int),('fps',15,60,int),('photoInterval',5,3600,int),('volume',0,1,float),('widgetOpacity',.35,1,float),('dim',0,.85,float),('selectedTrack',0,10000,int),('photoIndex',0,10000,int)]:
+    for name,lo,hi,cast in [('petSize',120,400,int),('petSpeed',20,160,int),('clockOutlineWidth',.5,12,float),('photoTransitionMs',150,2000,int),('fps',15,60,int),('photoInterval',5,3600,int),('volume',0,1,float),('widgetOpacity',.35,1,float),('dim',0,.85,float),('selectedTrack',0,10000,int),('photoIndex',0,10000,int)]:
         number(name,lo,hi,cast)
     if isinstance(data.get('wallpaperSlides'),list):
         for row in data['wallpaperSlides'][:200]:
@@ -119,6 +119,12 @@ def validate(data):
             if timer.get(key) in options:t[key]=timer[key]
         if isinstance(timer.get('alarmFile'),str):t['alarmFile']=timer['alarmFile'][:4096]
         t['finished']=bool(timer.get('finished',False))
+    position=data.get('petPosition',{})
+    if isinstance(position,dict) and isinstance(position.get('screen'),str):
+        try:
+            x=float(position.get('x',.7))
+            if math.isfinite(x):out['petPosition']={'screen':position['screen'][:200],'x':max(0,min(1,x))}
+        except (TypeError,ValueError,OverflowError):pass
     # Retired shell flags are deliberately ignored, including imported backups.
     for key in ('macDock','dockAutoHide','hideTaskbar','winKeySearch'):out[key]=False
     from room_items import normalize_item
@@ -132,7 +138,7 @@ def validate(data):
         if link.get('target')=='action:music' and link.get('title')=='음악 추가':link['title']='재생 앱 연결'
     if isinstance(data.get('clockTemplate'),str):out['clockTemplate']=data['clockTemplate'][:120]
     if 'clockPeriod' not in data and data.get('clockFormat')=='korean':out['clockPeriod']='none'
-    for key,options in [('clockHourCycle',('12','24')),('clockPeriod',('none','english','korean')),('clockPeriodPosition',('before','after')),('clockFormat',('ampm','korean','custom')),('wallpaperQuality',('native','4k')),('wallpaperFit',('fill','fit')),('fontPreset',('round','clean','soft')),('layoutPreset',('left','right','bottom'))]:
+    for key,options in [('petPhoto',('coat','tee')),('clockHourCycle',('12','24')),('clockPeriod',('none','english','korean')),('clockPeriodPosition',('before','after')),('clockFormat',('ampm','korean','custom')),('wallpaperQuality',('native','4k')),('wallpaperFit',('fill','fit')),('fontPreset',('round','clean','soft')),('layoutPreset',('left','right','bottom'))]:
         if data.get(key) in options:out[key]=data[key]
     for key in ('widgetColor','accentColor','clockOutlineColor'):
         if isinstance(data.get(key),str) and re.fullmatch(r'#[0-9a-fA-F]{6}',data[key]):out[key]=data[key]
