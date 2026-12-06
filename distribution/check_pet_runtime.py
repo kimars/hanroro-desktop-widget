@@ -19,7 +19,7 @@ b=Bridge();b.desktop=True;b.assets=core/'assets';b.store=SimpleNamespace(data=va
 p=SimpleNamespace(app=app,bridge=b,screen=app.primaryScreen(),host=DesktopHost());pet=DesktopPet(p)
 try:
     pet.configure();w=pet.window
-    assert len(w.poses)==12 and not w.mask().isEmpty() and not w.mask().contains(QPoint(0,0))
+    assert not w.base.isNull() and not w.mask().isEmpty() and not w.mask().contains(QPoint(0,0))
     assert w.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus
     if sys.platform=='win32':
         hwnd=int(w.winId());host=p.host
@@ -32,14 +32,17 @@ try:
     for _ in range(90):pet.motion.step(.033,pet.bounds(),pet._size,55);w.pose()
     def mouse(kind,point,button,buttons):
         event=QMouseEvent(kind,QPointF(point),QPointF(w.mapToGlobal(point)),button,buttons,Qt.KeyboardModifier.NoModifier);QApplication.sendEvent(w,event)
-    mouse(QEvent.Type.MouseButtonPress,QPoint(90,90),Qt.MouseButton.LeftButton,Qt.MouseButton.LeftButton);assert pet.motion.mode=='held'
-    mouse(QEvent.Type.MouseMove,QPoint(140,30),Qt.MouseButton.NoButton,Qt.MouseButton.LeftButton)
-    mouse(QEvent.Type.MouseButtonRelease,QPoint(140,30),Qt.MouseButton.LeftButton,Qt.MouseButton.NoButton);assert pet.motion.mode=='fall'
+    mouse(QEvent.Type.MouseButtonPress,QPoint(90,190),Qt.MouseButton.LeftButton,Qt.MouseButton.LeftButton);assert pet.motion.mode=='held'
+    mouse(QEvent.Type.MouseMove,QPoint(140,130),Qt.MouseButton.NoButton,Qt.MouseButton.LeftButton)
+    mouse(QEvent.Type.MouseButtonRelease,QPoint(140,130),Qt.MouseButton.LeftButton,Qt.MouseButton.NoButton);assert pet.motion.mode=='fall'
     for _ in range(120):pet.motion.step(.033,pet.bounds(),pet._size,55)
     assert pet.motion.y==pet.bounds()[3]-pet._size
     b.set_option('petEnabled',False);assert not w.isVisible() and not pet.timer.isActive()
     b.set_option('petEnabled',True);assert w.isVisible()
     pet.pause(True);assert not w.isVisible() and not pet.timer.isActive()
     pet.pause(False);assert w.isVisible()
-    print('Packaged companion: sprite alpha, walk, drag/drop, display toggle, fullscreen pause and Windows non-activation passed.',flush=True)
+    b.store.data['petPhrases']=['반가워'];pet.speak(force=True);assert w.speech=='반가워' and w.mask().contains(QPoint(40,40));assert not w.grab().isNull()
+    b.set_option('petChat',False);assert not w.speech
+    b.set_option('petPhoto','auto');before=w.base.size();pet.next_look();assert w.base.size()!=before
+    print('Packaged companion: photo alpha, continuous motion, speech/custom text, appearance changes, drag/drop, fullscreen pause and Windows non-activation passed.',flush=True)
 finally:pet.close()

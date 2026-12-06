@@ -96,7 +96,7 @@ class Settings(QDialog):
         if self._deferred_section is not None:
             target=self._deferred_section;self._deferred_section=None;QTimer.singleShot(0,lambda:self.show_section(target))
     def refresh_pet(self):
-        for name,key in [('pet_enabled','petEnabled'),('pet_walking','petWalking')]:
+        for name,key in [('pet_enabled','petEnabled'),('pet_walking','petWalking'),('pet_chat','petChat')]:
             control=getattr(self,name,None)
             if control:
                 control.blockSignals(True);control.setChecked(self.b.store.data.get(key,True));control.blockSignals(False)
@@ -543,17 +543,51 @@ class Settings(QDialog):
         from room_items import CATALOG
         w,v=page('한로로 · 가구');catalog=QTabWidget();catalog.setObjectName('furnitureCatalog')
         pet=QWidget();pv=QVBoxLayout(pet);pv.setSpacing(18)
-        image=QLabel();sprite=QPixmap(str(self.b.assets/'pet'/('seated.png' if self.b.store.data.get('petPhoto')=='tee' else 'standing.png')));image.setPixmap(sprite.scaled(150,190,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));image.setAlignment(Qt.AlignmentFlag.AlignCenter);pv.addWidget(image)
-        look=QComboBox();look.addItems(['코트','흰 티셔츠']);look.setCurrentIndex(1 if self.b.store.data.get('petPhoto')=='tee' else 0)
+        image=QLabel();image.setAlignment(Qt.AlignmentFlag.AlignCenter);pv.addWidget(image)
+        self.pet_look=QComboBox();self.pet_look.setObjectName('petLook');pv.addWidget(self.pet_look)
+        def refresh_looks():
+            look=self.b.store.data.get('petPhoto','coat');self.pet_look.blockSignals(True);self.pet_look.clear()
+            for title,key in [('코트','coat'),('흰 티셔츠','tee'),('자동으로 바꾸기','auto')]:self.pet_look.addItem(title,key)
+            for i,path in enumerate(self.b.store.data.get('petPhotos',[])):self.pet_look.addItem(Path(path).stem,'custom:'+str(i))
+            self.pet_look.setCurrentIndex(max(0,self.pet_look.findData(look)));self.pet_look.blockSignals(False);preview_look()
+        def preview_look():
+            key=self.b.store.data.get('petPhoto','coat')
+            if key.startswith('custom:'):
+                rows=self.b.store.data.get('petPhotos',[]);i=int(key.split(':')[1]);path=rows[i] if i<len(rows) else self.b.assets/'pet/standing.png'
+            else:path=self.b.assets/'pet'/('seated.png' if key=='tee' else 'standing.png')
+            if hasattr(self,'pet_remove'):self.pet_remove.setEnabled(key.startswith('custom:'))
+            image.setPixmap(QPixmap(str(path)).scaled(130,150,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
         def change_look(index):
-            self.b.set_option('petPhoto','tee' if index else 'coat');image.setPixmap(QPixmap(str(self.b.assets/'pet'/('seated.png' if index else 'standing.png'))).scaled(150,190,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
-        look.currentIndexChanged.connect(change_look);pv.addWidget(look)
+            self.b.set_option('petPhoto',self.pet_look.itemData(index));preview_look()
+        self.pet_look.currentIndexChanged.connect(change_look);refresh_looks()
+        def import_looks(paths):
+            from PySide6.QtGui import QImageReader
+            rows=list(self.b.store.data.get('petPhotos',[]))
+            for path in paths[:20]:
+                reader=QImageReader(str(path));size=reader.size()
+                if not reader.canRead() or size.width()*size.height()>24000000:continue
+                try:value=self.b.store.ingest(path)
+                except OSError:continue
+                if value not in rows:rows.append(value)
+            rows=rows[:20];self.b.store.data['petPhotos']=rows
+            if rows:self.b.store.data['petPhoto']='custom:'+str(len(rows)-1)
+            self.b.changed();refresh_looks()
+        pv.addWidget(FileDropZone('모습 사진 추가','배경이 투명한 PNG · WEBP',import_looks,{'.png','.webp'},True))
+        def remove_look():
+            key=self.b.store.data.get('petPhoto','coat');rows=list(self.b.store.data.get('petPhotos',[]))
+            if key.startswith('custom:') and int(key.split(':')[1])<len(rows):
+                rows.pop(int(key.split(':')[1]));self.b.store.data.update(petPhotos=rows,petPhoto='coat');self.b.changed();refresh_looks()
+        self.pet_remove=button('선택한 내 사진 빼기',remove_look);self.pet_remove.setEnabled(self.b.store.data.get('petPhoto','').startswith('custom:'));pv.addWidget(self.pet_remove)
         self.pet_enabled=QCheckBox('한로로 표시');self.pet_enabled.setObjectName('petEnabled');self.pet_enabled.setChecked(self.b.store.data.get('petEnabled',True));self.pet_enabled.toggled.connect(lambda x:self.b.set_option('petEnabled',x));pv.addWidget(self.pet_enabled)
         self.pet_walking=QCheckBox('자유롭게 움직이기');self.pet_walking.setObjectName('petWalking');self.pet_walking.setChecked(self.b.store.data.get('petWalking',True));self.pet_walking.toggled.connect(lambda x:self.b.set_option('petWalking',x));pv.addWidget(self.pet_walking)
-        form=QFormLayout();form.setSpacing(16)
-        for key,title,lo,hi,step in [('petSize','크기',120,400,10),('petSpeed','이동 속도',20,160,5)]:
-            control=Stepper();control.setObjectName(key);control.setRange(lo,hi);control.setDecimals(0);control.setSingleStep(step);control.setValue(self.b.store.data.get(key,240 if key=='petSize' else 55));control.valueChanged.connect(lambda value,k=key:self.b.set_option(k,int(value)));form.addRow(title,control)
-        pv.addLayout(form);pv.addWidget(button('이쪽으로 부르기',lambda:getattr(self.b,'pet_controller',None) and self.b.pet_controller.reset()));pv.addStretch();catalog.addTab(pet,'한로로')
+        self.pet_chat=QCheckBox('말풍선');self.pet_chat.setObjectName('petChat');self.pet_chat.setChecked(self.b.store.data.get('petChat',True));self.pet_chat.toggled.connect(lambda x:self.b.set_option('petChat',x));pv.addWidget(self.pet_chat)
+        form=QFormLayout();form.setSpacing(12)
+        for key,title,lo,hi,step,default in [('petSize','크기',120,400,10,240),('petSpeed','이동 속도',20,160,5,55),('petChatInterval','말풍선 간격 · 초',30,600,30,90)]:
+            control=Stepper();control.setObjectName(key);control.setRange(lo,hi);control.setDecimals(0);control.setSingleStep(step);control.setValue(self.b.store.data.get(key,default));control.valueChanged.connect(lambda value,k=key:self.b.set_option(k,int(value)));form.addRow(title,control)
+        pv.addLayout(form)
+        phrases=QPlainTextEdit();phrases.setObjectName('petPhrases');phrases.setPlaceholderText('원하는 말 · 한 줄에 하나');phrases.setPlainText('\n'.join(self.b.store.data.get('petPhrases',[])));phrases.setMaximumHeight(90)
+        phrase_timer=QTimer(phrases);phrase_timer.setSingleShot(True);phrase_timer.setInterval(500);phrases.textChanged.connect(lambda:phrase_timer.start());phrase_timer.timeout.connect(lambda:self.b.set_option('petPhrases',[line.strip()[:160] for line in phrases.toPlainText().splitlines() if line.strip()][:50]));pv.addWidget(phrases)
+        actions=QHBoxLayout();actions.addWidget(button('이쪽으로 부르기',lambda:getattr(self.b,'pet_controller',None) and self.b.pet_controller.reset()));actions.addWidget(button('말 걸기',lambda:getattr(self.b,'pet_controller',None) and self.b.pet_controller.speak('idle',force=True)));pv.addLayout(actions);pv.addStretch();catalog.addTab(pet,'한로로')
         order=['desk','chair','sofa','armchair','coffee_table','side_table','bed','shelf','wardrobe','drawers','vinyl_rack','record_crate','lamp','pendant','string_lights','candle','plant','vase','books','mug','fan','speaker','rug','curtain','mirror']
         for group in ['가구','수납','조명','식물','소품','패브릭 · 벽']:
             tab=QWidget();grid=QGridLayout(tab);grid.setSpacing(8);index=0
