@@ -13,13 +13,6 @@ from PySide6.QtWidgets import QApplication, QMenu, QWidget
 from desktop_events import WINDOWPOS
 
 
-BUBBLE_HEIGHT=100
-CHAT={
-    "idle":("안녕!", "오늘도 좋은 하루 보내.", "음악 들을까?", "잠깐 쉬어 갈까?"),
-    "held":("앗, 어디로 가?", "살살 옮겨 줘!"),
-    "drop":("여기 좋다.", "도착!"),
-}
-
 def follow(current,target,dt,rate=24):
     return current+(target-current)*(-math.expm1(-rate*max(0,min(.1,dt))))
 
@@ -70,7 +63,7 @@ class PetWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus);self.setWindowTitle('한로로');self.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.images=[];self.speech='';self.speech_until=0;self.visual_angle=0;self.drag_tilt=0;self.phase=0;self.walk_blend=0;self._mask_key=None;self._fade_start=0;self._previous=None
+        self.images=[];self.visual_angle=0;self.drag_tilt=0;self.phase=0;self.walk_blend=0;self._mask_key=None;self._fade_start=0;self._previous=None
     def load(self, path, size):
         reader=QImageReader(str(path));dimensions=reader.size()
         image=reader.read() if 0<dimensions.width()*dimensions.height()<=24000000 else QImage()
@@ -79,25 +72,21 @@ class PetWindow(QWidget):
         self.images=[image]
         self._previous_mask=getattr(self,'body_mask',None);self._previous=getattr(self,'base',None);self._fade_start=time.monotonic()
         self.base=QPixmap.fromImage(image).scaled(round(size*.88),round(size*.9),Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
-        self.setFixedSize(size,size+BUBBLE_HEIGHT)
+        self.setFixedSize(size,size)
         self.body_mask=QRegion()
         for i in range(5):
             pix=QPixmap(size,size);pix.fill(Qt.GlobalColor.transparent);paint=QPainter(pix);paint.translate(size/2,size-8);paint.rotate(-8+i*4);paint.drawPixmap(round(-self.base.width()/2),-self.base.height(),self.base);paint.end()
             self.body_mask=self.body_mask.united(QRegion(QBitmap.fromImage(pix.toImage().createAlphaMask(Qt.ImageConversionFlag.ThresholdAlphaDither))))
         self._mask_key=None;self.pose()
     def pose(self):
-        key=(self.c.motion.direction,bool(self.speech),self._previous is not None)
+        key=(self.c.motion.direction,self._previous is not None)
         if self._mask_key!=key:
             self._mask_key=key;mask=self.body_mask
             if self._previous is not None and self._previous_mask is not None:mask=mask.united(self._previous_mask)
             if key[0]<0:
                 from PySide6.QtGui import QTransform
                 mask=QTransform(-1,0,0,1,self.width(),0).map(mask)
-            mask=mask.translated(0,BUBBLE_HEIGHT)
-            if self.speech:mask=mask.united(QRegion(QRect(8,6,self.width()-16,88)))
             self.setMask(mask);self.update()
-    def say(self,text,duration=4.5):
-        self.speech=str(text).strip()[:160];self.speech_started=time.monotonic();self.speech_until=self.speech_started+duration;self.pose()
     def animate(self,dt):
         if self._previous is not None and time.monotonic()-self._fade_start>=.3:self._previous=None;self._previous_mask=None
         self.phase+=max(0,min(.1,dt));m=self.c.motion
@@ -105,8 +94,7 @@ class PetWindow(QWidget):
         target=self.drag_tilt if m.mode=='held' else 0
         self.visual_angle=follow(self.visual_angle,target,dt,12)
         self.drag_tilt=follow(self.drag_tilt,0,dt,8)
-        if self.speech and time.monotonic()>=self.speech_until:self.speech='';self.pose()
-        if m.mode in ('walk','held','fall') or self.walk_blend>.01 or m.landing>0 or self.speech or self._previous is not None:self.update()
+        if m.mode in ('walk','held','fall') or self.walk_blend>.01 or m.landing>0 or self._previous is not None:self.update()
     def paintEvent(self,event):
         if not getattr(self,'base',None):return
         painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing);painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
@@ -114,24 +102,15 @@ class PetWindow(QWidget):
         sway=math.sin(self.phase*9)*1.1*self.walk_blend if moving else 0
         bob=(1-math.cos(self.phase*18))*.5*self.walk_blend if moving else 0
         landing=math.sin((.4-m.landing)*math.pi/.4)*2 if m.landing>0 and moving else 0
-        painter.save();painter.translate(self.width()/2+(m.x-round(m.x)),BUBBLE_HEIGHT+self.c._size-8-bob+landing+(m.y-round(m.y)));painter.scale(m.direction,1);painter.rotate(self.visual_angle+sway)
+        painter.save();painter.translate(self.width()/2+(m.x-round(m.x)),self.c._size-8-bob+landing+(m.y-round(m.y)));painter.scale(m.direction,1);painter.rotate(self.visual_angle+sway)
         progress=min(1,(time.monotonic()-self._fade_start)/.3)
         if self._previous is not None and progress<1:
             painter.setOpacity(1-progress);painter.drawPixmap(round(-self._previous.width()/2),-self._previous.height(),self._previous)
             painter.setOpacity(progress)
         painter.drawPixmap(round(-self.base.width()/2),-self.base.height(),self.base);painter.restore()
-        if self.speech:
-            if moving:painter.setOpacity(max(0,min(1,(time.monotonic()-self.speech_started)/.18,(self.speech_until-time.monotonic())/.25)))
-            dark=self.c.b.store.data.get('theme')=='night'
-            painter.setPen(QColor('#53635b' if dark else '#deded5'));painter.setBrush(QColor('#26392f' if dark else '#fffdf5'))
-            box=QRectF(8,6,self.width()-16,76);painter.drawRoundedRect(box,16,16)
-            tail=QPainterPath(QPointF(self.width()/2-7,81));tail.lineTo(self.width()/2,91);tail.lineTo(self.width()/2+7,81);painter.fillPath(tail,QColor('#26392f' if dark else '#fffdf5'))
-            font=QApplication.font();font.setPointSizeF(10);painter.setFont(font);painter.setPen(QColor('#f7f4e9' if dark else '#293b33'));painter.drawText(box.adjusted(12,8,-12,-8),Qt.AlignmentFlag.AlignCenter|Qt.TextFlag.TextWordWrap,self.speech)
     def mousePressEvent(self,event):
         if event.button()==Qt.MouseButton.LeftButton:
-            if self.speech and event.position().y()<BUBBLE_HEIGHT:self.speech='';self.pose();return
-            self.c.speak('held')
-            self._press=event.globalPosition().toPoint();self._offset=event.position().toPoint()-QPoint(0,BUBBLE_HEIGHT);self._dragging=False
+            self._press=event.globalPosition().toPoint();self._offset=event.position().toPoint()-QPoint(0,0);self._dragging=False
             self.c.motion.mode='held';self.c.motion.age=0;self.c.motion.velocity=0;self.pose();self.setCursor(Qt.CursorShape.ClosedHandCursor);self.c.wake()
             event.accept()
     def mouseMoveEvent(self,event):
@@ -142,19 +121,18 @@ class PetWindow(QWidget):
             screen=QApplication.screenAt(point)
             if screen:self.c.screen=screen
             p=point-self._offset;g=self.c.screen.availableGeometry()
-            old=self.c.motion.x;self.c.motion.x=max(g.left(),min(g.right()+1-self.c._size,p.x()));self.c.motion.y=max(g.top()+BUBBLE_HEIGHT,min(g.bottom()+1-self.c._size,p.y()));self.drag_tilt=max(-7,min(7,(old-self.c.motion.x)*.16));self.c.present()
+            old=self.c.motion.x;self.c.motion.x=max(g.left(),min(g.right()+1-self.c._size,p.x()));self.c.motion.y=max(g.top(),min(g.bottom()+1-self.c._size,p.y()));self.drag_tilt=max(-7,min(7,(old-self.c.motion.x)*.16));self.c.present()
     def mouseReleaseEvent(self,event):
         if event.button()!=Qt.MouseButton.LeftButton or self._press is None:return
         self._press=None;self.setCursor(Qt.CursorShape.OpenHandCursor)
         self.c.motion.mode='fall' if self._dragging else 'idle';self.c.motion.age=0;self.c.motion.until=2
-        self.c.motion.velocity=0;self.c.motion.horizontal=0;self.c.wake();self.c.speak('drop' if self._dragging else 'idle',force=True);self.c.remember()
+        self.c.motion.velocity=0;self.c.motion.horizontal=0;self.c.wake();self.c.remember()
     def contextMenuEvent(self,event):
         menu=QMenu(self);pause=menu.addAction('움직임 멈추기' if self.c.b.store.data.get('petWalking',True) else '다시 움직이기')
-        chat=menu.addAction('말 걸기');change=menu.addAction('다른 모습')
+        change=menu.addAction('다른 모습')
         settings=menu.addAction('캐릭터 설정');hide=menu.addAction('캐릭터 숨기기')
         chosen=menu.exec(event.globalPos())
         if chosen==pause:self.c.b.set_option('petWalking',not self.c.b.store.data.get('petWalking',True))
-        elif chosen==chat:self.c.speak('idle',force=True)
         elif chosen==change:self.c.next_look()
         elif chosen==settings:self.c.b.requestSection.emit(8)
         elif chosen==hide:self.c.b.set_option('petEnabled',False)
@@ -169,11 +147,11 @@ class PetWindow(QWidget):
 
 class DesktopPet:
     def __init__(self,program):
-        self.p=program;self.b=program.bridge;self.b.pet_controller=self;self.motion=PetMotion();self.window=None;self.screen=None;self.active=False;self._size=0;self._appearance=None;self._closed=False;self._last_chat=0;self._next_chat=time.monotonic()+15;self._next_look=time.monotonic()+90;self._auto_look=0;self._config_signature=None;self._suspended=False
+        self.p=program;self.b=program.bridge;self.b.pet_controller=self;self.motion=PetMotion();self.window=None;self.screen=None;self.active=False;self._size=0;self._appearance=None;self._closed=False;self._next_look=time.monotonic()+90;self._auto_look=0;self._config_signature=None;self._suspended=False
         self.timer=QTimer(program.app);self.timer.setTimerType(Qt.TimerType.PreciseTimer);self.timer.timeout.connect(self.advance);self.last=time.monotonic()
         self.b.stateChanged.connect(self.configure)
     def bounds(self):
-        g=self.screen.availableGeometry();return g.left(),g.top()+BUBBLE_HEIGHT,g.right()+1,g.bottom()+1
+        g=self.screen.availableGeometry();return g.left(),g.top(),g.right()+1,g.bottom()+1
     def configure(self):
         if self._closed:return
         enabled=self.b.desktop and self.b.store.data.get('petEnabled',True)
@@ -198,7 +176,6 @@ class DesktopPet:
                 self.motion.x=g.left()+max(0,min(1,saved.get('x',.7)))*max(0,g.width()-size)
             self.active=True;self.present();self.window.show()
             self.attach()
-        if not self.b.store.data.get('petChat',True):self.window.speech=''
         self.motion.step(0,self.bounds(),size,0,self.b.store.data.get('petWalking',True));self.window.pose()
         if not self._suspended:self.wake()
     def attach(self):
@@ -226,9 +203,8 @@ class DesktopPet:
         self.motion.step(dt,self.bounds(),self._size,float(self.b.store.data.get('petSpeed',55)),moving)
         self.present();self.window.animate(dt);self.window.pose()
         now=time.monotonic()
-        if now>=self._next_chat:self.speak('idle');self._next_chat=now+self.b.store.data.get('petChatInterval',90)
         if self._appearance=='auto' and now>=self._next_look and self.motion.mode not in ('held','fall'):self.next_look();self._next_look=now+90
-        interval=16 if self.motion.mode in ('walk','fall','held') or self.window.walk_blend>.01 or self.motion.landing>0 or self.window.speech or self.window._previous is not None else 100
+        interval=16 if self.motion.mode in ('walk','fall','held') or self.window.walk_blend>.01 or self.motion.landing>0 or self.window._previous is not None else 100
         if self.timer.interval()!=interval:self.timer.setInterval(interval)
     def pause(self,paused):
         self._suspended=paused
@@ -236,21 +212,13 @@ class DesktopPet:
         if paused:self.timer.stop();self.window.hide()
         elif not self.window.isVisible():self.window.show();self.sync_stack();self.wake()
     def present(self):
-        if self.window:self.window.move(round(self.motion.x),round(self.motion.y)-BUBBLE_HEIGHT)
+        if self.window:self.window.move(round(self.motion.x),round(self.motion.y))
     def looks(self):
         from pathlib import Path
         return [self.b.assets/'pet/standing.png',self.b.assets/'pet/seated.png']+[Path(p) if Path(p).is_file() else self.b.assets/'pet/standing.png' for p in self.b.store.data.get('petPhotos',[])]
     def next_look(self):
         if not self.active:return
         paths=self.looks();self._auto_look=(self._auto_look+1)%len(paths);self.window.load(paths[self._auto_look],self._size);self.wake()
-    def speak(self,kind='idle',force=False):
-        if not self.active or self._suspended or not self.b.store.data.get('petChat',True):return
-        now=time.monotonic()
-        if not force and now-self._last_chat<7:return
-        phrases=self.b.store.data.get('petPhrases',[]) if kind=='idle' else []
-        phrases=phrases or CHAT.get(kind,CHAT['idle']);text=random.choice(phrases)
-        if self.window.speech==text and len(phrases)>1:text=phrases[(phrases.index(text)+1)%len(phrases)]
-        self._last_chat=now;self.window.say(text);self.wake()
     def remember(self):
         g=self.screen.availableGeometry();self.b.store.data['petPosition']={'screen':self.screen.name(),'x':max(0,min(1,(self.motion.x-g.left())/max(1,g.width()-self._size)))}
         self.b.changed()
@@ -261,7 +229,7 @@ class DesktopPet:
         self.present();self.window.pose();self.wake()
     def hide(self):
         self.active=False;self.timer.stop()
-        if self.window:self.window.hide();self.window._press=None;self.window.speech=''
+        if self.window:self.window.hide();self.window._press=None
     def close(self):
         self._closed=True;self.hide()
         if self.window:self.window.close();self.window.deleteLater();self.window=None

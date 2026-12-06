@@ -47,7 +47,7 @@ DEFAULT_LINKS = [
     {'title':'버튼 관리','target':'action:shortcuts','glyph':'app'},
 ]
 DEFAULT = {
-    'version': 4, 'petPhoto':'coat', 'petChat':True, 'petChatInterval':90, 'petPhrases':[], 'petPhotos':[], 'petEnabled':True, 'petWalking':True, 'petSize':240, 'petSpeed':55, 'petPosition':{}, 'macDock':False, 'dockAutoHide':False, 'hideTaskbar':False, 'winKeySearch':False, 'shellRevision':4, 'wallpaperQuality':'4k', 'nightLighting':False, 'theme': 'apricot', 'backgroundMode': 'image', 'background': '',
+    'version': 4, 'petPhoto':'coat', 'petPhotos':[], 'petEnabled':True, 'petWalking':True, 'petSize':240, 'petSpeed':55, 'petPosition':{}, 'macDock':False, 'dockAutoHide':False, 'hideTaskbar':False, 'winKeySearch':False, 'shellRevision':4, 'wallpaperQuality':'4k', 'nightLighting':False, 'theme': 'apricot', 'backgroundMode': 'image', 'background': '',
     'imageBackground': '', 'videoBackground': '', 'wallpaperSlides': [], 'wallpaperRotation': False, 'screen': '', 'motion': True, 'fps': 30, 'photoInterval': 30,
     'clockHourCycle':'12','clockPeriod':'english','clockPeriodPosition':'before','clockHourPadding':False,'clockLoro':True,'clockTemplate':'{period} {hour}:{minute}:{second}','clockOutlineWidth':1.,'photoTransition':True,'photoTransitionMs':800,
     'clockFormat':'ampm','clockSeconds':False,'clockTimeVisible':True,'clockOutline':False,'clockOutlineColor':'',
@@ -74,9 +74,9 @@ def validate(data):
         if data.get(key) in options: out[key] = 'image' if key=='backgroundMode' and data[key]=='room' else data[key]
     for key in ('background','imageBackground','videoBackground','screen','memo','mediaSource'):
         if isinstance(data.get(key),str): out[key] = data[key][:20000]
-    for key in ('petChat','petEnabled','petWalking','photoTransition','clockHourPadding','clockLoro','clockSeconds','clockTimeVisible','clockOutline','nightLighting','motion','slideshow','wallpaperRotation','hideDesktopIcons','audioReactive','updatesAutoCheck','updatesAutoInstall'):
+    for key in ('petEnabled','petWalking','photoTransition','clockHourPadding','clockLoro','clockSeconds','clockTimeVisible','clockOutline','nightLighting','motion','slideshow','wallpaperRotation','hideDesktopIcons','audioReactive','updatesAutoCheck','updatesAutoInstall'):
         if isinstance(data.get(key),bool): out[key] = data[key]
-    for name,lo,hi,cast in [('petChatInterval',30,600,int),('petSize',120,400,int),('petSpeed',20,160,int),('clockOutlineWidth',.5,12,float),('photoTransitionMs',150,2000,int),('fps',15,60,int),('photoInterval',5,3600,int),('volume',0,1,float),('widgetOpacity',.35,1,float),('dim',0,.85,float),('selectedTrack',0,10000,int),('photoIndex',0,10000,int)]:
+    for name,lo,hi,cast in [('petSize',120,400,int),('petSpeed',20,160,int),('clockOutlineWidth',.5,12,float),('photoTransitionMs',150,2000,int),('fps',15,60,int),('photoInterval',5,3600,int),('volume',0,1,float),('widgetOpacity',.35,1,float),('dim',0,.85,float),('selectedTrack',0,10000,int),('photoIndex',0,10000,int)]:
         number(name,lo,hi,cast)
     if isinstance(data.get('wallpaperSlides'),list):
         for row in data['wallpaperSlides'][:200]:
@@ -136,7 +136,6 @@ def validate(data):
     for link in out['links']:
 
         if link.get('target')=='action:music' and link.get('title')=='음악 추가':link['title']='재생 앱 연결'
-    if isinstance(data.get('petPhrases'),list):out['petPhrases']=[str(p).strip()[:160] for p in data['petPhrases'][:50] if isinstance(p,str) and p.strip()]
     look=data.get('petPhoto','')
     if isinstance(look,str) and re.fullmatch(r'custom:[0-9]{1,3}',look) and int(look.split(':')[1])<len(out['petPhotos']):out['petPhoto']=look
     if isinstance(data.get('clockTemplate'),str):out['clockTemplate']=data['clockTemplate'][:120]

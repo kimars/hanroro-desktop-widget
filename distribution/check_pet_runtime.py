@@ -41,8 +41,6 @@ try:
     b.set_option('petEnabled',True);assert w.isVisible()
     pet.pause(True);assert not w.isVisible() and not pet.timer.isActive()
     pet.pause(False);assert w.isVisible()
-    b.store.data['petPhrases']=['반가워'];pet.speak(force=True);assert w.speech=='반가워' and w.mask().contains(QPoint(40,40));assert not w.grab().isNull()
-    b.set_option('petChat',False);assert not w.speech
     b.set_option('petPhoto','auto');before=w.base.size();pet.next_look();assert w.base.size()!=before
-    print('Packaged companion: photo alpha, continuous motion, speech/custom text, appearance changes, drag/drop, fullscreen pause and Windows non-activation passed.',flush=True)
+    print('Packaged companion: photo alpha, continuous motion, appearance changes, drag/drop, fullscreen pause and Windows non-activation passed.',flush=True)
 finally:pet.close()
