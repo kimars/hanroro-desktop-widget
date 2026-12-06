@@ -19,6 +19,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,LPWSTR commandLine,int
  if(GetFileAttributesW(runtime)==INVALID_FILE_ATTRIBUTES){fail(L"압축을 모두 풀어주세요. EXE와 _internal 폴더가 함께 있어야 합니다.");return 1;}
  _snwprintf(script,32768,L"%ls\\switch_instance.py",working);DWORD code=0;
  if(!run(runtime,script,working,commandLine,&code)){fail(L"앱을 시작하지 못했습니다. 압축을 모두 풀었는지 확인해주세요.");return 1;}
+ if(code==3)return 0; /* Existing app accepted the reopen request. */
  if(code!=0){fail(L"이전 위젯을 트레이에서 종료한 뒤 다시 실행해주세요.");return 1;}
  _snwprintf(script,32768,L"%ls\\main.py",working);
  if(!run(runtime,script,working,commandLine,&code)){fail(L"앱을 실행하지 못했습니다.");return 1;}

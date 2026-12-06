@@ -35,6 +35,11 @@ try:
     assert first.poll() is None
     quit_fixture();assert first.wait(timeout=15)==0
     print('Installed EXE: normal startup, same-profile second launch, settings reopen and cooperative quit passed.',flush=True)
+except Exception:
+    for name in ['app.log','hang.log']:
+        path=profile/name
+        if path.exists():print(name+':\n'+path.read_text(encoding='utf-8')[-8000:],flush=True)
+    raise
 finally:
     if first.poll() is None:
         quit_fixture()

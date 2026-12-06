@@ -23,3 +23,20 @@ def test_product_text_reads_explicitly_choose_encoding():
         for node in ast.walk(tree):
             if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='read_text':
                 assert node.args or any(k.arg=='encoding' for k in node.keywords),(path.name,node.lineno)
+
+def test_matching_build_hands_off_without_starting_another_gui(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys,'argv',['switch_instance.py','--data-dir','test-profile'])
+    calls=[]
+    def exchange(channel,command,reply=False):
+        calls.append(command);return 'source' if command=='build-id' else ''
+    monkeypatch.setattr(switch_instance,'exchange',exchange)
+    assert switch_instance.main()==3 and calls==['build-id','show']
+
+def test_busy_version_reply_never_quits_or_duplicates_existing_app(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys,'argv',['switch_instance.py','--data-dir','test-profile'])
+    calls=[]
+    def exchange(channel,command,reply=False):calls.append(command);return ''
+    monkeypatch.setattr(switch_instance,'exchange',exchange)
+    assert switch_instance.main()==3 and calls==['build-id','show']

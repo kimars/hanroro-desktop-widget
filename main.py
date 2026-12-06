@@ -314,6 +314,12 @@ def main():
     logging.info('Startup version=%s exe=%s entry=%s PID=%s data=%s software=%s',VERSION,sys.executable,str(ROOT/'main.py'),os.getpid(),data_dir,os.environ.get('HANRORO_SOFTWARE','0'))
     import faulthandler
     fault_log=(data_dir/'hang.log').open('a',encoding='utf-8');faulthandler.enable(file=fault_log);faulthandler.dump_traceback_later(20,repeat=True,file=fault_log)
+    # Reopen before touching the font database: another GUI already owns it.
+    if not args.render and not args.smoke_run:
+        early=QLocalSocket();early.connectToServer('hanroro-'+hashlib.sha256(str(data_dir).encode()).hexdigest()[:16])
+        if early.waitForConnected(400):
+            early.write(b'show');early.waitForBytesWritten(500)
+            faulthandler.cancel_dump_traceback_later();faulthandler.disable();fault_log.close();return 0
     logging.info('Startup stage: loading fonts; platform=%s skip_custom=%s',os.environ.get('QT_QPA_PLATFORM','default'),os.environ.get('HANRORO_SKIP_CUSTOM_FONTS','0'))
     register_fonts(ROOT/'assets/fonts',QFontDatabase,skip=os.environ.get('HANRORO_SKIP_CUSTOM_FONTS')=='1',marker=data_dir/'font-loading.json')
     logging.info('Startup stage: fonts ready; ui=%s',ui_family('round'))

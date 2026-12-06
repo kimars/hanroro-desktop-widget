@@ -189,6 +189,7 @@ class DesktopPet:
             elif appearance.startswith('custom:'):
                 index=int(appearance.split(':')[1])+2;path=paths[index] if index<len(paths) else paths[0]
             else:path=paths[1 if appearance=='tee' else 0]
+            if appearance!='auto':self._auto_look=paths.index(path)
             self.window.load(path,size)
         if not self.active:
             g=self.screen.availableGeometry();self.motion.x=g.left()+g.width()*.7;self.motion.y=g.bottom()+1-size
