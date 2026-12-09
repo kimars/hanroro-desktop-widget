@@ -1,8 +1,8 @@
 {
   "repository": "kimars/hanroro-desktop-widget",
-  "version": "1.8.3",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.8.3/HanroroWidget_Setup_x64.exe",
-  "size": 103874073,
-  "sha256": "f1a64d94070175de5d884cbf60f3f5b5677e671d970a9260a94fa155e00f3c27",
-  "notes": "## 한로로 바탕화면 위젯 1.8.3\n\n- 곡 정보나 앨범 표지가 늦게 응답해도 재생 조작과 진행 상태가 함께 멈추지 않도록 분리했습니다.\n- 음악 앱 연결이 끊기거나 응답하지 않으면 자동으로 다시 연결합니다.\n- 재생 상태 갱신 간격을 줄이고 표지 재시도 요청을 제한했습니다.\n- 음악 앱 전환 시 이전 앱의 늦은 응답이 섞이지 않도록 했습니다.\n"
+  "version": "1.8.4",
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.8.4/HanroroWidget_Setup_x64.exe",
+  "size": 103874554,
+  "sha256": "467f03e230da65275e7ffe6dda4d0dcd460c42c3589a824b767276b78231132d",
+  "notes": "## 한로로 바탕화면 위젯 1.8.4\n\n- 업데이트 알림을 바탕화면에서 분리해 다른 창을 열어두어도 볼 수 있게 했습니다.\n- 알림이 입력 중인 창의 포커스를 가져가지 않도록 했습니다.\n- 시작 후 자동 확인과 반복 확인 간격을 줄였습니다.\n- 자동 확인을 다시 켜면 바로 새 버전을 확인합니다.\n"
 }
