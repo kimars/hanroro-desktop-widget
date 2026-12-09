@@ -10,7 +10,7 @@ Item {
     property alias bubbleItem:bubble
     readonly property bool characterReady:character.status===Image.Ready
     width:500;height:356
-    scale:Math.min(1,(parent.width-24)/width,(parent.height-24)/height)
+    scale:parent?Math.min(1,(parent.width-24)/width,(parent.height-24)/height):1
     transformOrigin:Item.BottomLeft
     visible:notice.visible
     opacity:visible?1:0

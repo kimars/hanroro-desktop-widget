@@ -60,3 +60,27 @@ def test_installer_waits_for_download_worker_exit(tmp_path,monkeypatch):
     process=Process();u.process=process;u.install_after=True
     u.publish({'status':'ready'});QTest.qWait(10);assert calls==[]
     u.finished(process);QTest.qWait(10);assert calls==[True];u.close()
+
+
+def test_desktop_notice_is_separate_nonactivating_window(tmp_path):
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import Qt
+    from backend import Bridge
+    from update_window import UpdateWindow
+    from state import Store
+    root=Path(__file__).resolve().parents[1];b=Bridge(Store(tmp_path),root/'assets')
+    window=UpdateWindow(b,root,QApplication.instance().primaryScreen)
+    try:
+        b.desktop=True;b.updates.publish({'status':'available','version':'99.0.0'})
+        QTest.qWait(100)
+        assert window.view and window.view.isVisible() and window.view.rootObject()
+        assert window.view.flags() & Qt.WindowType.WindowStaysOnTopHint
+        assert window.view.flags() & Qt.WindowType.WindowDoesNotAcceptFocus
+        assert b.updateNoticeOnDesktop
+        assert window.view.rootObject().property('visible')
+        b.update_prompt.dismiss();assert not window.view.isVisible()
+        b.update_prompt.available('99.0.1');assert window.view.isVisible()
+        b.desktop=False;b.stateChanged.emit();assert not window.view.isVisible()
+        b.desktop=True;b.stateChanged.emit();assert window.view.isVisible()
+    finally:
+        window.close();b.update_prompt.close();b.updates.close();b.media.close();b.telemetry_link.close();b.features_controller.close();b.media_importer.close();b.wallpaper_cache.close();b.writer.close()

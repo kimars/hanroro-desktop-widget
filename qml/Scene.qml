@@ -101,7 +101,7 @@ Item {
             }
         }
     }
-    UpdateAnnouncement {id:updateAnnouncement;anchors.left:parent.left;anchors.bottom:parent.bottom;anchors.leftMargin:16;anchors.bottomMargin:12;z:20000;visible:scene.fg&&bridge.updateNotice.visible;onRegionChanged:scene.scheduleRegions()}
+    UpdateAnnouncement {id:updateAnnouncement;anchors.left:parent.left;anchors.bottom:parent.bottom;anchors.leftMargin:16;anchors.bottomMargin:12;z:20000;visible:scene.fg&&!bridge.updateNoticeOnDesktop&&bridge.updateNotice.visible;onRegionChanged:scene.scheduleRegions()}
     Rectangle {antialiasing:true;id:toastBox;visible:false;onVisibleChanged:if(scene.layerRole==="overlay")Qt.callLater(scene.updateRegions);z:10000;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:32;width:Math.min(680,toastText.implicitWidth+40);height:48;radius:16;color:"#ed232b2e"
         Text {id:toastText;anchors.centerIn:parent;width:Math.min(640,implicitWidth);elide:Text.ElideRight;color:"#f4f5f2";font.family:bridge.uiFont;font.weight:Font.Normal;font.pixelSize:13}
         Timer {id:toastTimer;interval:4000;onTriggered:toastBox.visible=false}

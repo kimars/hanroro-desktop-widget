@@ -81,6 +81,8 @@ class Program:
         from app_windows import warm_app_shortcuts
         if not self.store.data.get('macDock',True):warm_app_shortcuts()
         self.make_tray()
+        from update_window import UpdateWindow
+        self.update_window=UpdateWindow(self.bridge,ROOT,lambda:self.screen,self.app)
         self.preview=self.make_view('preview',Preview);self.preview.setTitle('한로로 바탕화면 위젯 · 미리보기');self.preview.resize(1440,810);self.preview.keep_in_tray=bool(self.tray)
         if args.render or args.smoke_run or args.preview or not IS_WINDOWS:self.show_preview()
         else:QTimer.singleShot(0,self.desktop)
@@ -89,9 +91,11 @@ class Program:
         self.app.screenAdded.connect(self.screens_changed);self.app.screenRemoved.connect(self.screens_changed)
         for monitor in self.app.screens():monitor.geometryChanged.connect(self.screens_changed);monitor.availableGeometryChanged.connect(self.screens_changed)
         self.bridge.updates.available.connect(self.update_available)
+        self._auto_updates_enabled=bool(self.store.data.get('updatesAutoCheck',True) or self.store.data.get('updatesAutoInstall',False))
+        self.bridge.stateChanged.connect(self.update_check_options)
         if IS_WINDOWS and not args.render and not args.smoke_run:
-            QTimer.singleShot(5000,self.auto_check_updates)
-            self.update_timer=QTimer(self.app);self.update_timer.setInterval(60*1000);self.update_timer.timeout.connect(self.auto_check_updates);self.update_timer.start()
+            QTimer.singleShot(1500,self.auto_check_updates)
+            self.update_timer=QTimer(self.app);self.update_timer.setInterval(30*1000);self.update_timer.timeout.connect(self.auto_check_updates);self.update_timer.start()
         if args.render:QTimer.singleShot(2300,self.render)
         if args.smoke_run:
             self.bridge.previewUpdateNotice()
@@ -108,6 +112,10 @@ class Program:
         print('Packaged settings startup:',not bool(self.errors),flush=True)
         print('Packaged update character ready:',not bool(self.errors),flush=True)
         self.app.exit(1 if self.errors else 0)
+    def update_check_options(self):
+        enabled=bool(self.store.data.get('updatesAutoCheck',True) or self.store.data.get('updatesAutoInstall',False))
+        if enabled and not self._auto_updates_enabled:QTimer.singleShot(0,self.auto_check_updates)
+        self._auto_updates_enabled=enabled
     def auto_check_updates(self):
         if self.store.data.get('updatesAutoCheck',True) or self.store.data.get('updatesAutoInstall',False):self.bridge.updates.probe()
     def update_available(self,version):
@@ -161,7 +169,7 @@ class Program:
         if self.bridge.desktop:self.leave_desktop()
         if self.preview:self.preview.show();self.preview.raise_();self.preview.requestActivate()
     def leave_desktop(self):
-        self.pet.hide();self.photo_transition.close();self.bridge.setInputActive(False);self.bridge.desktop=False;self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
+        self.pet.hide();self.photo_transition.close();self.bridge.setInputActive(False);self.bridge.desktop=False;self.bridge.stateChanged.emit();self.wallpaper_jobs.cancel();self._wallpaper_inflight_signature=None;self.icons.restore();self.host.detach()
         for v in (self.background,self.overlay):
             if v:v.hide();v.close();v.deleteLater();self.bridge.views.remove(v)
         self.background=None;self.overlay=None;self.bridge.overlay=None
@@ -249,7 +257,7 @@ class Program:
                 self.background.hide();self.background.close();self.background.deleteLater();self.bridge.views.remove(self.background);self.background=None
                 self.host.attach_widgets(int(self.overlay.winId()));self.bridge.toast.emit('영상 배경 연결 실패. 사진 배경을 유지합니다.')
         QMetaObject.invokeMethod(self.overlay.rootObject(),'updateRegions');self.host.sync_overlay();self.sync_icons()
-        self.pet.configure()
+        self.bridge.stateChanged.emit();self.pet.configure()
         logging.info('Desktop ready; wallpaper job runs independently')
     def reserve_shell_space(self,active,top=0):
         if not self.overlay:return
@@ -293,6 +301,7 @@ class Program:
         self.pet.close();self.photo_transition.close();self.bridge.media_importer.close();self.bridge.wallpaper_cache.close()
         self.wallpaper_jobs.cancel()
         if hasattr(self,'update_timer'):self.update_timer.stop()
+        self.update_window.close()
         self.watch.stop();self.icon_watch.stop();self.wallpaper_timer.stop();self.bridge.slides.stop();self.bridge.midnight.stop();self.bridge.debounce.stop();self.app.inputMethod().commit();self.bridge.setInputActive(False);self.bridge.persist();self.bridge.writer.close();self.bridge.update_prompt.close();self.bridge.updates.close();self.bridge.media.close();self.bridge.telemetry_link.close();self.bridge.features_controller.close();self.icons.restore();self.host.detach()
         for view in self.bridge.views:
             view.hide();view.setSource(QUrl())

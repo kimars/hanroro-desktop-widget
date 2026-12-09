@@ -32,6 +32,7 @@ subprocess.run([str(PAYLOAD/'한로로 바탕화면 위젯.exe'),'--smoke-run','
 subprocess.run([sys.executable,str(ROOT/'distribution/check_update_runtime.py'),str(PAYLOAD/'_internal/python.exe'),str(PAYLOAD/'_internal/main.py'),str(WORK/'update-probe')],check=True,timeout=85)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_removed_dock.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_pet_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
+subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_notice_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_clock_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_transition_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=25)
 cp_env=os.environ.copy();cp_env['PYTHONUTF8']='0';cp_env['PYTHONIOENCODING']='utf-8'

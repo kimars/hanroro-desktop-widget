@@ -61,6 +61,8 @@ class Bridge(QObject):
             p=Path(store.data[key])
             if store.data[key] and not p.is_file() and (self.assets/p.name).is_file():store.data[key]=str(self.assets/p.name)
         store.data['photos']=[str(self.assets/'photos'/Path(p).name) if not Path(p).is_file() and (self.assets/'photos'/Path(p).name).is_file() else p for p in store.data['photos']]
+    @Property(bool,notify=stateChanged)
+    def updateNoticeOnDesktop(self):return self.desktop
     @Property('QVariantMap',notify=updateNoticeChanged)
     def updateNotice(self):return dict(self.update_prompt.data)
     @Slot()
