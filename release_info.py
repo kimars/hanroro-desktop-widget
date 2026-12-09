@@ -1,3 +1,3 @@
-VERSION='1.8.2'
+VERSION='1.8.3'
 UPDATE_REPOSITORY='kimars/hanroro-desktop-widget'
 INSTALLER_ASSET='HanroroWidget_Setup_x64.exe'

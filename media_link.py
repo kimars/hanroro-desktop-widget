@@ -9,13 +9,13 @@ EMPTY={'connected':False,'sessions':[],'source':'','sourceName':'','title':'','a
 class MediaLink(QObject):
     changed=Signal();notice=Signal(str)
     def __init__(self,directory,entry,parent=None):
-        super().__init__(parent);self.directory=Path(directory);self.entry=str(entry);self.data=dict(EMPTY);self.preferred='';self.process=None;self.buffer=b'';self.last_message=0;self.last_cover='';self.cover_url='';self.closed=False
+        super().__init__(parent);self.directory=Path(directory);self.entry=str(entry);self.data=dict(EMPTY);self.preferred='';self.process=None;self.buffer=b'';self.last_message=0;self.last_cover='';self.cover_url='';self.closed=False;self.retry_delay=500;self.restart=QTimer(self);self.restart.setSingleShot(True);self.restart.timeout.connect(self.start)
         self.watch=QTimer(self);self.watch.setInterval(2000);self.watch.timeout.connect(self.watchdog)
         if sys.platform=='win32':QTimer.singleShot(0,self.start)
         else:self.data['error']='음악 앱 연결은 Windows에서 지원합니다.'
     def start(self):
         if self.closed or sys.platform!='win32':return
-        self.stop_worker();self.buffer=b'';self.last_message=time.monotonic()
+        self.restart.stop();self.stop_worker();self.buffer=b'';self.last_message=time.monotonic()
         # Deferred process deletion owns its lifetime; no QObject parent teardown
         # may destroy it a second time while finished/read signals are unwinding.
         p=QProcess();self.process=p
@@ -28,7 +28,10 @@ class MediaLink(QObject):
         p.start(sys.executable,args);self.watch.start()
     def failed(self,p):
         if self.process is not p:return
-        self.watch.stop();self.apply({'error':self.data.get('error') or '음악 앱 연결이 종료됐습니다. 새로고침하세요.'})
+        self.stop_worker();self.apply({'error':'음악 앱에 다시 연결하고 있습니다.'});self.schedule_restart()
+    def schedule_restart(self):
+        if self.closed or self.restart.isActive():return
+        self.restart.start(self.retry_delay);self.retry_delay=min(8000,self.retry_delay*2)
     def read_output(self):
         if not self.process:return
         self.buffer+=bytes(self.process.readAllStandardOutput())
@@ -38,7 +41,8 @@ class MediaLink(QObject):
             try:message=json.loads(line)
             except (ValueError,UnicodeError):continue
             self.last_message=time.monotonic()
-            if message.get('type')=='snapshot':self.apply(message)
+            if message.get('type')=='snapshot':
+                self.retry_delay=500;self.apply(message)
             elif message.get('type')=='notice':self.notice.emit(str(message.get('message','')))
     def apply(self,snapshot):
         data={**EMPTY,**{k:v for k,v in snapshot.items() if k in EMPTY}}
@@ -86,9 +90,9 @@ class MediaLink(QObject):
         else:self.start()
     def watchdog(self):
         if self.process and time.monotonic()-self.last_message>12:
-            self.stop_worker();self.apply({'error':'음악 앱 응답 시간이 초과됐습니다. 새로고침하세요.'})
+            self.stop_worker();self.apply({'error':'음악 앱 응답 시간이 초과되어 다시 연결하고 있습니다.'});self.schedule_restart()
     def stop_worker(self):
         self.watch.stop();p=self.process;self.process=None
         if p:
             p.kill();p.waitForFinished(300);p.deleteLater()
-    def close(self):self.closed=True;self.stop_worker()
+    def close(self):self.closed=True;self.restart.stop();self.stop_worker()

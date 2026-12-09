@@ -29,6 +29,12 @@ class Manager:
     def get_current_session(self):return self.sessions[0] if self.sessions else None
 
 
+async def settled_snapshot(adapter):
+    await adapter.snapshot()
+    if adapter.metadata_task:await adapter.metadata_task
+    return await adapter.snapshot()
+
+
 def test_selection_prefers_playing_but_pinned_app_never_falls_back():
     a=Session('Spotify',False);b=Session('msedge',True)
     assert pick_session([a,b],a) is b
@@ -39,7 +45,7 @@ def test_selection_prefers_playing_but_pinned_app_never_falls_back():
 def test_metadata_controls_seek_units_switch_and_disconnect():
     async def scenario():
         a=Session();b=Session('msedge.exe');manager=Manager([a,b]);adapter=SessionAdapter(manager,None)
-        data=await adapter.snapshot();assert data['title']=='입춘' and data['playing'] and data['canSeek'] and data['position']>=30000
+        data=await settled_snapshot(adapter);assert data['title']=='입춘' and data['playing'] and data['canSeek'] and data['position']>=30000
         await adapter.snapshot();assert a.reads==1
         assert await adapter.command({'action':'toggle','source':a.source_app_user_model_id});assert a.calls==['pause']
         assert await adapter.command({'action':'seek','source':a.source_app_user_model_id,'fraction':.5});assert a.calls[-1]==920000000
@@ -67,9 +73,9 @@ def test_artwork_buffer_and_media_event_refresh():
             def read_bytes(self,data):data[:]=b'abcd'
             def close(self):closed.append('reader')
         s=Session();s.meta.thumbnail=Ref();adapter=SessionAdapter(Manager([s]),Reader)
-        data=await adapter.snapshot();assert base64.b64decode(data['cover'])==b'abcd' and set(closed)=={'reader','stream'}
+        data=await settled_snapshot(adapter);assert base64.b64decode(data['cover'])==b'abcd' and set(closed)=={'reader','stream'}
         s.meta=NS(title='다음 곡',artist='가수',album_artist='',album_title='',thumbnail=None)
-        s.handlers[0]();data=await adapter.snapshot();assert data['title']=='다음 곡' and data['cover']==''
+        s.handlers[0]();data=await settled_snapshot(adapter);assert data['title']=='다음 곡' and data['cover']==''
         adapter.unsubscribe()
     asyncio.run(scenario())
 
@@ -108,6 +114,11 @@ def test_media_worker_process_roundtrip_and_watchdog(tmp_path,monkeypatch):
     assert link.data['title']=='Live' and link.data['source']=='Spotify'
     link.last_message=time.monotonic()-20;link.watchdog()
     assert link.process is None and not link.data['connected'] and '초과' in link.data['error']
+    assert link.restart.isActive()
+    for _ in range(60):
+        QTest.qWait(25)
+        if link.data['title']=='Live':break
+    assert link.data['title']=='Live' and link.data['source']=='Spotify'
     link.close()
 
 
@@ -131,3 +142,42 @@ def test_build_collects_winrt_and_outputs_folder_bundle():
     assert '--onedir' in args and '--windowed' in args
     for module in build_release.PROJECTIONS:
         assert any(args[i:i+2]==['--collect-all',module] for i in range(len(args)-1))
+
+
+def test_slow_metadata_and_artwork_do_not_block_controls_or_timeline():
+    async def scenario():
+        gate=asyncio.Event()
+        class SlowSession(Session):
+            async def try_get_media_properties_async(self):
+                await gate.wait();return self.meta
+        session=SlowSession();adapter=SessionAdapter(Manager([session]),None)
+        data=await asyncio.wait_for(adapter.snapshot(),.1)
+        assert data['connected'] and data['canPlayPause']
+        assert await asyncio.wait_for(adapter.command({'action':'toggle','source':session.source_app_user_model_id}),.1)
+        assert not (await asyncio.wait_for(adapter.snapshot(),.1))['playing']
+        gate.set();await adapter.metadata_task
+        async def slow_cover(ref):await asyncio.Event().wait()
+        adapter.read_cover=slow_cover;session.meta.title='다음 곡';adapter.dirty.set()
+        await adapter.snapshot();await asyncio.sleep(0);await asyncio.sleep(0);await asyncio.sleep(0)
+        data=await asyncio.wait_for(adapter.snapshot(),.1)
+        assert data['title']=='다음 곡' and data['cover']==''
+        adapter.cancel_metadata();adapter.unsubscribe()
+    asyncio.run(scenario())
+
+
+def test_switch_drops_late_metadata_and_thumbnail_results():
+    async def scenario():
+        a=Session();b=Session('msedge.exe');b.meta.title='새 앱 곡';a.meta.thumbnail=object();manager=Manager([a,b]);adapter=SessionAdapter(manager,None)
+        gate=asyncio.Event()
+        async def slow_cover(ref):
+            if ref is None:return ''
+            await gate.wait();return 'old-art'
+        adapter.read_cover=slow_cover
+        await adapter.snapshot();await asyncio.sleep(0);await asyncio.sleep(0);await asyncio.sleep(0)
+        assert adapter.metadata['title']=='입춘'
+        await adapter.command({'action':'select','source':'msedge.exe'})
+        await adapter.snapshot();gate.set()
+        await adapter.metadata_task
+        data=await adapter.snapshot();assert data['source']=='msedge.exe' and data['title']=='새 앱 곡' and data['cover']==''
+        adapter.cancel_metadata();adapter.unsubscribe()
+    asyncio.run(scenario())
