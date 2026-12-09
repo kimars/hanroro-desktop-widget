@@ -1,8 +1,8 @@
 {
   "repository": "kimars/hanroro-desktop-widget",
-  "version": "1.8.2",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.8.2/HanroroWidget_Setup_x64.exe",
-  "size": 103873568,
-  "sha256": "04988b8cc948bbfb13f9e3505bd1e028078dfb4a460f25fa9d3ac574330a162c",
-  "notes": "## 한로로 바탕화면 위젯 1.8.2\n\n- 말풍선과 대사, 관련 설정과 우클릭 메뉴를 제거했습니다.\n- 코트 모습을 사용자가 보내 준 투명 배경 사진으로 교체했습니다.\n- 이동·끌기·착지와 모습 변경 기능을 유지합니다.\n\n설정 → 한로로 · 가구 → 한로로에서 바꿀 수 있습니다.\n"
+  "version": "1.8.3",
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.8.3/HanroroWidget_Setup_x64.exe",
+  "size": 103874073,
+  "sha256": "f1a64d94070175de5d884cbf60f3f5b5677e671d970a9260a94fa155e00f3c27",
+  "notes": "## 한로로 바탕화면 위젯 1.8.3\n\n- 곡 정보나 앨범 표지가 늦게 응답해도 재생 조작과 진행 상태가 함께 멈추지 않도록 분리했습니다.\n- 음악 앱 연결이 끊기거나 응답하지 않으면 자동으로 다시 연결합니다.\n- 재생 상태 갱신 간격을 줄이고 표지 재시도 요청을 제한했습니다.\n- 음악 앱 전환 시 이전 앱의 늦은 응답이 섞이지 않도록 했습니다.\n"
 }
