@@ -1,10 +1,9 @@
 """Verify the standalone notification with the packaged Qt and Windows window styles."""
-import sys,tempfile
+import sys,tempfile,time
 from pathlib import Path
 core=Path(sys.argv[1]).resolve();sys.path.insert(0,str(core))
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
-from PySide6.QtTest import QTest
 from backend import Bridge
 from state import Store
 from update_window import UpdateWindow
@@ -17,7 +16,9 @@ with tempfile.TemporaryDirectory() as directory:
             import ctypes
             u=ctypes.WinDLL('user32');u.GetForegroundWindow.restype=ctypes.c_void_p
             foreground=u.GetForegroundWindow()
-        b.updates.publish({'status':'available','version':'99.0.0'});QTest.qWait(300)
+        b.updates.publish({'status':'available','version':'99.0.0'})
+        until=time.monotonic()+.3
+        while time.monotonic()<until:app.processEvents();time.sleep(.01)
         assert window.view and window.view.isVisible() and window.view.rootObject()
         assert window.view.flags() & Qt.WindowType.WindowStaysOnTopHint
         assert window.view.flags() & Qt.WindowType.WindowDoesNotAcceptFocus
