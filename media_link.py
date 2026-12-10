@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject,Signal,QProcess,QTimer,QUrl,Qt,QBuffer,QByteArray,QIODevice
 from PySide6.QtGui import QImage,QImageReader
 
-EMPTY={'connected':False,'sessions':[],'source':'','sourceName':'','title':'','artist':'','album':'','cover':'','playing':False,'position':0,'duration':0,'start':0,'canPlayPause':False,'canNext':False,'canPrevious':False,'canSeek':False,'error':''}
+EMPTY={'connected':False,'sessions':[],'source':'','sourceName':'','title':'','artist':'','album':'','cover':'','playing':False,'position':0,'duration':0,'start':0,'canPlayPause':False,'canNext':False,'canPrevious':False,'canSeek':False,'error':'','resumeSource':''}
 
 class MediaLink(QObject):
     changed=Signal();notice=Signal(str)
@@ -48,7 +48,9 @@ class MediaLink(QObject):
         data={**EMPTY,**{k:v for k,v in snapshot.items() if k in EMPTY}}
         if not data['connected']:
             # Never leave the previous provider's song, artwork or enabled controls behind.
-            data={**EMPTY,'sessions':data['sessions'],'error':data['error']}
+            data={**EMPTY,'sessions':data['sessions'],'error':data['error'],'resumeSource':data['resumeSource']}
+            if data['resumeSource']:
+                data.update(source=data['resumeSource'],canPlayPause=True)
         cover=data['cover'];data['cover']=''
         if cover:
             if cover=='@same' or cover==self.last_cover:data['cover']=self.cover_url

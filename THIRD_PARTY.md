@@ -28,3 +28,10 @@
 가구 SVG(책상·의자·책장·스탠드·화분)와 가구 관리 아이콘은 이 프로젝트에서 직접 작성했습니다.
 
 추가 가구·소품 SVG와 부분 움직임 레이어는 tools/expand_furniture.py에서 직접 작성해 생성합니다. 외부 가구 이미지를 포함하지 않습니다.
+
+
+## 한로로 음악 목록과 공식 플레이어
+발매일·음반·수록곡 메타데이터: Apple iTunes Lookup API / Apple Music. 표지는 Apple CDN에서 직접 불러옵니다.
+공식 재생 영상: 한로로 Official Artist Channel (https://www.youtube.com/channel/UCrDa_5OU-rhvXqWlPx5hgKQ).
+영상은 YouTube 공식 iframe 플레이어로 스트리밍하며 음원 파일을 다운로드하거나 번들에 포함하지 않습니다.
+내부 브라우저: Qt WebEngine / Chromium. Qt 및 Chromium의 라이선스와 크레딧이 적용됩니다.

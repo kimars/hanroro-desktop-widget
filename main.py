@@ -35,6 +35,15 @@ from PySide6.QtCore import Qt,QTimer,QUrl,QStandardPaths,QMetaObject,QObject
 from PySide6.QtGui import QIcon,QFont,QFontDatabase,QColor,QSurfaceFormat,QAction,QRegion
 from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
 from PySide6.QtQuick import QQuickView
+# Explicit paths also work with the compact embedded-Python distribution.
+if sys.platform=='win32':
+    web_root=Path(sys.executable).parent/'Lib/site-packages/PySide6'
+    if (web_root/'QtWebEngineProcess.exe').is_file():
+        os.environ['QTWEBENGINEPROCESS_PATH']=str(web_root/'QtWebEngineProcess.exe')
+        os.environ['QTWEBENGINE_RESOURCES_PATH']=str(web_root/'resources')
+        os.environ['QTWEBENGINE_LOCALES_PATH']=str(web_root/'translations/qtwebengine_locales')
+from PySide6.QtWebEngineQuick import QtWebEngineQuick
+QtWebEngineQuick.initialize()
 from PySide6.QtNetwork import QLocalServer,QLocalSocket
 from state import Store
 from release_info import VERSION
@@ -302,7 +311,7 @@ class Program:
         self.wallpaper_jobs.cancel()
         if hasattr(self,'update_timer'):self.update_timer.stop()
         self.update_window.close()
-        self.watch.stop();self.icon_watch.stop();self.wallpaper_timer.stop();self.bridge.slides.stop();self.bridge.midnight.stop();self.bridge.debounce.stop();self.app.inputMethod().commit();self.bridge.setInputActive(False);self.bridge.persist();self.bridge.writer.close();self.bridge.update_prompt.close();self.bridge.updates.close();self.bridge.media.close();self.bridge.telemetry_link.close();self.bridge.features_controller.close();self.icons.restore();self.host.detach()
+        self.watch.stop();self.icon_watch.stop();self.wallpaper_timer.stop();self.bridge.slides.stop();self.bridge.midnight.stop();self.bridge.debounce.stop();self.app.inputMethod().commit();self.bridge.setInputActive(False);self.bridge.persist();self.bridge.writer.close();self.bridge.closeHanroro();self.bridge.update_prompt.close();self.bridge.updates.close();self.bridge.media.close();self.bridge.telemetry_link.close();self.bridge.features_controller.close();self.icons.restore();self.host.detach()
         for view in self.bridge.views:
             view.hide();view.setSource(QUrl())
         if self.tray:self.tray.hide()

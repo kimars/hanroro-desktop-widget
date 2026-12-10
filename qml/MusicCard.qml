@@ -32,7 +32,7 @@ WidgetFrame {
         }
     }
     Rectangle {objectName:"musicSeekBar";x:22;y:362;width:304;height:2;radius:1;color:root.cardPalette.dark?"#56615f":"#d5d0c7"
-        Rectangle {width:parent.width*bridge.progress;height:2;radius:1;color:root.ink}
+        Rectangle {width:parent.width*bridge.progress;height:2;radius:1;color:root.ink;Behavior on width {enabled:root.moving;NumberAnimation {duration:100}}}
         MouseArea {anchors.fill:parent;anchors.topMargin:-7;anchors.bottomMargin:-7;enabled:bridge.canSeek;cursorShape:enabled?Qt.PointingHandCursor:Qt.ArrowCursor;onClicked:function(mouse){bridge.seek(mouse.x/width)}}
     }
     Text {x:22;y:370;text:bridge.elapsed;font.family:bridge.uiFont;font.pixelSize:9;color:root.muted}

@@ -33,6 +33,7 @@ subprocess.run([sys.executable,str(ROOT/'distribution/check_update_runtime.py'),
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_removed_dock.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_pet_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_notice_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
+subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_library_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_clock_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=30)
 subprocess.run([str(PAYLOAD/'_internal/python.exe'),str(ROOT/'distribution/check_transition_runtime.py'),str(PAYLOAD/'_internal')],check=True,timeout=25)
 cp_env=os.environ.copy();cp_env['PYTHONUTF8']='0';cp_env['PYTHONIOENCODING']='utf-8'

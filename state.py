@@ -11,8 +11,9 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-WIDGET_SIZES={'clock':(600,220),'photos':(210,280),'player':(348,432),'memo':(360,260),'calendar':(280,194),'dock':(652,164),'visualizer':(340,112),'system':(340,190),'focus':(340,250)}
+WIDGET_SIZES={'hanroro':(340,440),'clock':(600,220),'photos':(210,280),'player':(348,432),'memo':(360,260),'calendar':(280,194),'dock':(652,164),'visualizer':(340,112),'system':(340,190),'focus':(340,250)}
 WIDGETS = {
+    'hanroro': {'x':820,'y':54,'scale':1.,'visible':True,'color':''},
     'clock': {'x':64,'y':54,'scale':1.,'visible':True,'color':''},
     'photos': {'x':1330,'y':86,'scale':.8,'visible':False,'color':''},
     'player': {'x':64,'y':296,'scale':1.,'visible':True,'color':''},

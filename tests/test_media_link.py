@@ -181,3 +181,37 @@ def test_switch_drops_late_metadata_and_thumbnail_results():
         data=await adapter.snapshot();assert data['source']=='msedge.exe' and data['title']=='새 앱 곡' and data['cover']==''
         adapter.cancel_metadata();adapter.unsubscribe()
     asyncio.run(scenario())
+
+
+def test_disappeared_session_keeps_targeted_resume_available(tmp_path,monkeypatch):
+    import app_windows
+    from media_link import MediaLink
+    async def scenario():
+        session=Session();manager=Manager([session]);adapter=SessionAdapter(manager,None)
+        await settled_snapshot(adapter);manager.sessions=[]
+        data=await adapter.snapshot();assert data['resumeSource']==session.source_app_user_model_id
+        calls=[]
+        def wake(source,play):
+            calls.append((source,play));session.status=4;manager.sessions=[session];return True
+        monkeypatch.setattr(app_windows,'media_app_command',wake)
+        assert await adapter.command({'action':'toggle','source':session.source_app_user_model_id})
+        assert calls==[(session.source_app_user_model_id,True)]
+        link=MediaLink(tmp_path,'unused');link.apply(data)
+        assert link.data['canPlayPause'] and link.data['source']==session.source_app_user_model_id
+        link.close();adapter.cancel_metadata();adapter.unsubscribe()
+    asyncio.run(scenario())
+
+
+def test_track_change_cancels_old_slow_artwork_without_delaying_new_title():
+    async def scenario():
+        session=Session();adapter=SessionAdapter(Manager([session]),None)
+        async def slow_cover(ref):await asyncio.Event().wait()
+        adapter.read_cover=slow_cover
+        await adapter.snapshot();await asyncio.sleep(0);await asyncio.sleep(0);await asyncio.sleep(0)
+        old=adapter.metadata_task;assert not old.done()
+        session.meta.title='바로 다음 곡';session.handlers[0]()
+        await adapter.snapshot();await asyncio.sleep(0);await asyncio.sleep(0);await asyncio.sleep(0)
+        assert (await adapter.snapshot())['title']=='바로 다음 곡'
+        assert adapter.metadata_task is not old
+        adapter.cancel_metadata();adapter.unsubscribe()
+    asyncio.run(scenario())

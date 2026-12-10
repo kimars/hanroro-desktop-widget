@@ -2,22 +2,33 @@ from __future__ import annotations
 import copy
 from datetime import date
 from pathlib import Path
-from PySide6.QtCore import Qt,QDate,QTimer,QSize
+from PySide6.QtCore import Qt,QDate,QTimer,QSize,QVariantAnimation,QEasingCurve
 from PySide6.QtGui import QDesktopServices,QColor,QIcon,QPixmap
 from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QDialog,QHBoxLayout,QVBoxLayout,QFormLayout,QLabel,QPushButton,
  QComboBox,QCheckBox,QSlider,QSpinBox,QDoubleSpinBox,QListWidget,QStackedWidget,QWidget,
  QFileDialog,QMessageBox,QPlainTextEdit,QLineEdit,QDialogButtonBox,QAbstractItemView,QScrollArea,QColorDialog,
- QProgressBar,QFrame,QGridLayout,QToolButton,QSizePolicy,QListWidgetItem,QTabWidget,QStyleFactory,QApplication)
+ QProgressBar,QFrame,QGridLayout,QToolButton,QSizePolicy,QListWidgetItem,QTabWidget,QStyleFactory,QApplication,QStylePainter,QStyleOptionButton,QStyle)
 from state import WIDGETS
 from font_config import settings_font
 from panel_ui import STYLE as PANEL_STYLE,ToggleSwitch,Stepper,AspectPreview,PhotoDelegate,ShortcutDelegate,UploadTile,card,label,icon,segment,thumbnail,choose_color,settings_style
 
 STYLE=PANEL_STYLE
-NAMES={'clock':'시계','photos':'사진','player':'음악','memo':'메모','calendar':'달력 · 일정','dock':'바로가기','visualizer':'오디오 비주얼라이저','system':'시스템 모니터','focus':'집중 타이머'}
+NAMES={'hanroro':'한로로 음악','clock':'시계','photos':'사진','player':'음악','memo':'메모','calendar':'달력 · 일정','dock':'바로가기','visualizer':'오디오 비주얼라이저','system':'시스템 모니터','focus':'집중 타이머'}
+
+class AnimatedButton(QPushButton):
+    def __init__(self,text):
+        super().__init__(text);self._press_scale=1.;self._press_anim=QVariantAnimation(self);self._press_anim.setEasingCurve(QEasingCurve.Type.OutCubic);self._press_anim.valueChanged.connect(self._animate_value)
+        self.pressed.connect(lambda:self._animate_to(.96,70));self.released.connect(lambda:self._animate_to(1.,180))
+    def _animate_value(self,value):self._press_scale=float(value);self.update()
+    def _animate_to(self,value,duration):
+        self._press_anim.stop();self._press_anim.setStartValue(self._press_scale);self._press_anim.setEndValue(value);self._press_anim.setDuration(duration);self._press_anim.start()
+    def paintEvent(self,event):
+        painter=QStylePainter(self);painter.translate(self.width()/2,self.height()/2);painter.scale(self._press_scale,self._press_scale);painter.translate(-self.width()/2,-self.height()/2)
+        option=QStyleOptionButton();self.initStyleOption(option);painter.drawControl(QStyle.ControlElement.CE_PushButton,option)
 
 def button(text,callback,primary=False):
-    b=QPushButton(text);b.clicked.connect(callback)
+    b=AnimatedButton(text);b.clicked.connect(callback)
     if primary:b.setObjectName('primary')
     return b
 

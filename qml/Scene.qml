@@ -28,7 +28,7 @@ Item {
     function updateRegions(){
         if(layerRole!=="overlay")return
         let regions=[]
-        for(let it of [clock,player,memo,calendar,dock,systemMonitor,focusTimer,tools]){
+        for(let it of [clock,player,memo,calendar,dock,systemMonitor,focusTimer,hanroroCatalog,tools]){
             if(!it.visible)continue
             let top=it.mapToItem(scene,-10,-42),bottom=it.mapToItem(scene,it.width+16,it.height+14)
             regions.push({x:Math.floor(top.x),y:Math.floor(top.y),w:Math.ceil(bottom.x-top.x),h:Math.ceil(bottom.y-top.y)})
@@ -85,6 +85,7 @@ Item {
             Text {y:s.clockTimeVisible?151:16;objectName:"clockDate";text:now.getFullYear()+". "+scene.pad(now.getMonth()+1)+". "+scene.pad(now.getDate())+"   "+["일요일","월요일","화요일","수요일","목요일","금요일","토요일"][now.getDay()];font.family:bridge.uiFont;font.weight:Font.Normal;font.pixelSize:17;font.letterSpacing:.6;color:clock.cfg.color||scene.secondary}
 
         }
+        HanroroCatalog {id:hanroroCatalog;objectName:"hanroroCatalog";visible:cfg.visible&&scene.fg}
         MusicCard {id:player;objectName:"musicCard";visible:cfg.visible&&scene.fg;moving:scene.moving}
         MemoCard {id:memo;objectName:"memoCard";visible:cfg.visible&&scene.fg;available:scene.fg&&scene.surfaceActive}
         CalendarCard {id:calendar;visible:cfg.visible&&scene.fg;now:scene.now}

@@ -32,7 +32,10 @@ def pick_session(sessions,current,preferred='',previous=''):
 
 class SessionAdapter:
     def __init__(self,manager,reader_factory):
-        self.manager=manager;self.reader_factory=reader_factory;self.preferred='';self.selected=None;self.source='';self.metadata={};self.cover='';self.dirty=threading.Event();self.dirty.set();self.tokens=[];self.last_metadata=0;self.cover_retry=0;self.metadata_task=None;self.generation=0
+        self.manager=manager;self.reader_factory=reader_factory;self.preferred='';self.selected=None;self.source='';self.metadata={};self.cover='';self.dirty=threading.Event();self.dirty.set();self.tokens=[];self.last_metadata=0;self.cover_retry=0;self.metadata_task=None;self.generation=0;self.last_source='';self.on_change=lambda:None
+    def invalidate(self,metadata=True):
+        if metadata:self.dirty.set()
+        self.on_change()
     def unsubscribe(self):
         for session,name,token in self.tokens:
             try:getattr(session,'remove_'+name)(token)
@@ -65,12 +68,12 @@ class SessionAdapter:
             if generation!=self.generation:return
             metadata={'title':meta.title or '', 'artist':meta.artist or meta.album_artist or '', 'album':meta.album_title or ''}
             changed=metadata!=self.metadata
-            self.metadata=metadata
+            self.metadata=metadata;self.on_change()
             if changed or (not self.cover and time.monotonic()>=self.cover_retry):
                 self.cover='';self.cover_retry=time.monotonic()+30
                 try:cover=await asyncio.wait_for(self.read_cover(meta.thumbnail),2)
                 except Exception:cover=''
-                if generation==self.generation:self.cover=cover
+                if generation==self.generation:self.cover=cover;self.on_change()
         except asyncio.CancelledError:raise
         except Exception:
             # Keep usable song details and controls during a provider hiccup.
@@ -84,12 +87,16 @@ class SessionAdapter:
         if chosen!=self.selected:
             self.unsubscribe();self.cancel_metadata();self.cover_retry=0;self.selected=chosen;self.source=chosen.source_app_user_model_id if chosen else '';self.metadata={};self.cover='';self.dirty.set()
             if chosen:
-                for name in ['media_properties_changed']:
-                    try:self.tokens.append((chosen,name,getattr(chosen,'add_'+name)(lambda *_:self.dirty.set())))
+                self.last_source=self.source
+                for name in ['media_properties_changed','playback_info_changed','timeline_properties_changed']:
+                    try:self.tokens.append((chosen,name,getattr(chosen,'add_'+name)(lambda *_,meta=(name=='media_properties_changed'):self.invalidate(meta))))
                     except Exception:pass
         base={'sessions':apps,'source':self.source,'sourceName':app_name(self.source) if self.source else '', 'connected':bool(chosen),'cover':self.cover,'title':'','artist':'','album':'','playing':False,'position':0,'duration':0,'start':0,'canPlayPause':False,'canNext':False,'canPrevious':False,'canSeek':False,'error':''}
-        if chosen is None:return base
+        if chosen is None:
+            resume=self.preferred or self.last_source
+            return {**base,'resumeSource':resume}
         now=time.monotonic()
+        if self.dirty.is_set() and self.metadata_task is not None and not self.metadata_task.done():self.cancel_metadata()
         if (self.dirty.is_set() or now-self.last_metadata>10) and (self.metadata_task is None or self.metadata_task.done()):
             self.dirty.clear();self.last_metadata=now
             self.metadata_task=asyncio.create_task(self.refresh_metadata(chosen,self.generation))
@@ -98,25 +105,40 @@ class SessionAdapter:
         except Exception:timeline={'position':0,'duration':0,'start':0}
         base.update(self.metadata);base.update(timeline);base.update(cover=self.cover,playing=playing,canPlayPause=bool(controls.is_play_pause_toggle_enabled or (controls.is_pause_enabled if playing else controls.is_play_enabled) or (not playing and self.metadata.get('title'))),canNext=bool(controls.is_next_enabled),canPrevious=bool(controls.is_previous_enabled),canSeek=bool(controls.is_playback_position_enabled and timeline['duration']>0))
         return base
+    async def wake_source(self,source):
+        from app_windows import media_app_command
+        if not await asyncio.to_thread(media_app_command,source,True):return False
+        for _ in range(6):
+            for session in self.manager.get_sessions():
+                if session.source_app_user_model_id==source:
+                    try:
+                        if int(session.get_playback_info().playback_status)==4:return True
+                    except Exception:pass
+            await asyncio.sleep(.08)
+        return False
     async def accepted_transport(self,session,was_playing):
         self.dirty.set()
-        if not was_playing:
-            await asyncio.sleep(.2)
-            try:resumed=int(session.get_playback_info().playback_status)==4
-            except Exception:resumed=False
-            if not resumed:
-                from app_windows import media_app_command
-                media_app_command(self.source,True)
-        return True
+        if was_playing:return True
+        for _ in range(3):
+            try:
+                if int(session.get_playback_info().playback_status)==4:return True
+            except Exception:pass
+            await asyncio.sleep(.08)
+        return await self.wake_source(self.source)
     async def command(self,request):
         action=request.get('action')
         if action=='select':self.preferred=str(request.get('source',''))[:512];return True
         if action=='refresh':self.dirty.set();return True
-        if not self.selected or request.get('source')!=self.source:return False
+        if not self.selected:
+            source=self.preferred or self.last_source
+            if action=='toggle' and source and request.get('source')==source:
+                return await self.wake_source(source)
+            return False
+        if request.get('source')!=self.source:return False
         # Providers can replace their session object while their window is minimized.
         # Fetch a current handle by identity rather than sending commands to a stale COM object.
         fresh=next((s for s in self.manager.get_sessions() if s.source_app_user_model_id==self.source),None)
-        if fresh is None:return False
+        if fresh is None:return await self.wake_source(self.source) if action=='toggle' else False
         session=fresh;info=session.get_playback_info();c=info.controls
         if action=='toggle':
             playing=int(info.playback_status)==4
@@ -131,7 +153,8 @@ class SessionAdapter:
                 except Exception:pass
             # Target only this application's existing window, without changing focus.
             from app_windows import media_app_command
-            return media_app_command(self.source,not playing)
+            if not playing:return await self.wake_source(self.source)
+            return await asyncio.to_thread(media_app_command,self.source,False)
         if action=='next':return bool(await session.try_skip_next_async()) if c.is_next_enabled else False
         if action=='previous':return bool(await session.try_skip_previous_async()) if c.is_previous_enabled else False
         if action=='seek' and c.is_playback_position_enabled:
@@ -169,6 +192,8 @@ async def serve(input_stream,output_stream):
             except queue.Full:pass
     threading.Thread(target=read,daemon=True).start()
     last_cover=None
+    changed=asyncio.Event();loop=asyncio.get_running_loop()
+    adapter.on_change=lambda:loop.call_soon_threadsafe(changed.set)
     def write(value):
         nonlocal last_cover
         if value.get('type')=='snapshot':
@@ -184,13 +209,16 @@ async def serve(input_stream,output_stream):
             if request.get('action')=='stop':return
             try:
                 ok=await asyncio.wait_for(adapter.command(request),3)
+                changed.set()
                 if not ok:write({'type':'notice','message':'이 앱에서 해당 조작을 지원하지 않거나 연결이 바뀌었습니다.'})
             except Exception:write({'type':'notice','message':'음악 앱이 조작 요청에 응답하지 않았습니다.'})
     async def snapshot_loop():
         while True:
+            changed.clear()
             try:write({'type':'snapshot',**await adapter.snapshot()})
             except Exception:write({'type':'snapshot','sessions':[],'connected':False,'error':'음악 앱 정보를 읽지 못했습니다.'})
-            await asyncio.sleep(.25)
+            try:await asyncio.wait_for(changed.wait(),.25)
+            except asyncio.TimeoutError:pass
     transport=asyncio.create_task(transport_loop());snapshots=asyncio.create_task(snapshot_loop())
     try:await transport
     finally:

@@ -1,0 +1,811 @@
+{
+  "artist": "한로로",
+  "updated": "2026-12-11",
+  "sources": [
+    "https://itunes.apple.com/lookup?id=1613668993&entity=album&country=kr&limit=200",
+    "https://itunes.apple.com/lookup?id=1613668993&entity=song&country=us&limit=200",
+    "https://www.youtube.com/channel/UCrDa_5OU-rhvXqWlPx5hgKQ/videos"
+  ],
+  "albums": [
+    {
+      "id": "6828341956",
+      "title": "물음표",
+      "type": "싱글",
+      "date": "2026-11-05",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c2/34/8b/c2348b54-ddbb-c99c-68ba-4cdde5fdf589/8800370428693.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/question-mark-single/6828341956?uo=4",
+      "tracks": [
+        {
+          "id": "6828341956.6828341957",
+          "title": "물음표",
+          "originalTitle": "Question Mark",
+          "duration": "3:39",
+          "durationMs": 219000,
+          "video": "mBYtmOCOkiE",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c2/34/8b/c2348b54-ddbb-c99c-68ba-4cdde5fdf589/8800370428693.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/question-mark/6828341956?i=6828341957&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "6794238042",
+      "title": "J-POP REMAKE Vol.2",
+      "type": "싱글",
+      "date": "2026-07-30",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cd/66/f2/cd66f2a6-f504-cd9f-27a1-000621a53d47/cover_KM0025006_1.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/j-pop-remake-vol-2-single/6794238042?uo=4",
+      "tracks": [
+        {
+          "id": "6794238042.6794238043",
+          "title": "Zankokuna Tenshino Teeze (Korean Ver.)",
+          "originalTitle": "Zankokuna Tenshino Teeze (Korean Ver.)",
+          "duration": "3:13",
+          "durationMs": 193036,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cd/66/f2/cd66f2a6-f504-cd9f-27a1-000621a53d47/cover_KM0025006_1.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/zankokuna-tenshino-teeze-korean-ver/6794238042?i=6794238043&uo=4"
+        },
+        {
+          "id": "6794238042.6794238044",
+          "title": "Zankokuna Tenshino Teeze (Korean Ver.) [Instrumental]",
+          "originalTitle": "Zankokuna Tenshino Teeze (Korean Ver.) [Instrumental]",
+          "duration": "3:13",
+          "durationMs": 193036,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cd/66/f2/cd66f2a6-f504-cd9f-27a1-000621a53d47/cover_KM0025006_1.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/zankokuna-tenshino-teeze-korean-ver-instrumental/6794238042?i=6794238044&uo=4"
+        }
+      ],
+      "trackCount": 2,
+      "trackSummary": "2곡"
+    },
+    {
+      "id": "6786677969",
+      "title": "너와 나",
+      "type": "싱글",
+      "date": "2026-07-09",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/31/a3/98/31a398ec-dc02-20ee-a54c-c6cab5b72472/8800370423148.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/you-and-i-single/6786677969?uo=4",
+      "tracks": [
+        {
+          "id": "6786677969.6786677970",
+          "title": "너와 나",
+          "originalTitle": "You and I",
+          "duration": "3:38",
+          "durationMs": 218000,
+          "video": "Tos8R9Tcem8",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/31/a3/98/31a398ec-dc02-20ee-a54c-c6cab5b72472/8800370423148.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/you-and-i/6786677969?i=6786677970&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1894993094",
+      "title": "Perfect Crown (Original Soundtrack) Pt. 5",
+      "type": "싱글",
+      "date": "2026-04-24",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/28/cb/5c/28cb5cf7-96c4-44e5-c6a0-fc8554578997/cover_KM0024561_1.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/perfect-crown-original-soundtrack-pt-5-single/1894993094?uo=4",
+      "tracks": [
+        {
+          "id": "1894993094.6762747174",
+          "title": "Our Goodbye",
+          "originalTitle": "Our Goodbye",
+          "duration": "3:02",
+          "durationMs": 182000,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/28/cb/5c/28cb5cf7-96c4-44e5-c6a0-fc8554578997/cover_KM0024561_1.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/our-goodbye/1894993094?i=6762747174&uo=4"
+        },
+        {
+          "id": "1894993094.6762747175",
+          "title": "Our Goodbye (Instrumental)",
+          "originalTitle": "Our Goodbye (Instrumental)",
+          "duration": "3:02",
+          "durationMs": 182000,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/28/cb/5c/28cb5cf7-96c4-44e5-c6a0-fc8554578997/cover_KM0024561_1.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/our-goodbye-instrumental/1894993094?i=6762747175&uo=4"
+        }
+      ],
+      "trackCount": 2,
+      "trackSummary": "2곡"
+    },
+    {
+      "id": "1888110749",
+      "title": "애증",
+      "type": "싱글",
+      "date": "2026-04-02",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/20/3f/da203f39-e086-da2b-3344-e770e53b4f8a/8800323979364.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/love-hate-single/1888110749?uo=4",
+      "tracks": [
+        {
+          "id": "1888110749.1888110750",
+          "title": "게임 오버 ?",
+          "originalTitle": "GAME OVER ?",
+          "duration": "3:17",
+          "durationMs": 197000,
+          "video": "qrzKsS-4lZo",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/20/3f/da203f39-e086-da2b-3344-e770e53b4f8a/8800323979364.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/game-over/1888110749?i=1888110750&uo=4"
+        },
+        {
+          "id": "1888110749.1888110751",
+          "title": "1111",
+          "originalTitle": "1111",
+          "duration": "3:52",
+          "durationMs": 232000,
+          "video": "Gofn_ULNd5Q",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/da/20/3f/da203f39-e086-da2b-3344-e770e53b4f8a/8800323979364.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/1111/1888110749?i=1888110751&uo=4"
+        }
+      ],
+      "trackCount": 2,
+      "trackSummary": "2곡"
+    },
+    {
+      "id": "1848038134",
+      "title": "Animation Maru is a puppy (Original Soundtrack)",
+      "type": "EP",
+      "date": "2025-11-01",
+      "artist": "츄 & 한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bc/70/d1/bc70d18f-b276-cf47-58ee-fa2f4e260d45/8800323974086.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/animation-maru-is-a-puppy-original-soundtrack-ep/1848038134?uo=4",
+      "tracks": [
+        {
+          "id": "1848038134.1848038286",
+          "title": "RUN!",
+          "originalTitle": "RUN!",
+          "duration": "2:42",
+          "durationMs": 162913,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bc/70/d1/bc70d18f-b276-cf47-58ee-fa2f4e260d45/8800323974086.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/run/1848038134?i=1848038286&uo=4"
+        },
+        {
+          "id": "1848038134.1848038289",
+          "title": "RUN! (Instrumental)",
+          "originalTitle": "RUN! (Instrumental)",
+          "duration": "2:42",
+          "durationMs": 162917,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bc/70/d1/bc70d18f-b276-cf47-58ee-fa2f4e260d45/8800323974086.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/run-instrumental/1848038134?i=1848038289&uo=4"
+        }
+      ],
+      "trackCount": 4,
+      "trackSummary": "한로로 참여 2곡 / 전체 4곡"
+    },
+    {
+      "id": "1828393588",
+      "title": "자몽살구클럽",
+      "type": "EP",
+      "date": "2025-08-04",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/jamong-salgu-club/1828393588?uo=4",
+      "tracks": [
+        {
+          "id": "1828393588.1828393589",
+          "title": "내일에서 온 티켓",
+          "originalTitle": "Welcome!",
+          "duration": "3:10",
+          "durationMs": 190000,
+          "video": "1GUFm9FrPZI",
+          "start": 22,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/welcome/1828393588?i=1828393589&uo=4",
+          "end": 213
+        },
+        {
+          "id": "1828393588.1828393593",
+          "title": "용의자",
+          "originalTitle": "The Suspect",
+          "duration": "3:21",
+          "durationMs": 201000,
+          "video": "1GUFm9FrPZI",
+          "start": 213,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/the-suspect/1828393588?i=1828393593&uo=4",
+          "end": 421
+        },
+        {
+          "id": "1828393588.1828393594",
+          "title": "갈림길",
+          "originalTitle": "Light or Rain",
+          "duration": "3:35",
+          "durationMs": 215000,
+          "video": "1GUFm9FrPZI",
+          "start": 421,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/light-or-rain/1828393588?i=1828393594&uo=4",
+          "end": 639
+        },
+        {
+          "id": "1828393588.1828393595",
+          "title": "0+0",
+          "originalTitle": "0+0",
+          "duration": "3:12",
+          "durationMs": 192000,
+          "video": "_Ngk-DCHfD0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/0-0/1828393588?i=1828393595&uo=4"
+        },
+        {
+          "id": "1828393588.1828393596",
+          "title": "__에게",
+          "originalTitle": "To. __",
+          "duration": "2:18",
+          "durationMs": 138000,
+          "video": "1GUFm9FrPZI",
+          "start": 835,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/to/1828393588?i=1828393596&uo=4",
+          "end": 973
+        },
+        {
+          "id": "1828393588.1828393597",
+          "title": "시간을 달리네",
+          "originalTitle": "Goodbye, My Summer",
+          "duration": "3:56",
+          "durationMs": 236000,
+          "video": "tKERw3_ked0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/goodbye-my-summer/1828393588?i=1828393597&uo=4"
+        },
+        {
+          "id": "1828393588.1828393598",
+          "title": "도망",
+          "originalTitle": "Can I Be Me?",
+          "duration": "3:08",
+          "durationMs": 188000,
+          "video": "nhntH2wn3m0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c8/a4/c6/c8a4c64f-89b3-9ef2-473f-4ad423a03c5b/887928030421.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/can-i-be-me/1828393588?i=1828393598&uo=4"
+        }
+      ],
+      "trackCount": 7,
+      "trackSummary": "7곡"
+    },
+    {
+      "id": "1824422606",
+      "title": "도망",
+      "type": "싱글",
+      "date": "2025-07-06",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ca/67/f6/ca67f6a5-fd9c-31d3-6f46-1b3d246aeb65/8800303107275.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/can-i-be-me-single/1824422606?uo=4",
+      "tracks": [
+        {
+          "id": "1824422606.1824422610",
+          "title": "도망",
+          "originalTitle": "Can I Be Me?",
+          "duration": "3:08",
+          "durationMs": 188000,
+          "video": "nhntH2wn3m0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ca/67/f6/ca67f6a5-fd9c-31d3-6f46-1b3d246aeb65/8800303107275.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/can-i-be-me/1824422606?i=1824422610&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1775646561",
+      "title": "나침반",
+      "type": "싱글",
+      "date": "2024-10-29",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/f1/e6/1af1e6e3-8bcd-8433-0fdc-441e50c22f11/8800283951097.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/the-compass-single/1775646561?uo=4",
+      "tracks": [
+        {
+          "id": "1775646561.1775646562",
+          "title": "나침반",
+          "originalTitle": "The Compass",
+          "duration": "2:47",
+          "durationMs": 167000,
+          "video": "4JwkYsfKRKM",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/f1/e6/1af1e6e3-8bcd-8433-0fdc-441e50c22f11/8800283951097.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/the-compass/1775646561?i=1775646562&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1774662223",
+      "title": "So Nice (GMF Theme Song)",
+      "type": "싱글",
+      "date": "2024-10-22",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/5a/57/475a57f8-3d8c-699a-c77b-d85b44ae7aec/887928026806.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/so-nice-gmf-theme-song-single/1774662223?uo=4",
+      "tracks": [
+        {
+          "id": "1774662223.1774662224",
+          "title": "So Nice (GMF Theme Song)",
+          "originalTitle": "So Nice (GMF Theme Song)",
+          "duration": "3:10",
+          "durationMs": 190413,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/5a/57/475a57f8-3d8c-699a-c77b-d85b44ae7aec/887928026806.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/so-nice-gmf-theme-song/1774662223?i=1774662224&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1747512690",
+      "title": "집",
+      "type": "EP",
+      "date": "2024-05-28",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/home/1747512690?uo=4",
+      "tracks": [
+        {
+          "id": "1747512690.1747512691",
+          "title": "귀가",
+          "originalTitle": "After Landing",
+          "duration": "1:50",
+          "durationMs": 110000,
+          "video": "3RMJ4qnvMWc",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/after-landing/1747512690?i=1747512691&uo=4",
+          "playbackTitle": "집 · 공식 EP 라이브"
+        },
+        {
+          "id": "1747512690.1747512698",
+          "title": "ㅈㅣㅂ",
+          "originalTitle": "H O M E",
+          "duration": "3:51",
+          "durationMs": 231000,
+          "video": "U4-cz9NHQv4",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/h-o-m-e/1747512690?i=1747512698&uo=4"
+        },
+        {
+          "id": "1747512690.1747512699",
+          "title": "먹이사슬",
+          "originalTitle": "System Error",
+          "duration": "3:22",
+          "durationMs": 202400,
+          "video": "4HZ8wh2MMpQ",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/system-error/1747512690?i=1747512699&uo=4"
+        },
+        {
+          "id": "1747512690.1747512700",
+          "title": "놀이터",
+          "originalTitle": "Playground",
+          "duration": "4:04",
+          "durationMs": 244000,
+          "video": "Sh2QhzNiD9Y",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/playground/1747512690?i=1747512700&uo=4"
+        },
+        {
+          "id": "1747512690.1747512701",
+          "title": "재",
+          "originalTitle": "Ashes",
+          "duration": "3:56",
+          "durationMs": 236000,
+          "video": "C77DJ8nySoo",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/ashes/1747512690?i=1747512701&uo=4"
+        },
+        {
+          "id": "1747512690.1747512702",
+          "title": "생존법",
+          "originalTitle": "How To Go On",
+          "duration": "3:37",
+          "durationMs": 217000,
+          "video": "puw1hdSnSX0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/how-to-go-on/1747512690?i=1747512702&uo=4"
+        },
+        {
+          "id": "1747512690.1747512703",
+          "title": "보수공사",
+          "originalTitle": "Restart!",
+          "duration": "3:25",
+          "durationMs": 205000,
+          "video": "RWMIDk2e2U4",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a6/00/3f/a6003f33-a90e-ed03-3c2f-44d31b5f59f8/8800242663962.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/restart/1747512690?i=1747512703&uo=4"
+        }
+      ],
+      "trackCount": 7,
+      "trackSummary": "7곡"
+    },
+    {
+      "id": "1745709849",
+      "title": "생존법",
+      "type": "싱글",
+      "date": "2024-05-16",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/52/54/e0/5254e000-bbf4-fb56-46f5-4afb454fe8db/8800242663634.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/how-to-go-on-single/1745709849?uo=4",
+      "tracks": [
+        {
+          "id": "1745709849.1745709850",
+          "title": "생존법",
+          "originalTitle": "How To Go On",
+          "duration": "3:37",
+          "durationMs": 217000,
+          "video": "puw1hdSnSX0",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/52/54/e0/5254e000-bbf4-fb56-46f5-4afb454fe8db/8800242663634.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/how-to-go-on/1745709849?i=1745709850&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1743192069",
+      "title": "먹이사슬",
+      "type": "싱글",
+      "date": "2024-04-30",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/39/b5/1c/39b51cd3-172e-0845-3fd2-321281e295d0/8800242663290.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/system-error-single/1743192069?uo=4",
+      "tracks": [
+        {
+          "id": "1743192069.1743192070",
+          "title": "먹이사슬",
+          "originalTitle": "System Error",
+          "duration": "3:22",
+          "durationMs": 202400,
+          "video": "4HZ8wh2MMpQ",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/39/b5/1c/39b51cd3-172e-0845-3fd2-321281e295d0/8800242663290.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/system-error/1743192069?i=1743192070&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1722024516",
+      "title": "하루살이",
+      "type": "싱글",
+      "date": "2023-12-26",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b0/f2/3d/b0f23dfe-218e-31ea-71b4-edb06656fc01/8809964657945.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/mayfly-single/1722024516?uo=4",
+      "tracks": [
+        {
+          "id": "1722024516.1722024517",
+          "title": "하루살이",
+          "originalTitle": "Mayfly",
+          "duration": "4:02",
+          "durationMs": 242287,
+          "video": "ss_WdwNGawM",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b0/f2/3d/b0f23dfe-218e-31ea-71b4-edb06656fc01/8809964657945.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/mayfly/1722024516?i=1722024517&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1703196819",
+      "title": "이상비행",
+      "type": "EP",
+      "date": "2023-08-29",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/take-off-ep/1703196819?uo=4",
+      "tracks": [
+        {
+          "id": "1703196819.1703196820",
+          "title": "이상비행",
+          "originalTitle": "Take-off",
+          "duration": "2:35",
+          "durationMs": 155000,
+          "video": "yXDraJ33aLM",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/take-off/1703196819?i=1703196820&uo=4",
+          "playbackTitle": "이상비행 · 공식 EP 오디오"
+        },
+        {
+          "id": "1703196819.1703196821",
+          "title": "해초",
+          "originalTitle": "Seaweed",
+          "duration": "3:45",
+          "durationMs": 225000,
+          "video": "tFaVjhyGuqM",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/seaweed/1703196819?i=1703196821&uo=4"
+        },
+        {
+          "id": "1703196819.1703196822",
+          "title": "화해",
+          "originalTitle": "I'm happy",
+          "duration": "3:41",
+          "durationMs": 221000,
+          "video": "gC2zA8NRzXk",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/im-happy/1703196819?i=1703196822&uo=4"
+        },
+        {
+          "id": "1703196819.1703196823",
+          "title": "금붕어",
+          "originalTitle": "Goldfish",
+          "duration": "3:32",
+          "durationMs": 212000,
+          "video": "dAgY7zUqd8E",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/goldfish/1703196819?i=1703196823&uo=4"
+        },
+        {
+          "id": "1703196819.1703196824",
+          "title": "자처",
+          "originalTitle": "Even if you leave,",
+          "duration": "4:32",
+          "durationMs": 272000,
+          "video": "JyoltvsJ9Fw",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/even-if-you-leave/1703196819?i=1703196824&uo=4"
+        },
+        {
+          "id": "1703196819.1703196825",
+          "title": "사랑하게 될 거야",
+          "originalTitle": "Landing in Love",
+          "duration": "2:45",
+          "durationMs": 165000,
+          "video": "h0KIWaUEIgQ",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c2/ef/87/c2ef8779-f3bb-5a1c-ef6f-c27185e62446/8809936067307.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/landing-in-love/1703196819?i=1703196825&uo=4"
+        }
+      ],
+      "trackCount": 6,
+      "trackSummary": "6곡"
+    },
+    {
+      "id": "1683092568",
+      "title": "자처",
+      "type": "싱글",
+      "date": "2023-04-21",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/95/56/ae/9556ae27-3a0d-014c-0335-172b72b2f4c5/8809936060797.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/even-if-you-leave-single/1683092568?uo=4",
+      "tracks": [
+        {
+          "id": "1683092568.1683092569",
+          "title": "자처",
+          "originalTitle": "Even if you leave,",
+          "duration": "4:32",
+          "durationMs": 272000,
+          "video": "JyoltvsJ9Fw",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/95/56/ae/9556ae27-3a0d-014c-0335-172b72b2f4c5/8809936060797.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/even-if-you-leave/1683092568?i=1683092569&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1662433958",
+      "title": "정류장",
+      "type": "싱글",
+      "date": "2023-01-04",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/93/bb/80/93bb803d-51c5-545f-5af5-dbcaf1e6e287/8809900755926.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/the-last-stop-of-our-pain-single/1662433958?uo=4",
+      "tracks": [
+        {
+          "id": "1662433958.1662433959",
+          "title": "정류장",
+          "originalTitle": "The last stop of our pain",
+          "duration": "4:12",
+          "durationMs": 252000,
+          "video": "4SrrieLwsOI",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/93/bb/80/93bb803d-51c5-545f-5af5-dbcaf1e6e287/8809900755926.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/the-last-stop-of-our-pain/1662433958?i=1662433959&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1651194878",
+      "title": "Questions from our night (feat. Soombee)",
+      "type": "싱글",
+      "date": "2022-10-25",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/7f/44/41/7f4441f5-0ef1-c794-6d33-2d3b19b0afed/8809900752970.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/questions-from-our-night-feat-soombee-single/1651194878?uo=4",
+      "tracks": [
+        {
+          "id": "1651194878.1651194879",
+          "title": "Questions from our night (feat. Soombee)",
+          "originalTitle": "Questions from our night (feat. Soombee)",
+          "duration": "3:53",
+          "durationMs": 233500,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/7f/44/41/7f4441f5-0ef1-c794-6d33-2d3b19b0afed/8809900752970.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/questions-from-our-night-feat-soombee/1651194878?i=1651194879&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1643105740",
+      "title": "비틀비틀 짝짜꿍",
+      "type": "싱글",
+      "date": "2022-09-04",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/94/18/24/94182483-1e81-4eb5-01e8-b79262def158/8809900750006.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/dont-be-afraid-to-fall-single/1643105740?uo=4",
+      "tracks": [
+        {
+          "id": "1643105740.1643105742",
+          "title": "비틀비틀 짝짜꿍",
+          "originalTitle": "Don't be afraid to fall",
+          "duration": "3:31",
+          "durationMs": 211000,
+          "video": "eERmo7trq4k",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/94/18/24/94182483-1e81-4eb5-01e8-b79262def158/8809900750006.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/dont-be-afraid-to-fall/1643105740?i=1643105742&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1871040282",
+      "title": "Like my groove",
+      "type": "싱글",
+      "date": "2022-08-13",
+      "artist": "한로로 & 진동욱",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/f7/8e/20f78eb6-c82b-d2f0-3a6e-43298c1705a4/888272104271_cover.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/like-my-groove-single/1871040282?uo=4",
+      "tracks": [
+        {
+          "id": "1871040282.1871040283",
+          "title": "Like my groove",
+          "originalTitle": "Like my groove",
+          "duration": "3:07",
+          "durationMs": 187125,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/f7/8e/20f78eb6-c82b-d2f0-3a6e-43298c1705a4/888272104271_cover.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/like-my-groove/1871040282?i=1871040283&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1634524029",
+      "title": "Dear X Who Doesn't Love Me, Pt. 2 (Original Soundtrack)",
+      "type": "싱글",
+      "date": "2022-07-18",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/cc/48/fa/cc48fabd-1719-d8bc-9115-369adac69a80/888272103007_Cover.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/dear-x-who-doesnt-love-me-pt-2-original-soundtrack-single/1634524029?uo=4",
+      "tracks": [
+        {
+          "id": "1634524029.1634524030",
+          "title": "Do What You Like",
+          "originalTitle": "Do What You Like",
+          "duration": "3:09",
+          "durationMs": 189306,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/cc/48/fa/cc48fabd-1719-d8bc-9115-369adac69a80/888272103007_Cover.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/do-what-you-like/1634524029?i=1634524030&uo=4"
+        },
+        {
+          "id": "1634524029.1634524032",
+          "title": "Do What You Like (Instrumental)",
+          "originalTitle": "Do What You Like (Instrumental)",
+          "duration": "3:09",
+          "durationMs": 189306,
+          "video": "",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/cc/48/fa/cc48fabd-1719-d8bc-9115-369adac69a80/888272103007_Cover.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/do-what-you-like-instrumental/1634524029?i=1634524032&uo=4"
+        }
+      ],
+      "trackCount": 2,
+      "trackSummary": "2곡"
+    },
+    {
+      "id": "1629843991",
+      "title": "거울",
+      "type": "싱글",
+      "date": "2022-06-18",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/3e/e4/cd/3ee4cd02-6385-f663-4d11-0be3a5683418/8809851796788.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/mirror-single/1629843991?uo=4",
+      "tracks": [
+        {
+          "id": "1629843991.1629843992",
+          "title": "거울",
+          "originalTitle": "MIRROR",
+          "duration": "4:42",
+          "durationMs": 282118,
+          "video": "_TnsZ71zaxU",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/3e/e4/cd/3ee4cd02-6385-f663-4d11-0be3a5683418/8809851796788.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/mirror/1629843991?i=1629843992&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    },
+    {
+      "id": "1613687888",
+      "title": "입춘",
+      "type": "싱글",
+      "date": "2022-03-14",
+      "artist": "한로로",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/a7/8a/94a78a28-89b4-750a-7b05-48671002814b/8809851794067.jpg/600x600bb.jpg",
+      "sourceUrl": "https://music.apple.com/kr/album/let-me-love-my-youth-single/1613687888?uo=4",
+      "tracks": [
+        {
+          "id": "1613687888.1613687889",
+          "title": "입춘",
+          "originalTitle": "Let Me Love My Youth",
+          "duration": "4:08",
+          "durationMs": 248408,
+          "video": "pNi9PjmbUrI",
+          "start": 0,
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/a7/8a/94a78a28-89b4-750a-7b05-48671002814b/8809851794067.jpg/600x600bb.jpg",
+          "sourceUrl": "https://music.apple.com/us/album/let-me-love-my-youth/1613687888?i=1613687889&uo=4"
+        }
+      ],
+      "trackCount": 1,
+      "trackSummary": "1곡"
+    }
+  ]
+}

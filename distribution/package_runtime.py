@@ -23,11 +23,17 @@ QT=SITE/'PySide6';QTDEST=DEST/'PySide6';QTDEST.mkdir(exist_ok=True)
 for p in QT.iterdir():
  if p.is_file() and (p.suffix=='.py' or p.name in ['PySide6_Essentials.json','PySide6_Addons.json']):copy(p,QTDEST/p.name)
 tree(QT/'support',QTDEST/'support')
-for module in ['QtCore','QtGui','QtWidgets','QtNetwork','QtQml','QtQuick','QtQuickControls2','QtOpenGL','QtMultimedia','QtSvg']:
+for module in ['QtCore','QtGui','QtWidgets','QtNetwork','QtQml','QtQuick','QtQuickControls2','QtOpenGL','QtMultimedia','QtSvg','QtWebEngineCore','QtWebEngineQuick','QtWebChannel']:
  copy(QT/(module+'.pyd'),QTDEST/(module+'.pyd'))
-for module in ['QtQml','QtQuick','QtMultimedia']:tree(QT/'qml'/module,QTDEST/'qml'/module)
+for module in ['QtQml','QtQuick','QtMultimedia','QtWebEngine']:tree(QT/'qml'/module,QTDEST/'qml'/module)
 for category in ['platforms','imageformats','iconengines','styles','multimedia','tls','networkinformation','platforminputcontexts','generic']:
  if (QT/'plugins'/category).is_dir():tree(QT/'plugins'/category,QTDEST/'plugins'/category)
+# Chromium process/resources and locale data are required by the inline official player.
+for candidate in [QT/'QtWebEngineProcess.exe',QT/'libexec/QtWebEngineProcess.exe']:
+ if candidate.exists():copy(candidate,QTDEST/'QtWebEngineProcess.exe');break
+else:raise RuntimeError('QtWebEngineProcess.exe is missing')
+tree(QT/'resources',QTDEST/'resources')
+tree(QT/'translations/qtwebengine_locales',QTDEST/'translations/qtwebengine_locales')
 # DLLs loaded by name, outside the static import table.
 for name in ['opengl32sw.dll','d3dcompiler_47.dll']:
  if (QT/name).exists():copy(QT/name,QTDEST/name)

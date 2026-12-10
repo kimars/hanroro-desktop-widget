@@ -28,6 +28,7 @@ from room_items import CATALOG,normalize_item
 
 log=logging.getLogger(__name__)
 class Bridge(QObject):
+    hanroroChanged=Signal();hanroroControl=Signal(str,float);hanroroPlayerLoaded=Signal()
     mediaImported=Signal()
     updateNoticeChanged=Signal()
     decorationsChanged=Signal();dragActivity=Signal();layoutChanged=Signal();audioChanged=Signal();featureChanged=Signal();telemetryChanged=Signal()
@@ -35,6 +36,10 @@ class Bridge(QObject):
     memoChanged=Signal();inputChanged=Signal();memoInputRequested=Signal();editChanged=Signal();toast=Signal(str);requestRestore=Signal();requestSection=Signal(int);requestShowDesktop=Signal();requestSettings=Signal();requestMemo=Signal();requestEvents=Signal();requestDesktop=Signal();requestPreview=Signal()
     def __init__(self,store,assets):
         super().__init__();self.store=store;self.assets=Path(assets);self.views=[];self.overlay=None;self.desktop=False
+        self._hanroro_host=None;self._hanroro_url='';self._hanroro_track={};self._hanroro_state={'playing':False,'position':0,'duration':0}
+        import json
+        self._hanroro_albums=json.loads((self.assets/'hanroro/catalog.json').read_text(encoding='utf-8'))['albums']
+        self._hanroro_tracks={t['id']:t for a in self._hanroro_albums for t in a['tracks']}
         self.media_importer=MediaImporter(store,self);self.media_importer.finished.connect(self.background_imported)
         self.wallpaper_cache=WallpaperCache(self);self.wallpaper_cache.ready.connect(self.wallpaper_ready);self.wallpaper_cache.failed.connect(self.wallpaper_failed);self._wallpaper_request=None;self._wallpaper_failed=None
         self._state_cache=None;self._wallpaper_cache_key=None;self._wallpaper_cache_path=None;self._region_key=None;self._interactive_region=QRegion()
@@ -49,7 +54,7 @@ class Bridge(QObject):
         self.features_controller=DesktopFeatures(store,self.assets,self)
         self.features_controller.changed.connect(self.featureChanged);self.features_controller.persist.connect(self.debounce.start);self.features_controller.notice.connect(self.toast)
         self.telemetry_link=TelemetryLink(Path(__file__).resolve().parent/'main.py',self);self.telemetry_link.changed.connect(self.telemetryChanged);self.telemetry_link.levelsChanged.connect(self.audioChanged)
-        self.media.changed.connect(self.sync_telemetry);self.stateChanged.connect(self.sync_telemetry);self.pausedChanged.connect(self.sync_telemetry);self.editChanged.connect(self.sync_telemetry);self.sync_telemetry()
+        self.musicChanged.connect(self.sync_telemetry);self.stateChanged.connect(self.sync_telemetry);self.pausedChanged.connect(self.sync_telemetry);self.editChanged.connect(self.sync_telemetry);self.sync_telemetry()
         self.slides=QTimer(self);self.slides.setSingleShot(True);self.slides.timeout.connect(self.advance_wallpaper);self._wallpaper_index=0;self._slide_remaining=None;self.set_slide_timer()
         self.midnight=QTimer(self);self.midnight.setInterval(60000);self.midnight.timeout.connect(self.refresh_state);self.midnight.start()
         if not self.store.path.exists() or self.store.load_warning:
@@ -81,7 +86,7 @@ class Bridge(QObject):
     def audioLevels(self):return self.telemetry_link.data['levels']
     def sync_telemetry(self):
         widgets=self.store.data['widgets']
-        self.telemetry_link.configure(audio=(not self.media.data.get('connected',False) or self.media.data.get('playing',False)) and widgets['player']['visible'] and self.store.data['audioReactive'] and self.store.data['motion'] and not self._paused and not self._edit,monitor=widgets['system']['visible'])
+        self.telemetry_link.configure(audio=(not self.media.data.get('connected',False) or self.playing) and widgets['player']['visible'] and self.store.data['audioReactive'] and self.store.data['motion'] and not self._paused and not self._edit,monitor=widgets['system']['visible'])
     @Slot()
     def timerToggle(self):self.features_controller.toggle()
     @Slot()
@@ -233,30 +238,77 @@ class Bridge(QObject):
     def editMode(self):return self._edit
     @Property(bool,notify=pausedChanged)
     def backgroundPaused(self):return self._paused
+    @Property('QVariantList',constant=True)
+    def hanroroAlbums(self):return self._hanroro_albums
+    @Property(str,notify=hanroroChanged)
+    def hanroroPlayerUrl(self):return self._hanroro_url
+    @Slot(str)
+    def playHanroro(self,identity):
+        track=self._hanroro_tracks.get(identity)
+        if not track:return
+        if not track.get('video'):
+            self.toast.emit('이 곡의 공식 재생 영상은 아직 연결되지 않았습니다.');return
+        if self.media.data.get('playing'):self.media.command('toggle')
+        if self._hanroro_host is None:
+            from library_player import PlayerHost
+            self._hanroro_host=PlayerHost()
+        self._hanroro_track=track;self._hanroro_state={'playing':False,'position':0,'duration':0}
+        self._hanroro_url=self._hanroro_host.url(track['video'],track.get('start',0),track.get('end',0));self.hanroroChanged.emit();self.musicChanged.emit()
+    @Slot(str)
+    def hanroroPlaybackState(self,value):
+        if not self._hanroro_url:return
+        import json,math
+        try:
+            data=json.loads(value)
+            position=float(data['position']);duration=float(data['duration'])
+            if not math.isfinite(position+duration):return
+            self._hanroro_state={'playing':data['playing'] is True,'position':max(0,int(position)),'duration':max(0,int(duration))}
+            self.musicChanged.emit()
+        except (ValueError,KeyError,TypeError):pass
+    @Slot()
+    def hanroroBrowserReady(self):self.hanroroPlayerLoaded.emit()
+    @Slot(str)
+    def hanroroPlaybackError(self,code):self.toast.emit('공식 플레이어에서 재생하지 못했습니다. 영상의 재생 가능 여부와 연결을 확인해 주세요.')
+    @Slot()
+    def stopHanroro(self):
+        self._hanroro_url='';self._hanroro_track={};self.hanroroChanged.emit();self.musicChanged.emit()
+    def closeHanroro(self):
+        self.stopHanroro()
+        if self._hanroro_host:self._hanroro_host.close();self._hanroro_host=None
+    def hanroro_skip(self,delta):
+        tracks=[t for a in self._hanroro_albums for t in a['tracks'] if t.get('video')]
+        ids=[t['id'] for t in tracks]
+        if self._hanroro_track.get('id') in ids:self.playHanroro(ids[(ids.index(self._hanroro_track['id'])+delta)%len(ids)])
     @Property(bool,notify=musicChanged)
-    def playing(self):return self.media.data['playing']
+    def playing(self):return self._hanroro_state['playing'] if self._hanroro_url else self.media.data['playing']
     @Property(str,notify=musicChanged)
-    def trackTitle(self):return self.media.data['title'] or ('제목 정보 없음' if self.media.data['connected'] else '재생 앱 연결')
+    def trackTitle(self):return self._hanroro_track.get('playbackTitle',self._hanroro_track['title']) if self._hanroro_url else self.media.data['title'] or ('제목 정보 없음' if self.media.data['connected'] else '재생 앱 연결')
     @Property(str,notify=musicChanged)
-    def trackArtist(self):return self.media.data['artist'] or self.media.data['sourceName']
+    def trackArtist(self):return '한로로' if self._hanroro_url else self.media.data['artist'] or self.media.data['sourceName']
     @Property(str,notify=musicChanged)
     def trackHint(self):return self.media.data['sourceName'] or '연결 안 됨'
     @Property(str,notify=musicChanged)
-    def albumCover(self):return self.media.data['cover']
+    def albumCover(self):return self._hanroro_track.get('cover','') if self._hanroro_url else self.media.data['cover']
     @Property(bool,notify=musicChanged)
-    def canPlayPause(self):return self.media.data['canPlayPause']
+    def canPlayPause(self):return True if self._hanroro_url else self.media.data['canPlayPause']
     @Property(bool,notify=musicChanged)
-    def canNext(self):return self.media.data['canNext']
+    def canNext(self):return True if self._hanroro_url else self.media.data['canNext']
     @Property(bool,notify=musicChanged)
-    def canPrevious(self):return self.media.data['canPrevious']
+    def canPrevious(self):return True if self._hanroro_url else self.media.data['canPrevious']
     @Property(bool,notify=musicChanged)
-    def canSeek(self):return self.media.data['canSeek']
+    def canSeek(self):return self._hanroro_state['duration']>0 if self._hanroro_url else self.media.data['canSeek']
     @Property(float,notify=musicChanged)
-    def progress(self):return max(0.,min(1.,self.media.data['position']/self.media.data['duration'])) if self.media.data['duration'] else 0.
+    def progress(self):
+        if self._hanroro_url:return min(1,self._hanroro_state['position']/self._hanroro_state['duration']) if self._hanroro_state['duration'] else 0
+        return max(0.,min(1.,self.media.data['position']/self.media.data['duration'])) if self.media.data['duration'] else 0.
     @Property(str,notify=musicChanged)
-    def elapsed(self):return self.format_time(self.media.data['position']) if self.media.data['duration'] else '—'
+    def elapsed(self):
+        if self._hanroro_url:return self.format_time(self._hanroro_state['position'])
+        return self.format_time(self.media.data['position']) if self.media.data['duration'] else '—'
     @Property(str,notify=musicChanged)
-    def duration(self):return self.format_time(self.media.data['duration']) if self.media.data['duration'] else '—'
+    def duration(self):
+        if self._hanroro_url:return self.format_time(self._hanroro_state['duration'])
+        return self.format_time(self.media.data['duration']) if self.media.data['duration'] else '—'
     @staticmethod
     def format_time(ms):return f'{ms//60000:02d}:{ms//1000%60:02d}'
     def changed(self):self.debounce.start();self.refresh_state();self.memoChanged.emit()
@@ -369,15 +421,25 @@ class Bridge(QObject):
     @Slot()
     def chooseMusic(self):self.requestSection.emit(3)
     def select_media_source(self,source):
+        self.stopHanroro()
         self.store.data['mediaSource']=source;self.debounce.start();self.media.select(source)
     @Slot()
-    def playPause(self):self.media.command('toggle')
+    def playPause(self):
+        if self._hanroro_url:self.hanroroControl.emit('toggle',0)
+        else:self.media.command('toggle')
     @Slot()
-    def nextTrack(self):self.media.command('next')
+    def nextTrack(self):
+        if self._hanroro_url:self.hanroro_skip(1)
+        else:self.media.command('next')
     @Slot()
-    def previousTrack(self):self.media.command('previous')
+    def previousTrack(self):
+        if self._hanroro_url:self.hanroro_skip(-1)
+        else:self.media.command('previous')
     @Slot(float)
-    def seek(self,fraction):self.media.command('seek',fraction=max(0.,min(1.,fraction)))
+    def seek(self,fraction):
+        fraction=max(0.,min(1.,fraction))
+        if self._hanroro_url:self.hanroroControl.emit('seek',fraction)
+        else:self.media.command('seek',fraction=fraction)
     @Slot(int,str)
     def videoError(self,code,message):
         log.error('Video background error %s: %s; file=%s',code,message,self.store.data['videoBackground'])

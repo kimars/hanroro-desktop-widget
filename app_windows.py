@@ -175,10 +175,10 @@ def _matching_windows(target: str, media_source=False) -> list[int]:
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     def visit(hwnd, _):
-        if not user32.IsWindowVisible(hwnd):
+        if not media_source and not user32.IsWindowVisible(hwnd):
             return True
         title_length = user32.GetWindowTextLengthW(hwnd)
-        if title_length <= 0:
+        if title_length <= 0 and not media_source:
             return True
         window_id=''
         if app_id:
@@ -217,6 +217,7 @@ def _matching_windows(target: str, media_source=False) -> list[int]:
     user32.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
     user32.EnumWindows.restype = wintypes.BOOL
     user32.EnumWindows(callback, 0)
+    if media_source:matches.sort(key=lambda h:(bool(user32.IsWindowVisible(h)),user32.GetWindowTextLengthW(h)>0),reverse=True)
     return matches
 
 
@@ -277,4 +278,7 @@ def media_app_command(source,play):
     user.SendMessageTimeoutW.restype=wintypes.LPARAM
     result=ctypes.c_size_t()
     # WM_APPCOMMAND, APPCOMMAND_MEDIA_PLAY / PAUSE. No broadcast or global key.
-    return bool(user.SendMessageTimeoutW(windows[0],0x0319,windows[0],(46 if play else 47)<<16,2,500,ctypes.byref(result)))
+    handled=False
+    for hwnd in windows[:3]:
+        handled=bool(user.SendMessageTimeoutW(hwnd,0x0319,hwnd,(46 if play else 47)<<16,2,200,ctypes.byref(result))) or handled
+    return handled
