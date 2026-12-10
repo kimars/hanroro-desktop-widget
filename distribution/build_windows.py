@@ -27,6 +27,7 @@ subprocess.run(['rc','/nologo','/fo',str(WORK/'launcher.res'),'versioned.rc'],cw
 subprocess.run(['cl','/nologo','/utf-8','/O2','launcher.c',str(WORK/'launcher.res'),'user32.lib','/Fe:'+str(WORK/'HanroroWidget.exe'),'/link','/SUBSYSTEM:WINDOWS'],cwd=launcher,check=True)
 subprocess.run(['cl','/nologo','/utf-8','/O2','close_widget.c','user32.lib','advapi32.lib','shell32.lib','ole32.lib','uuid.lib','bcrypt.lib','/Fe:CloseHanroro.exe','/link','/SUBSYSTEM:WINDOWS'],cwd=ROOT/'distribution/installer',check=True)
 subprocess.run([sys.executable,str(ROOT/'distribution/package_runtime.py'),'--runtime',str(RUNTIME),'--output',str(PAYLOAD),'--launcher',str(WORK/'HanroroWidget.exe')],check=True)
+subprocess.run([str(PAYLOAD/'_internal/python.exe'),'-c',"from PySide6.QtWebEngineQuick import QtWebEngineQuick; print('Packaged WebEngine Python imports passed',flush=True)"],cwd=PAYLOAD/'_internal',check=True,timeout=30)
 env=os.environ.copy();env['QT_QPA_PLATFORM']='offscreen';env['QT_QUICK_BACKEND']='software'
 subprocess.run([str(PAYLOAD/'한로로 바탕화면 위젯.exe'),'--smoke-run','--preview','--data-dir',str(WORK/'smoke-data')],cwd=PAYLOAD/'_internal',env=env,check=True,timeout=60)
 subprocess.run([sys.executable,str(ROOT/'distribution/check_update_runtime.py'),str(PAYLOAD/'_internal/python.exe'),str(PAYLOAD/'_internal/main.py'),str(WORK/'update-probe')],check=True,timeout=85)

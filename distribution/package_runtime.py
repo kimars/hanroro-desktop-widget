@@ -6,7 +6,7 @@ SOURCE=Path(__file__).resolve().parents[1];sys.path.insert(0,str(SOURCE));PYTHON
 OUT=Path(args.output).resolve();CORE=OUT/'_internal';DEST=CORE/'Lib/site-packages';DEST.mkdir(parents=True,exist_ok=True)
 
 def copy(src,dst):dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)
-def tree(src,dst):shutil.copytree(src,dst,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc','*.lib','*.pyi','include'))
+def tree(src,dst):shutil.copytree(src,dst,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc','*.lib','*.pyi','include','*.debug.pak','*.debug.bin'))
 for p in PYTHON.iterdir():
  if p.is_file():copy(p,CORE/p.name)
 RETIRED_SHELL={'desktop_shell.py','desktop_native.py','desktop_worker.py','shell_groups.py','shell_service.py','shell_native.py','shell_search.py','shell_windows.py','taskbar_catalog.py','window_previews.py','HanroroShell.exe'}
@@ -23,7 +23,7 @@ QT=SITE/'PySide6';QTDEST=DEST/'PySide6';QTDEST.mkdir(exist_ok=True)
 for p in QT.iterdir():
  if p.is_file() and (p.suffix=='.py' or p.name in ['PySide6_Essentials.json','PySide6_Addons.json']):copy(p,QTDEST/p.name)
 tree(QT/'support',QTDEST/'support')
-for module in ['QtCore','QtGui','QtWidgets','QtNetwork','QtQml','QtQuick','QtQuickControls2','QtOpenGL','QtMultimedia','QtSvg','QtWebEngineCore','QtWebEngineQuick','QtWebChannel']:
+for module in ['QtCore','QtGui','QtWidgets','QtNetwork','QtQml','QtQuick','QtQuickControls2','QtOpenGL','QtMultimedia','QtSvg','QtWebEngineCore','QtWebEngineQuick','QtWebChannel','QtPrintSupport']:
  copy(QT/(module+'.pyd'),QTDEST/(module+'.pyd'))
 for module in ['QtQml','QtQuick','QtMultimedia','QtWebEngine']:tree(QT/'qml'/module,QTDEST/'qml'/module)
 for category in ['platforms','imageformats','iconengines','styles','multimedia','tls','networkinformation','platforminputcontexts','generic']:
