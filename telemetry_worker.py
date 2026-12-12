@@ -18,26 +18,49 @@ def spectrum(samples,channels,rate):
         out.append(round(float(np.clip((20*np.log10(value+1e-7)+68)/65,0,1)),4))
     return out
 
+class GpuCounters:
+    """Keep driver calls off the CPU/RAM/heartbeat loop, even if NVML hangs."""
+    def __init__(self):
+        self.stop=threading.Event();self.request=threading.Event();self.lock=threading.Lock()
+        self.data={};self.updated=0;self.gpu=None
+        self.thread=threading.Thread(target=self.run,daemon=True,name='gpu-counters');self.thread.start()
+    def sample(self):
+        self.request.set()
+        with self.lock:return dict(self.data) if time.monotonic()-self.updated<3 else {}
+    def run(self):
+        nvml=None
+        try:
+            self.request.wait()
+            if self.stop.is_set():return
+            import pynvml
+            pynvml.nvmlInit();nvml=pynvml;self.gpu=nvml.nvmlDeviceGetHandleByIndex(0)
+            while not self.stop.is_set():
+                self.request.wait();self.request.clear()
+                if self.stop.is_set():break
+                try:
+                    usage=nvml.nvmlDeviceGetUtilizationRates(self.gpu);mem=nvml.nvmlDeviceGetMemoryInfo(self.gpu);name=nvml.nvmlDeviceGetName(self.gpu)
+                    data={'gpu':int(usage.gpu),'gpuUsed':round(mem.used/2**30,1),'gpuTotal':round(mem.total/2**30,1),'gpuName':name.decode('utf-8','replace') if isinstance(name,bytes) else str(name)}
+                    with self.lock:self.data=data;self.updated=time.monotonic()
+                except Exception:
+                    with self.lock:self.data={};self.updated=0
+        except Exception:pass
+        finally:
+            if nvml:
+                try:nvml.nvmlShutdown()
+                except Exception:pass
+    def close(self):
+        self.stop.set();self.request.set();self.thread.join(timeout=.2)
+
 class Counters:
     def __init__(self):
         import psutil
-        self.psutil=psutil;psutil.cpu_percent(None);self.nvml=None;self.gpu=None
-        try:
-            import pynvml
-            pynvml.nvmlInit();self.nvml=pynvml;self.gpu=pynvml.nvmlDeviceGetHandleByIndex(0)
-        except Exception:pass
+        self.psutil=psutil;psutil.cpu_percent(None);self.gpu_reader=GpuCounters()
+    @property
+    def gpu(self):return self.gpu_reader.gpu
     def sample(self):
         memory=self.psutil.virtual_memory();out={'cpu':round(self.psutil.cpu_percent(None),1),'ram':round(memory.percent,1),'ramUsed':round((memory.total-memory.available)/2**30,1),'ramTotal':round(memory.total/2**30,1),'gpu':None,'gpuUsed':None,'gpuTotal':None,'gpuName':''}
-        if self.nvml and self.gpu:
-            try:
-                n=self.nvml;usage=n.nvmlDeviceGetUtilizationRates(self.gpu);mem=n.nvmlDeviceGetMemoryInfo(self.gpu);name=n.nvmlDeviceGetName(self.gpu)
-                out.update(gpu=int(usage.gpu),gpuUsed=round(mem.used/2**30,1),gpuTotal=round(mem.total/2**30,1),gpuName=name.decode('utf-8','replace') if isinstance(name,bytes) else str(name))
-            except Exception:pass
-        return out
-    def close(self):
-        if self.nvml:
-            try:self.nvml.nvmlShutdown()
-            except Exception:pass
+        out.update(self.gpu_reader.sample());return out
+    def close(self):self.gpu_reader.close()
 
 class Loopback:
     def __init__(self):
