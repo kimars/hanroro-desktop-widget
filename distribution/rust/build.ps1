@@ -88,6 +88,16 @@ if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
 $smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
 if ($smoke.runtime -ne 'Rust' -or $smoke.catalogAlbums -lt 20 -or $smoke.ramTotal -le 0) { throw "Invalid Rust UI / metrics result: $($smoke | ConvertTo-Json)" }
+if ($smoke.layout.Count -lt 9) { throw 'Native layout geometry missing' }
+for ($a=0;$a -lt $smoke.layout.Count;$a++) {
+ for ($b=$a+1;$b -lt $smoke.layout.Count;$b++) {
+  $one=$smoke.layout[$a]; $two=$smoke.layout[$b]
+  $width=[Math]::Min($one.right,$two.right)-[Math]::Max($one.left,$two.left)
+  $height=[Math]::Min($one.bottom,$two.bottom)-[Math]::Max($one.top,$two.top)
+  if ($width -gt 1 -and $height -gt 1) { throw "Default widgets overlap: $($one.key), $($two.key)" }
+ }
+}
+Write-Output 'Rendered default widgets do not overlap'
 $settings=Get-Content "$probe/settings.json" -Raw | ConvertFrom-Json
 if ($settings.memo -ne 'Rust migration keeps this memo' -or -not (Test-Path "$probe/settings.before-rust.json")) { throw 'Legacy settings were lost' }
 Write-Output "Rust native UI, actual CPU/RAM, migration and shutdown passed: $($smoke | ConvertTo-Json -Compress)"

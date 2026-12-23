@@ -94,6 +94,7 @@ struct WidgetApp {
     notice_at: Instant,
     started: Instant,
     smoke: bool,
+    smoke_layout: Vec<Value>,
     hwnd: Option<windows::Win32::Foundation::HWND>,
     native_tick: Instant,
     save_tick: Instant,
@@ -185,6 +186,7 @@ impl WidgetApp {
             notice_at: nowi,
             started: nowi,
             smoke,
+            smoke_layout: Vec::new(),
             hwnd: None,
             native_tick: nowi - Duration::from_secs(5),
             save_tick: nowi,
@@ -1122,7 +1124,12 @@ impl WidgetApp {
                             {
                                 continue;
                             }
-                            ui.collapsing(format!("{}  · {}", album.title, album.kind), |ui| {
+                            let id = ui.make_persistent_id(("album", &album.title, &album.date));
+                            eframe::egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false)
+                                .show_header(ui, |ui| {
+                                    ui.add(Label::new(format!("{} · {}", album.title, album.kind)).truncate());
+                                })
+                                .body(|ui| {
                                 ui.weak(format!("{} · {}", album.artist, album.date));
                                 for t in &album.tracks {
                                     ui.horizontal(|ui| {
@@ -1141,6 +1148,7 @@ impl WidgetApp {
                     });
             }
             "calendar" => {
+                ui.spacing_mut().item_spacing = vec2(4., 3.);
                 ui.horizontal(|ui| {
                     if ui.small_button("〈").clicked() {
                         if self.calendar.1 == 1 {
@@ -1163,7 +1171,9 @@ impl WidgetApp {
                 let offset = first.weekday().num_days_from_sunday();
                 Grid::new("calendar-grid")
                     .num_columns(7)
-                    .spacing([12., 8.])
+                    .min_col_width(0.)
+                    .min_row_height(14.)
+                    .spacing([6., 3.])
                     .show(ui, |ui| {
                         for d in ["일", "월", "화", "수", "목", "금", "토"] {
                             ui.weak(d);
@@ -1526,7 +1536,7 @@ impl eframe::App for WidgetApp {
         }
         if self.smoke && self.started.elapsed() > Duration::from_secs(12) {
             let (m, _) = self.metrics.snapshot();
-            let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len()});
+            let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len(),"layout":self.smoke_layout});
             let _ = fs::write(
                 self.state.directory.join("smoke-result.json"),
                 status.to_string(),
@@ -1671,6 +1681,7 @@ impl eframe::App for WidgetApp {
             },
         )
         .gamma_multiply(opacity as f32);
+        self.smoke_layout.clear();
         for (key, title, _, size) in widget_specs() {
             let mut p = self.state.placement(key);
             if !p.visible {
@@ -1705,6 +1716,7 @@ impl eframe::App for WidgetApp {
                                 (size[1] - 36.).max(40.),
                             ));
                             ui.set_max_width((size[0] - 36.).max(150.));
+                            ui.style_mut().wrap_mode = Some(TextWrapMode::Truncate);
                             if key != "clock" && key != "visualizer" && key != "dock" {
                                 ui.horizontal(|ui| {
                                     ui.label(RichText::new(title).size(13.).strong());
@@ -1719,7 +1731,11 @@ impl eframe::App for WidgetApp {
                         });
                 });
             let pos = area.response.rect.min;
-            regions.push(transform * area.response.rect);
+            let rendered = transform * area.response.rect;
+            if self.smoke {
+                self.smoke_layout.push(json!({"key":key,"left":rendered.left(),"top":rendered.top(),"right":rendered.right(),"bottom":rendered.bottom()}));
+            }
+            regions.push(rendered);
             if self.editing && (p.x - pos.x * p.scale).abs() + (p.y - pos.y * p.scale).abs() > 0.5 {
                 p.x = (pos.x * p.scale).max(0.);
                 p.y = (pos.y * p.scale).max(0.);

@@ -35,7 +35,7 @@ pub fn widget_specs() -> Vec<(&'static str, &'static str, [f32; 2], [f32; 2])> {
         ("player", "음악", [64., 296.], [348., 432.]),
         ("memo", "메모", [436., 296.], [360., 260.]),
         ("hanroro", "한로로 음반", [820., 54.], [340., 440.]),
-        ("calendar", "달력", [820., 532.], [280., 220.]),
+        ("calendar", "달력", [820., 510.], [280., 220.]),
         ("system", "시스템", [1180., 54.], [340., 190.]),
         ("focus", "집중 타이머", [1180., 270.], [340., 250.]),
         ("visualizer", "오디오", [64., 746.], [340., 112.]),
@@ -113,6 +113,16 @@ impl Settings {
                 y: pos[1],
                 ..Default::default()
             });
+            // Move only the untouched legacy default that overlaps the launch buttons.
+            if key == "calendar"
+                && p.x == 820.
+                && p.y == 532.
+                && p.scale == 1.
+                && self.data["widgets"]["dock"]["x"] == 436.
+                && self.data["widgets"]["dock"]["y"] == 736.
+            {
+                p.y = 510.;
+            }
             if !p.scale.is_finite() {
                 p.scale = 1.;
             }

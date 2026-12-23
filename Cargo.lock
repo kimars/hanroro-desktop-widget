@@ -1798,7 +1798,7 @@ dependencies = [
 
 [[package]]
 name = "hanroro-widget"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "anyhow",
  "chrono",
