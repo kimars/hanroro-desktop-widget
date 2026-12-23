@@ -1558,6 +1558,15 @@ impl eframe::App for WidgetApp {
         if self.native_tick.elapsed() > Duration::from_millis(750) {
             if let Some(h) = self.hwnd {
                 desktop::sync(h);
+                if self.smoke {
+                    let v = desktop::transparency_status(h);
+                    if v["verified"] == true {
+                        let tmp = self.state.directory.join("native-ready.tmp");
+                        if fs::write(&tmp, v.to_string()).is_ok() {
+                            let _ = fs::rename(tmp, self.state.directory.join("native-ready.json"));
+                        }
+                    }
+                }
             }
             desktop::icons(self.state.flag("hideDesktopIcons"));
             if let Some(w) = &mut self.library {

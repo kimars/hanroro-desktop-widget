@@ -27,6 +27,8 @@ public class WidgetNative {
  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
  [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr window,out uint key,out byte alpha,out uint flags);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
+ public static IntPtr FindTitle(string title) { return FindWindow(null,title); }
+ public static IntPtr FindClass(string name) { return FindWindow(name,null); }
 }
 '@
 $seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $payload 'assets/photos/photo1.jpg') }
@@ -34,16 +36,17 @@ $seed | ConvertTo-Json | Set-Content "$probe/settings.json" -Encoding utf8NoBOM
 $p=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
 $ready=$false
 for ($attempt=0;$attempt -lt 100;$attempt++) {
- $hwnd=[WidgetNative]::FindWindow($null,'한로로 바탕화면 위젯')
+ $hwnd=[WidgetNative]::FindTitle('한로로 바탕화면 위젯')
+ if (Test-Path "$probe/native-ready.json") { try { $native=Get-Content "$probe/native-ready.json" -Raw | ConvertFrom-Json; if ($native.verified) { $hwnd=[IntPtr]::new([long]$native.hwnd) } } catch {} }
  [uint32]$key=0;[byte]$alpha=0;[uint32]$flags=0
  if ([WidgetNative]::GetLayeredWindowAttributes($hwnd,[ref]$key,[ref]$alpha,[ref]$flags) -and $key -eq 197121 -and ($flags -band 1) -ne 0) { $ready=$true;break }
  Start-Sleep -Milliseconds 200
 }
 if (-not $ready) { throw "Native transparency not applied: hwnd=$hwnd key=$key flags=$flags exited=$($p.HasExited)" }
 Start-Sleep -Milliseconds 500
-$terminal=[WidgetNative]::FindWindow('CASCADIA_HOSTING_WINDOW_CLASS',$null)
+$terminal=[WidgetNative]::FindClass('CASCADIA_HOSTING_WINDOW_CLASS')
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
-$console=[WidgetNative]::FindWindow('ConsoleWindowClass',$null)
+$console=[WidgetNative]::FindClass('ConsoleWindowClass')
 if ($console -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($console,6) }
 try {
  Add-Type -AssemblyName System.Drawing

@@ -319,3 +319,15 @@ pub fn alarm(file: &str, volume: f64) {
         }
     });
 }
+
+pub fn transparency_status(hwnd: HWND) -> serde_json::Value {
+    unsafe {
+        let mut key = COLORREF::default();
+        let mut alpha = 0u8;
+        let mut flags = LAYERED_WINDOW_ATTRIBUTES_FLAGS::default();
+        let ok =
+            GetLayeredWindowAttributes(hwnd, Some(&mut key), Some(&mut alpha), Some(&mut flags))
+                .is_ok();
+        serde_json::json!({"hwnd":hwnd.0 as usize,"colorKey":key.0,"alpha":alpha,"flags":flags.0,"verified":ok&&key.0==0x00030201&&flags.0&LWA_COLORKEY.0!=0})
+    }
+}
