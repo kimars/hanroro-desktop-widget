@@ -88,6 +88,7 @@ if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
 $smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
 if ($smoke.runtime -ne 'Rust' -or $smoke.catalogAlbums -lt 20 -or $smoke.ramTotal -le 0) { throw "Invalid Rust UI / metrics result: $($smoke | ConvertTo-Json)" }
+if (-not $smoke.petImageLoaded) { throw 'Native photo texture failed to load' }
 if ($smoke.layout.Count -lt 9) { throw 'Native layout geometry missing' }
 for ($a=0;$a -lt $smoke.layout.Count;$a++) {
  for ($b=$a+1;$b -lt $smoke.layout.Count;$b++) {

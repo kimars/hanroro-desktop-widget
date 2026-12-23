@@ -1537,7 +1537,18 @@ impl eframe::App for WidgetApp {
         }
         if self.smoke && self.started.elapsed() > Duration::from_secs(12) {
             let (m, _) = self.metrics.snapshot();
-            let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len(),"layout":self.smoke_layout});
+            let photo_loaded = matches!(
+                ctx.try_load_texture(
+                    &uri(platform::assets()
+                        .join("pet/standing.png")
+                        .to_string_lossy()
+                        .as_ref()),
+                    TextureOptions::LINEAR,
+                    load::SizeHint::Height(240)
+                ),
+                Ok(load::TexturePoll::Ready { .. })
+            );
+            let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len(),"layout":self.smoke_layout,"petImageLoaded":photo_loaded});
             let _ = fs::write(
                 self.state.directory.join("smoke-result.json"),
                 status.to_string(),

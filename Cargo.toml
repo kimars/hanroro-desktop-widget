@@ -25,7 +25,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 eframe = { version = "0.33", default-features = false, features = ["default_fonts", "wgpu"] }
-egui_extras = { version = "0.33", features = ["image", "svg"] }
+egui_extras = { version = "0.33", features = ["file", "image", "svg"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "ico"] }
 raw-window-handle = "0.6"
 sysinfo = "0.37"
