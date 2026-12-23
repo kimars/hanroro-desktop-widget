@@ -1,8 +1,8 @@
 {
+  "size": 20273873,
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.0.1/HanroroWidget_Setup_x64.exe",
   "repository": "kimars/hanroro-desktop-widget",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.0.0/HanroroWidget_Setup_x64.exe",
-  "version": "2.0.0",
-  "size": 20276127,
-  "sha256": "b96b544b95e72045bd73e42036a05a3632f5e155a1abd3c916e4b5ca36dc0136",
-  "notes": "## 한로로 위젯 2.0.0\r\n\r\n- Apple Music Windows 앱을 음악 위젯의 곡명·커버·재생 제어에 연결했습니다.\r\n- 앱 실행 코드와 화면을 Rust로 전환했습니다.\r\n- 기존 메모·사진·배치·타이머 설정을 가져오며, 전환 전 설정을 별도로 보관합니다.\r\n- 음악 및 시스템 정보 수집이 응답하지 않으면 자동으로 복구합니다.\r\n- Python·Qt 런타임과 사용하지 않는 기존 코드를 제거했습니다.\r\n\r\n음악 앱이 Windows에 제공하는 미디어 세션을 사용합니다. Apple Music 계정 로그인 및 구독 관리는 Apple Music 앱에서 진행합니다.\r\n"
+  "sha256": "41782abfb518a9299bdaaf1e96da77c60f42135f00191368919954d657364643",
+  "version": "2.0.1",
+  "notes": "## 한로로 위젯 2.0.1\r\n\r\n- 긴 음반 제목과 달력이 위젯 영역을 넘어 겹치는 표시 문제를 수정했습니다.\r\n- Apple Music Windows 앱을 음악 위젯의 곡명·커버·재생 제어에 연결했습니다.\r\n- 앱 실행 코드와 화면을 Rust로 전환했습니다.\r\n- 기존 메모·사진·배치·타이머 설정을 가져오며, 전환 전 설정을 별도로 보관합니다.\r\n- 음악 및 시스템 정보 수집이 응답하지 않으면 자동으로 복구합니다.\r\n- Python·Qt 런타임과 사용하지 않는 기존 코드를 제거했습니다.\r\n\r\n음악 앱이 Windows에 제공하는 미디어 세션을 사용합니다. Apple Music 계정 로그인 및 구독 관리는 Apple Music 앱에서 진행합니다.\r\n"
 }
