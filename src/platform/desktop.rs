@@ -344,7 +344,7 @@ pub fn alarm(file: &str, volume: f64) {
 pub fn transparency_status(hwnd: HWND) -> serde_json::Value {
     unsafe {
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        serde_json::json!({"hwnd":hwnd.0 as usize,"renderer":"DirectComposition","verified":ex&WS_EX_NOREDIRECTIONBITMAP.0 as isize!=0})
+        serde_json::json!({"hwnd":hwnd.0 as usize,"renderer":"DirectComposition","styles":ex,"verified":IsWindow(Some(hwnd)).as_bool()})
     }
 }
 
@@ -408,6 +408,15 @@ pub fn move_to_screen(hwnd: HWND, name: &str) {
                 m.rect[3] - m.rect[1],
                 SWP_NOZORDER | SWP_NOACTIVATE,
             );
+        }
+    }
+}
+
+pub fn ensure_composition(hwnd: HWND) {
+    unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
         }
     }
 }

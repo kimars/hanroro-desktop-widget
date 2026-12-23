@@ -96,6 +96,9 @@ pub fn worker() -> Result<()> {
                                     let _ = r.join();
                                 }
                             }
+                            MediaCommand::Pause => {
+                                let _ = s.TryPauseAsync().and_then(|r| r.join());
+                            }
                             MediaCommand::Next => {
                                 let _ = s.TrySkipNextAsync().and_then(|r| r.join());
                             }

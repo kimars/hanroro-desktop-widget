@@ -916,6 +916,9 @@ impl WidgetApp {
             self.toast("공식 재생 영상이 연결되지 않은 곡입니다.");
             return;
         }
+        if self.library.is_none() && self.media.snapshot().0.playing {
+            self.media.send(&MediaCommand::Pause);
+        }
         let screen = ctx.input(|i| i.content_rect());
         let p = self.state.placement("player");
         let scale = (screen.width() / 1600.).min(screen.height() / 900.);
@@ -1582,8 +1585,10 @@ impl eframe::App for WidgetApp {
             if let Some(h) = self.hwnd {
                 desktop::sync(h);
                 desktop::move_to_screen(h, &self.state.string("screen"));
+                desktop::ensure_composition(h);
                 if self.smoke {
                     let v = desktop::transparency_status(h);
+                    log::info!("Native composition readiness: {v}");
                     if v["verified"] == true {
                         let tmp = self.state.directory.join("native-ready.tmp");
                         if fs::write(&tmp, v.to_string()).is_ok() {

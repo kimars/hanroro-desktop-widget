@@ -30,6 +30,7 @@ pub struct Media {
 pub enum MediaCommand {
     Select { source: String },
     Toggle,
+    Pause,
     Next,
     Previous,
     Seek { fraction: f64 },
