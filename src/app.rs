@@ -45,7 +45,7 @@ pub fn run(dir: PathBuf, rx: mpsc::Receiver<String>, smoke: bool) -> Result<()> 
     let viewport = ViewportBuilder::default()
         .with_title(TITLE)
         .with_decorations(false)
-        .with_transparent(false)
+        .with_transparent(true)
         .with_inner_size([1600., 900.])
         .with_maximized(true)
         .with_position([0., 0.])
@@ -55,10 +55,21 @@ pub fn run(dir: PathBuf, rx: mpsc::Receiver<String>, smoke: bool) -> Result<()> 
             height,
         })
         .with_taskbar(false);
+    let mut gpu = eframe::egui_wgpu::WgpuSetupCreateNew::default();
+    gpu.instance_descriptor.backends = wgpu::Backends::DX12;
+    gpu.instance_descriptor
+        .backend_options
+        .dx12
+        .presentation_system = wgpu_types::Dx12SwapchainKind::DxgiFromVisual;
+    gpu.power_preference = wgpu::PowerPreference::LowPower;
     let options = eframe::NativeOptions {
         viewport,
         renderer: eframe::Renderer::Wgpu,
         vsync: true,
+        wgpu_options: eframe::egui_wgpu::WgpuConfiguration {
+            wgpu_setup: gpu.into(),
+            ..Default::default()
+        },
         ..Default::default()
     };
     eframe::run_native(
@@ -591,7 +602,11 @@ impl WidgetApp {
                     ui,
                     "clockFormat",
                     "서식",
-                    &[("ampm", "기본"), ("custom", "직접 입력")],
+                    &[
+                        ("ampm", "기본"),
+                        ("korean", "한글 시간"),
+                        ("custom", "직접 입력"),
+                    ],
                 );
                 if self.state.string("clockFormat") == "custom" {
                     let mut s = self.state.string("clockTemplate");
@@ -760,6 +775,11 @@ impl WidgetApp {
             }
             8 => {
                 ui.heading("화면 · 실행 버튼");
+                let monitors = desktop::monitors();
+                let mut choices = vec![("", "기본 모니터")];
+                choices.extend(monitors.iter().map(|m| (m.name.as_str(), m.name.as_str())));
+                self.choice(ui, "screen", "모니터", &choices);
+                self.number(ui, "photoInterval", "사진 위젯 순환 (초)", 5. ..=3600.);
                 self.choice(
                     ui,
                     "fontPreset",
@@ -1256,7 +1276,10 @@ impl WidgetApp {
             "photos" => {
                 let photos = self.state.array("photos");
                 if !photos.is_empty() {
-                    let index = (self.started.elapsed().as_secs() / 30) as usize % photos.len();
+                    let index = (self.started.elapsed().as_secs_f64()
+                        / self.state.number("photoInterval").clamp(5., 3600.))
+                        as usize
+                        % photos.len();
                     if let Some(path) = photos[index].as_str() {
                         ui.add(
                             Image::new(uri(path))
@@ -1389,7 +1412,7 @@ impl WidgetApp {
         }
 
         use std::os::windows::process::CommandExt;
-        let job = json!({"source":source,"directory":self.state.directory,"fit":self.state.string("wallpaperFit")=="fit","dim":self.state.number("dim"),"width":if self.state.string("wallpaperQuality")=="4k"{3840.}else{screen.width() as f64},"height":if self.state.string("wallpaperQuality")=="4k"{3840.*screen.height() as f64/screen.width() as f64}else{screen.height() as f64}});
+        let job = json!({"screenName":self.state.string("screen"),"source":source,"directory":self.state.directory,"fit":self.state.string("wallpaperFit")=="fit","dim":self.state.number("dim"),"width":if self.state.string("wallpaperQuality")=="4k"{3840.}else{screen.width() as f64},"height":if self.state.string("wallpaperQuality")=="4k"{3840.*screen.height() as f64/screen.width() as f64}else{screen.height() as f64}});
         if self.wallpaper_current == job.to_string() {
             return;
         }
@@ -1471,7 +1494,7 @@ impl WidgetApp {
 }
 impl eframe::App for WidgetApp {
     fn clear_color(&self, _: &Visuals) -> [f32; 4] {
-        [1. / 255., 2. / 255., 3. / 255., 1.]
+        [0., 0., 0., 0.]
     }
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         while let Ok(cmd) = self.rx.try_recv() {
@@ -1497,7 +1520,7 @@ impl eframe::App for WidgetApp {
         if ctx.input(|i| i.viewport().close_requested()) {
             self.quit = true;
         }
-        if self.smoke && self.started.elapsed() > Duration::from_secs(8) {
+        if self.smoke && self.started.elapsed() > Duration::from_secs(12) {
             let (m, _) = self.metrics.snapshot();
             let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len()});
             let _ = fs::write(
@@ -1558,6 +1581,7 @@ impl eframe::App for WidgetApp {
         if self.native_tick.elapsed() > Duration::from_millis(750) {
             if let Some(h) = self.hwnd {
                 desktop::sync(h);
+                desktop::move_to_screen(h, &self.state.string("screen"));
                 if self.smoke {
                     let v = desktop::transparency_status(h);
                     if v["verified"] == true {

@@ -39,12 +39,7 @@ pub fn worker(raw: &str) -> Result<()> {
         canvas.save_with_format(&temp, image::ImageFormat::Png)?;
         std::fs::rename(temp, &out)?;
     }
-    super::desktop::wallpaper(
-        &out,
-        &dir,
-        fit,
-        v["screenIndex"].as_u64().unwrap_or(0) as u32,
-    )?;
+    super::desktop::wallpaper(&out, &dir, fit, v["screenName"].as_str().unwrap_or(""))?;
     let result = dir.join("wallpaper-result.json");
     let tmp = result.with_extension("tmp");
     std::fs::write(&tmp, serde_json::to_vec(&serde_json::json!({"path":out}))?)?;

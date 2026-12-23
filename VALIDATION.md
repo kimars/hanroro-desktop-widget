@@ -5,7 +5,7 @@
 The Windows workflow additionally builds the actual installer and verifies:
 
 - Native UI startup and a captured desktop screenshot.
-- Desktop color-key transparency and a background pixel outside the widgets.
+- DirectComposition per-pixel transparency, checked against a known desktop background color outside the widgets.
 - Real Windows media session enumeration and WebView2 initialization/IPC.
 - Real CPU/RAM counters and recovery after forcibly terminating the metrics worker.
 - Preserved legacy memo and the original settings backup.

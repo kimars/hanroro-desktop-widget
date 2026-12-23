@@ -64,7 +64,7 @@ impl Settings {
         }
         Self {
             directory,
-            data: json!({"version":5,"runtime":"rust","theme":"apricot","widgets":widgets,"memo":"","photos":[],"wallpaperSlides":[],"wallpaperRotation":false,"backgroundMode":"image","background":"","imageBackground":"","videoBackground":"","wallpaperFit":"fill","wallpaperQuality":"4k","dim":0,"motion":true,"fps":30,"photoTransition":true,"photoTransitionMs":800,"clockSeconds":false,"clockTimeVisible":true,"clockLoro":true,"clockHourCycle":"12","clockPeriod":"english","clockPeriodPosition":"before","clockHourPadding":false,"clockFormat":"ampm","clockTemplate":"{period} {hour}:{minute}:{second}","clockOutline":false,"clockOutlineWidth":1,"clockOutlineColor":"#ffffff","mediaSource":"","audioReactive":true,"widgetOpacity":0.9,"widgetColor":"","accentColor":"#edb8b4","petEnabled":true,"petWalking":true,"petPhoto":"coat","petPhotos":[],"petSize":240,"petSpeed":55,"petPosition":{"x":0.7},"hideDesktopIcons":true,"updatesAutoCheck":true,"updatesAutoInstall":false,"links":[{"title":"팬 페이지","target":"https://hanroro.mars0216.com"},{"title":"인스타그램","target":"https://www.instagram.com/hanr0r0/"},{"title":"유튜브","target":"https://www.youtube.com/@hanroro"},{"title":"다운로드","target":"special:downloads"},{"title":"휴지통","target":"special:recycle"}],"events":[],"tasks":[],"decorations":[],"focusTimer":{"minutes":25,"remaining":1500,"deadline":0,"finished":false,"phase":"focus","alarmMode":"bell","alarmFile":"","alarmVolume":0.65}}),
+            data: json!({"version":5,"runtime":"rust","theme":"apricot","widgets":widgets,"memo":"","photos":[],"wallpaperSlides":[],"wallpaperRotation":false,"backgroundMode":"image","background":"","imageBackground":"","videoBackground":"","wallpaperFit":"fill","wallpaperQuality":"4k","dim":0,"motion":true,"fps":30,"photoTransition":true,"photoTransitionMs":800,"photoInterval":30,"clockSeconds":false,"clockTimeVisible":true,"clockLoro":true,"clockHourCycle":"12","clockPeriod":"english","clockPeriodPosition":"before","clockHourPadding":false,"clockFormat":"ampm","clockTemplate":"{period} {hour}:{minute}:{second}","clockOutline":false,"clockOutlineWidth":1,"clockOutlineColor":"#ffffff","mediaSource":"","audioReactive":true,"widgetOpacity":0.9,"widgetColor":"","accentColor":"#edb8b4","petEnabled":true,"petWalking":true,"petPhoto":"coat","petPhotos":[],"petSize":240,"petSpeed":55,"petPosition":{"x":0.7},"hideDesktopIcons":true,"updatesAutoCheck":true,"updatesAutoInstall":false,"links":[{"title":"팬 페이지","target":"https://hanroro.mars0216.com"},{"title":"인스타그램","target":"https://www.instagram.com/hanr0r0/"},{"title":"유튜브","target":"https://www.youtube.com/@hanroro"},{"title":"다운로드","target":"special:downloads"},{"title":"휴지통","target":"special:recycle"}],"events":[],"tasks":[],"decorations":[],"focusTimer":{"minutes":25,"remaining":1500,"deadline":0,"finished":false,"phase":"focus","alarmMode":"bell","alarmFile":"","alarmVolume":0.65}}),
         }
     }
     pub fn load(directory: PathBuf) -> Result<Self> {
@@ -204,6 +204,17 @@ impl Settings {
         let mut time = format!("{hs}:{min:02}");
         if self.flag("clockSeconds") {
             time += &format!(":{:02}", now.second());
+        }
+        if self.string("clockFormat") == "korean" {
+            let mut text = format!("{h}시 {min:02}분");
+            if self.flag("clockSeconds") {
+                text += &format!(" {:02}초", now.second());
+            }
+            return if period.is_empty() {
+                text
+            } else {
+                format!("{period} {text}")
+            };
         }
         if self.string("clockFormat") == "custom" {
             return self

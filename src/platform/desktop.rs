@@ -70,18 +70,10 @@ pub fn attach(title: &str) -> Option<HWND> {
             GWL_EXSTYLE,
             (ex | WS_EX_TOOLWINDOW.0 as isize
                 | WS_EX_NOACTIVATE.0 as isize
-                | WS_EX_LAYERED.0 as isize)
+                | WS_EX_NOREDIRECTIONBITMAP.0 as isize)
                 & !(WS_EX_APPWINDOW.0 as isize),
         );
-        if let Err(e) = SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY) {
-            log::warn!(
-                "Desktop transparency setup failed: {e}; hwnd={:?} ex={:x}",
-                hwnd,
-                GetWindowLongPtrW(hwnd, GWL_EXSTYLE)
-            );
-            return None;
-        }
-        log::info!("Desktop transparency applied hwnd={hwnd:?}");
+        log::info!("DirectComposition desktop surface attached hwnd={hwnd:?}");
         SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
         let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, procedure as *const () as isize);
         PREVIOUS.store(prev, Ordering::Relaxed);
@@ -123,10 +115,9 @@ pub fn text_input(hwnd: HWND, enabled: bool) {
 pub fn sync(hwnd: HWND) {
     unsafe {
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        if ex & WS_EX_LAYERED.0 as isize == 0 {
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
         }
-        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY);
         if let Ok(progman) = FindWindowW(w!("Progman"), None) {
             let root = progman;
             if let Ok(previous) = GetWindow(root, GW_HWNDPREV) {
@@ -211,26 +202,46 @@ pub fn autostart(enabled: bool) -> Result<()> {
     }
     Ok(())
 }
-pub fn wallpaper(path: &Path, directory: &Path, fit: bool, screen_index: u32) -> Result<()> {
+pub fn wallpaper(path: &Path, directory: &Path, fit: bool, screen_name: &str) -> Result<()> {
     unsafe {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let result = (|| -> Result<()> {
             let desktop: IDesktopWallpaper = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)?;
             let count = desktop.GetMonitorDevicePathCount()?;
-            let index = screen_index.min(count.saturating_sub(1));
-            let monitor = desktop.GetMonitorDevicePathAt(index)?;
-            let backup = directory.join("previous-wallpaper-rust.json");
-            if !backup.exists() {
-                let prev = desktop.GetWallpaper(PCWSTR(monitor.0))?;
-                let value = prev.to_string()?;
-                CoTaskMemFree(Some(prev.0.cast()));
-                std::fs::write(
-                    &backup,
-                    serde_json::to_vec(
-                        &serde_json::json!({"monitor":monitor.to_string()?,"path":value}),
-                    )?,
-                )?;
+            anyhow::ensure!(count > 0, "모니터를 찾지 못했습니다.");
+            let screens = monitors();
+            let requested = screens
+                .iter()
+                .find(|m| m.name == screen_name)
+                .or_else(|| screens.iter().find(|m| m.rect[0] == 0 && m.rect[1] == 0))
+                .or_else(|| screens.first());
+            let center = requested
+                .map(|m| ((m.rect[0] + m.rect[2]) / 2, (m.rect[1] + m.rect[3]) / 2))
+                .unwrap_or((0, 0));
+            let mut nearest = (i64::MAX, 0);
+            for index in 0..count {
+                let id = desktop.GetMonitorDevicePathAt(index)?;
+                let rect = desktop.GetMonitorRECT(PCWSTR(id.0))?;
+                let distance = (((rect.left + rect.right) / 2 - center.0) as i64).abs()
+                    + (((rect.top + rect.bottom) / 2 - center.1) as i64).abs();
+                CoTaskMemFree(Some(id.0.cast()));
+                if distance < nearest.0 {
+                    nearest = (distance, index);
+                }
             }
+            let monitor = desktop.GetMonitorDevicePathAt(nearest.1)?;
+            let backup = directory.join("previous-wallpaper-rust.json");
+            let mut records:serde_json::Value=std::fs::read(&backup).ok().or_else(||std::fs::read(directory.join("previous-wallpaper.json")).ok()).and_then(|b|serde_json::from_slice(&b).ok()).unwrap_or_else(||serde_json::json!({"wallpapers":{},"position":desktop.GetPosition().map(|p|p.0).unwrap_or(4)}));
+            if !records["wallpapers"].is_object() {
+                records = serde_json::json!({"wallpapers":{},"position":4});
+            }
+            let key = monitor.to_string()?;
+            if records["wallpapers"].get(&key).is_none() {
+                let previous = desktop.GetWallpaper(PCWSTR(monitor.0))?;
+                records["wallpapers"][&key] = serde_json::json!(previous.to_string()?);
+                CoTaskMemFree(Some(previous.0.cast()));
+            }
+            std::fs::write(&backup, serde_json::to_vec(&records)?)?;
             desktop.SetPosition(if fit { DWPOS_FIT } else { DWPOS_FILL })?;
             desktop.SetWallpaper(
                 PCWSTR(monitor.0),
@@ -253,10 +264,20 @@ pub fn restore(directory: &Path) -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let result = (|| -> Result<()> {
             let d: IDesktopWallpaper = CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL)?;
-            d.SetWallpaper(
-                &HSTRING::from(value["monitor"].as_str().unwrap_or("")),
-                &HSTRING::from(value["path"].as_str().unwrap_or("")),
-            )?;
+            if let Some(rows) = value["wallpapers"].as_object() {
+                for (monitor, image) in rows {
+                    if let Some(image) = image.as_str() {
+                        d.SetWallpaper(&HSTRING::from(monitor), &HSTRING::from(image))?;
+                    }
+                }
+            } else if let (Some(m), Some(p)) = (value["monitor"].as_str(), value["path"].as_str()) {
+                d.SetWallpaper(&HSTRING::from(m), &HSTRING::from(p))?;
+            }
+            if let Some(p) = value["position"].as_i64() {
+                d.SetPosition(windows::Win32::UI::Shell::DESKTOP_WALLPAPER_POSITION(
+                    p as i32,
+                ))?;
+            }
             Ok(())
         })();
         CoUninitialize();
@@ -322,12 +343,71 @@ pub fn alarm(file: &str, volume: f64) {
 
 pub fn transparency_status(hwnd: HWND) -> serde_json::Value {
     unsafe {
-        let mut key = COLORREF::default();
-        let mut alpha = 0u8;
-        let mut flags = LAYERED_WINDOW_ATTRIBUTES_FLAGS::default();
-        let ok =
-            GetLayeredWindowAttributes(hwnd, Some(&mut key), Some(&mut alpha), Some(&mut flags))
-                .is_ok();
-        serde_json::json!({"hwnd":hwnd.0 as usize,"colorKey":key.0,"alpha":alpha,"flags":flags.0,"verified":ok&&key.0==0x00030201&&flags.0&LWA_COLORKEY.0!=0})
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        serde_json::json!({"hwnd":hwnd.0 as usize,"renderer":"DirectComposition","verified":ex&WS_EX_NOREDIRECTIONBITMAP.0 as isize!=0})
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Monitor {
+    pub name: String,
+    pub rect: [i32; 4],
+}
+pub fn monitors() -> Vec<Monitor> {
+    use windows::Win32::Graphics::Gdi::*;
+    unsafe extern "system" fn collect(
+        monitor: HMONITOR,
+        _: HDC,
+        _: *mut RECT,
+        param: LPARAM,
+    ) -> BOOL {
+        unsafe {
+            let rows = &mut *(param.0 as *mut Vec<Monitor>);
+            let mut info = MONITORINFOEXW::default();
+            info.monitorInfo.cbSize = std::mem::size_of::<MONITORINFOEXW>() as u32;
+            if GetMonitorInfoW(monitor, &mut info.monitorInfo).as_bool() {
+                let end = info
+                    .szDevice
+                    .iter()
+                    .position(|c| *c == 0)
+                    .unwrap_or(info.szDevice.len());
+                let r = info.monitorInfo.rcMonitor;
+                rows.push(Monitor {
+                    name: String::from_utf16_lossy(&info.szDevice[..end]),
+                    rect: [r.left, r.top, r.right, r.bottom],
+                });
+            }
+            BOOL(1)
+        }
+    }
+    let mut rows = vec![];
+    unsafe {
+        let _ = EnumDisplayMonitors(
+            None,
+            None,
+            Some(collect),
+            LPARAM(&mut rows as *mut Vec<Monitor> as isize),
+        );
+    }
+    rows
+}
+pub fn move_to_screen(hwnd: HWND, name: &str) {
+    if let Some(m) = monitors().into_iter().find(|m| m.name == name) {
+        unsafe {
+            let mut r = RECT::default();
+            if GetWindowRect(hwnd, &mut r).is_ok() && [r.left, r.top, r.right, r.bottom] == m.rect {
+                return;
+            }
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                m.rect[0],
+                m.rect[1],
+                m.rect[2] - m.rect[0],
+                m.rect[3] - m.rect[1],
+                SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+        }
     }
 }

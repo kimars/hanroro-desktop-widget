@@ -25,24 +25,28 @@ using System;
 using System.Runtime.InteropServices;
 public class WidgetNative {
  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
- [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr window,out uint key,out byte alpha,out uint flags);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
  public static IntPtr FindTitle(string title) { return FindWindow(null,title); }
  public static IntPtr FindClass(string name) { return FindWindow(name,null); }
 }
 '@
-$seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $payload 'assets/photos/photo1.jpg') }
+Add-Type -AssemblyName System.Drawing
+$fixture=New-Object System.Drawing.Bitmap(1920,1080)
+$fill=[System.Drawing.Graphics]::FromImage($fixture)
+$fill.Clear([System.Drawing.Color]::FromArgb(37,69,113))
+$fixture.Save((Join-Path $probe 'desktop-fixture.png'))
+$fill.Dispose();$fixture.Dispose()
+$seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $probe 'desktop-fixture.png') }
 $seed | ConvertTo-Json | Set-Content "$probe/settings.json" -Encoding utf8NoBOM
 $p=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
 $ready=$false
 for ($attempt=0;$attempt -lt 100;$attempt++) {
  $hwnd=[WidgetNative]::FindTitle('한로로 바탕화면 위젯')
  if (Test-Path "$probe/native-ready.json") { try { $native=Get-Content "$probe/native-ready.json" -Raw | ConvertFrom-Json; if ($native.verified) { $hwnd=[IntPtr]::new([long]$native.hwnd) } } catch {} }
- [uint32]$key=0;[byte]$alpha=0;[uint32]$flags=0
- if ([WidgetNative]::GetLayeredWindowAttributes($hwnd,[ref]$key,[ref]$alpha,[ref]$flags) -and $key -eq 197121 -and ($flags -band 1) -ne 0) { $ready=$true;break }
+ if ($native -and $native.verified -and -not $p.HasExited) { $ready=$true;break }
  Start-Sleep -Milliseconds 200
 }
-if (-not $ready) { throw "Native transparency not applied: hwnd=$hwnd key=$key flags=$flags exited=$($p.HasExited)" }
+if (-not $ready) { throw "DirectComposition native window not ready: hwnd=$hwnd exited=$($p.HasExited)" }
 Start-Sleep -Milliseconds 500
 $terminal=[WidgetNative]::FindClass('CASCADIA_HOSTING_WINDOW_CLASS')
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
@@ -55,9 +59,15 @@ try {
  $bitmap=New-Object System.Drawing.Bitmap($bounds.Width,$bounds.Height)
  $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
  $graphics.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size)
- $bitmap.Save((Join-Path $root 'build-rust/native-ui.png'))
  $pixel=$bitmap.GetPixel($bounds.Width-5,20)
- if ($pixel.R -eq 1 -and $pixel.G -eq 2 -and $pixel.B -eq 3) { throw 'Desktop transparency color remained visible' }
+ $until=[DateTime]::UtcNow.AddSeconds(6)
+ while (([Math]::Abs($pixel.R-37) -gt 3 -or [Math]::Abs($pixel.G-69) -gt 3 -or [Math]::Abs($pixel.B-113) -gt 3) -and [DateTime]::UtcNow -lt $until -and -not $p.HasExited) {
+  Start-Sleep -Milliseconds 200
+  $graphics.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size)
+  $pixel=$bitmap.GetPixel($bounds.Width-5,20)
+ }
+ $bitmap.Save((Join-Path $root 'build-rust/native-ui.png'))
+ if ($p.HasExited -or [Math]::Abs($pixel.R-37) -gt 3 -or [Math]::Abs($pixel.G-69) -gt 3 -or [Math]::Abs($pixel.B-113) -gt 3) { throw "Desktop background is covered; pixel=$pixel expected=37,69,113" }
  Write-Output "Transparent desktop background pixel: $($pixel.ToString())"
  $graphics.Dispose();$bitmap.Dispose()
 } catch { throw "Desktop render validation failed: $_" }

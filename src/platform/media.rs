@@ -246,25 +246,32 @@ fn read_metadata(s: &Session) -> Result<Media> {
         album: p.AlbumTitle()?.to_string(),
         ..Default::default()
     };
-    if let Ok(reference) = p.Thumbnail() {
-        if let Ok(stream) = reference.OpenReadAsync().and_then(|r| r.join()) {
-            let size = stream.Size()?;
-            if size > 0 && size <= 2 * 1024 * 1024 {
-                let reader = DataReader::CreateDataReader(&stream)?;
-                reader.SetInputStreamOptions(InputStreamOptions::Partial)?;
-                let count = reader.LoadAsync(size as u32)?.join()?;
-                let mut bytes = vec![0u8; count as usize];
-                reader.ReadBytes(&mut bytes)?;
-                use sha2::{Digest, Sha256};
-                let path =
-                    super::data_dir().join(format!("media-cover-{:x}.png", Sha256::digest(&bytes)));
-                let decoded = image::load_from_memory(&bytes)?;
-                decoded.thumbnail(600, 600).save(&path)?;
-                m.cover = path.to_string_lossy().into();
-                reader.Close()?;
+    let cover = (|| -> Result<String> {
+        let mut cover = String::new();
+        if let Ok(reference) = p.Thumbnail() {
+            if let Ok(stream) = reference.OpenReadAsync().and_then(|r| r.join()) {
+                let size = stream.Size()?;
+                if size > 0 && size <= 2 * 1024 * 1024 {
+                    let reader = DataReader::CreateDataReader(&stream)?;
+                    reader.SetInputStreamOptions(InputStreamOptions::Partial)?;
+                    let count = reader.LoadAsync(size as u32)?.join()?;
+                    let mut bytes = vec![0u8; count as usize];
+                    reader.ReadBytes(&mut bytes)?;
+                    use sha2::{Digest, Sha256};
+                    let path = super::data_dir()
+                        .join(format!("media-cover-{:x}.png", Sha256::digest(&bytes)));
+                    if !path.exists() {
+                        let decoded = image::load_from_memory(&bytes)?;
+                        decoded.thumbnail(600, 600).save(&path)?;
+                    }
+                    cover = path.to_string_lossy().into();
+                    reader.Close()?;
+                }
+                stream.Close()?;
             }
-            stream.Close()?;
         }
-    }
+        Ok(cover)
+    })();
+    m.cover = cover.unwrap_or_default();
     Ok(m)
 }

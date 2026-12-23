@@ -1824,6 +1824,7 @@ dependencies = [
  "url",
  "wasapi",
  "wgpu",
+ "wgpu-types",
  "windows 0.62.2",
  "winresource",
  "wry",
