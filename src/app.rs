@@ -1148,6 +1148,7 @@ impl WidgetApp {
                     });
             }
             "calendar" => {
+                ui.style_mut().wrap_mode = Some(TextWrapMode::Extend);
                 ui.spacing_mut().item_spacing = vec2(4., 3.);
                 ui.horizontal(|ui| {
                     if ui.small_button("〈").clicked() {
@@ -1171,7 +1172,7 @@ impl WidgetApp {
                 let offset = first.weekday().num_days_from_sunday();
                 Grid::new("calendar-grid")
                     .num_columns(7)
-                    .min_col_width(0.)
+                    .min_col_width(26.)
                     .min_row_height(14.)
                     .spacing([6., 3.])
                     .show(ui, |ui| {
