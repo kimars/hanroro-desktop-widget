@@ -1,7 +1,7 @@
 name: Rust Windows
 on:
   push:
-    paths: ['src/**', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'distribution/rust/**', '.github/workflows/rust.yml']
+    paths: ['src/**', 'vendor/**', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'distribution/rust/**', '.github/workflows/rust.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,6 +34,7 @@ jobs:
             build-rust/*.png
             build-rust/probe/*.json
             build-rust/probe/*.log
+            build-rust/probe/wallpapers/*.png
             build-rust/recovery/*.log
       - name: Publish Rust release and feed
         if: github.ref == 'refs/heads/main'
