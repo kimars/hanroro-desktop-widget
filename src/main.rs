@@ -2,7 +2,22 @@
 fn main() {
     #[cfg(windows)]
     if let Err(error) = hanroro_widget::platform::run() {
-        hanroro_widget::platform::report_error(&format!("{error:#}"));
+        log::error!("{error:#}");
+        if std::env::args().any(|a| {
+            a.ends_with("-worker")
+                || matches!(
+                    a.as_str(),
+                    "--web-widget"
+                        | "--web-probe"
+                        | "--media-probe"
+                        | "--self-test"
+                        | "--smoke-run"
+                )
+        }) {
+            eprintln!("{error:#}");
+        } else {
+            hanroro_widget::platform::report_error(&format!("{error:#}"));
+        }
         std::process::exit(1);
     }
     #[cfg(not(windows))]

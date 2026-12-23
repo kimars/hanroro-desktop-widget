@@ -35,6 +35,27 @@ pub enum MediaCommand {
     Seek { fraction: f64 },
     Stop,
 }
+pub fn select_source<'a>(
+    sessions: &'a [Session],
+    current: &str,
+    pinned: &str,
+    last: &str,
+) -> Option<&'a str> {
+    if !pinned.is_empty() {
+        return sessions
+            .iter()
+            .find(|s| s.source == pinned)
+            .map(|s| s.source.as_str());
+    }
+    sessions
+        .iter()
+        .find(|s| s.source == current && s.playing)
+        .or_else(|| sessions.iter().find(|s| s.playing))
+        .or_else(|| sessions.iter().find(|s| s.source == last))
+        .or_else(|| sessions.iter().find(|s| s.source == current))
+        .or_else(|| sessions.first())
+        .map(|s| s.source.as_str())
+}
 pub fn provider(source: &str) -> String {
     let s = source.to_lowercase();
     for (key, name) in [
@@ -99,6 +120,29 @@ mod tests {
             assert!(provider(s).starts_with("Apple Music"));
         }
         assert_eq!(provider("Spotify.exe"), "Spotify");
+    }
+    #[test]
+    fn pinned_apple_does_not_control_spotify() {
+        let rows = vec![
+            Session {
+                source: "Spotify.exe".into(),
+                playing: true,
+                ..Default::default()
+            },
+            Session {
+                source: "AppleMusic.exe".into(),
+                playing: false,
+                ..Default::default()
+            },
+        ];
+        assert_eq!(
+            select_source(&rows, "Spotify.exe", "AppleMusic.exe", "Spotify.exe"),
+            Some("AppleMusic.exe")
+        );
+        assert_eq!(
+            select_source(&rows[..1], "Spotify.exe", "AppleMusic.exe", "Spotify.exe"),
+            None
+        );
     }
     #[test]
     fn source_selection_roundtrip() {

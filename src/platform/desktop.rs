@@ -68,9 +68,12 @@ pub fn attach(title: &str) -> Option<HWND> {
         SetWindowLongPtrW(
             hwnd,
             GWL_EXSTYLE,
-            (ex | WS_EX_TOOLWINDOW.0 as isize | WS_EX_NOACTIVATE.0 as isize)
+            (ex | WS_EX_TOOLWINDOW.0 as isize
+                | WS_EX_NOACTIVATE.0 as isize
+                | WS_EX_LAYERED.0 as isize)
                 & !(WS_EX_APPWINDOW.0 as isize),
         );
+        SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY).ok()?;
         SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
         let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, procedure as *const () as isize);
         PREVIOUS.store(prev, Ordering::Relaxed);
@@ -112,7 +115,7 @@ pub fn text_input(hwnd: HWND, enabled: bool) {
 pub fn sync(hwnd: HWND) {
     unsafe {
         if let Ok(progman) = FindWindowW(w!("Progman"), None) {
-            let root = FindWindowExW(Some(progman), None, w!("WorkerW"), None).unwrap_or(progman);
+            let root = progman;
             if let Ok(previous) = GetWindow(root, GW_HWNDPREV) {
                 if previous != hwnd {
                     ALLOW_Z.store(true, Ordering::Relaxed);

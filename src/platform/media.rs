@@ -30,15 +30,21 @@ fn playing(s: &Session) -> bool {
 fn choose(manager: &Manager, pinned: &str, last: &str) -> Option<Session> {
     let sessions = manager.GetSessions().ok()?;
     let rows: Vec<_> = sessions.into_iter().collect();
-    if !pinned.is_empty() {
-        return rows.into_iter().find(|s| source(s) == pinned);
-    }
-    let current = manager.GetCurrentSession().ok();
-    current
-        .filter(playing)
-        .or_else(|| rows.iter().find(|s| playing(s)).cloned())
-        .or_else(|| rows.iter().find(|s| source(s) == last).cloned())
-        .or_else(|| rows.first().cloned())
+    let info: Vec<_> = rows
+        .iter()
+        .map(|s| SessionRow {
+            source: source(s),
+            name: provider(&source(s)),
+            playing: playing(s),
+        })
+        .collect();
+    let current = manager
+        .GetCurrentSession()
+        .ok()
+        .map(|s| source(&s))
+        .unwrap_or_default();
+    let key = crate::protocol::select_source(&info, &current, pinned, last)?;
+    rows.into_iter().find(|s| source(s) == key)
 }
 pub fn worker() -> Result<()> {
     unsafe {
@@ -56,6 +62,7 @@ pub fn worker() -> Result<()> {
                 let _ = tx.send(c);
             }
         }
+        let _ = tx.send(MediaCommand::Stop);
     });
     let dirty = Arc::new(AtomicBool::new(true));
     let (meta_tx, meta_rx) = mpsc::channel::<(u64, Media)>();
@@ -114,7 +121,7 @@ pub fn worker() -> Result<()> {
                             _ => {}
                         }
                     } else if matches!(other, MediaCommand::Toggle) && !last.is_empty() {
-                        super::desktop::media_wake(&last);
+                        super::desktop::media_wake(if pinned.is_empty() { &last } else { &pinned });
                     }
                     dirty.store(true, Ordering::Release);
                 }

@@ -4,6 +4,7 @@ use std::os::windows::process::CommandExt;
 use std::{
     io::{self, BufRead, Write},
     process::{Child, Command, Stdio},
+    sync::{Arc, Mutex},
     thread,
 };
 use tao::{
@@ -14,20 +15,48 @@ use tao::{
 };
 use windows::Win32::Foundation::{LPARAM, WPARAM};
 use wry::WebViewBuilder;
+#[derive(Clone, Default, serde::Deserialize, serde::Serialize)]
+#[serde(default)]
+pub struct Playback {
+    pub playing: bool,
+    pub position: f64,
+    pub duration: f64,
+    pub error: String,
+}
 pub struct Widget {
     child: Child,
+    state: Arc<Mutex<Playback>>,
 }
+
 impl Widget {
     pub fn start(options: Value) -> Result<Self> {
         let mut child = Command::new(std::env::current_exe()?)
             .args(["--web-widget", &options.to_string()])
             .creation_flags(super::NO_WINDOW)
             .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
             .spawn()?;
         if let Some(input) = child.stdin.as_mut() {
             writeln!(input, "{}", json!({"action":"keepalive"}))?;
         }
-        Ok(Self { child })
+        let state = Arc::new(Mutex::new(Playback::default()));
+        let incoming = child.stdout.take().unwrap();
+        let data = state.clone();
+        thread::spawn(move || {
+            for line in std::io::BufReader::new(incoming)
+                .lines()
+                .map_while(Result::ok)
+            {
+                if let Ok(v) = serde_json::from_str::<Playback>(&line) {
+                    *data.lock().unwrap() = v;
+                }
+            }
+        });
+        Ok(Self { child, state })
+    }
+    pub fn snapshot(&self) -> Playback {
+        self.state.lock().unwrap().clone()
     }
     pub fn send(&mut self, command: Value) {
         if let Some(input) = self.child.stdin.as_mut() {
@@ -50,11 +79,14 @@ pub fn run(args: &[String]) -> Result<()> {
     let options: Value = serde_json::from_str(&args[index + 1])?;
     let is_video = options["kind"] == "wallpaper";
     let video = options["video"].as_str().unwrap_or("");
-    if !is_video && !crate::model::valid_video(video) {
+    let probe = options["kind"] == "probe";
+    if !is_video && !probe && !crate::model::valid_video(video) {
         bail!("잘못된 영상 ID")
     }
     let origin = options["path"].as_str().unwrap_or("");
-    let html = if is_video {
+    let html = if probe {
+        r#"<!doctype html><meta charset="utf-8"><p>한로로 내부 재생 검사</p><script>window.ipc.postMessage(JSON.stringify({duration:1}));</script>"#.to_string()
+    } else if is_video {
         let _url =
             url::Url::from_file_path(origin).map_err(|_| anyhow::anyhow!("잘못된 배경 경로"))?;
         format!(
@@ -62,7 +94,8 @@ pub fn run(args: &[String]) -> Result<()> {
             serde_json::to_string("/media")?
         )
     } else {
-        r#"<!doctype html><meta name="referrer" content="strict-origin-when-cross-origin"><meta charset="utf-8"><style>html,body,#player{margin:0;width:100%;height:100%;background:#111;overflow:hidden}</style><div id="player"></div><script src="https://www.youtube.com/iframe_api"></script><script>let p;function onYouTubeIframeAPIReady(){p=new YT.Player('player',{videoId:__VIDEO__,playerVars:{autoplay:1,playsinline:1,start:__START__}})}function cmd(action,value){if(!p)return;if(action==='toggle'){p.getPlayerState()===1?p.pauseVideo():p.playVideo()}if(action==='seek')p.seekTo(value,true);if(action==='volume')p.setVolume(value*100);}</script>"#.replace("__VIDEO__",&serde_json::to_string(video)?).replace("__START__",&options["start"].as_f64().unwrap_or(0.).max(0.).to_string())
+        r#"<!doctype html><meta name="referrer" content="strict-origin-when-cross-origin"><meta charset="utf-8"><style>html,body,#player{margin:0;width:100%;height:100%;background:#111;overflow:hidden}</style><div id="player"></div><script src="https://www.youtube.com/iframe_api"></script><script>
+let p;const start=__START__,end=__END__;function duration(){return end>start?end-start:Math.max(0,p.getDuration()-start)}function onYouTubeIframeAPIReady(){p=new YT.Player('player',{videoId:__VIDEO__,playerVars:{autoplay:1,playsinline:1,start:start,...(end>0?{end:end}:{})},events:{onError:e=>window.ipc.postMessage(JSON.stringify({error:'공식 영상 재생 오류 '+e.data}))}})}function cmd(action,value){if(!p)return;if(action==='toggle'){p.getPlayerState()===1?p.pauseVideo():p.playVideo()}if(action==='seek')p.seekTo(start+Math.max(0,Math.min(1,value))*duration(),true);if(action==='volume')p.setVolume(value*100)}setInterval(()=>{if(p&&p.getCurrentTime)window.ipc.postMessage(JSON.stringify({playing:p.getPlayerState()===1,position:Math.max(0,p.getCurrentTime()-start),duration:duration()}));},250);</script>"#.replace("__VIDEO__",&serde_json::to_string(video)?).replace("__START__",&options["start"].as_f64().unwrap_or(0.).max(0.).to_string()).replace("__END__",&options["end"].as_f64().unwrap_or(0.).max(0.).to_string())
     };
     // The official iframe receives a normal HTTP origin and Referer, required for YouTube embeds.
     let server = tiny_http::Server::http("127.0.0.1:0").map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -157,11 +190,20 @@ pub fn run(args: &[String]) -> Result<()> {
         } else {
             "한로로 재생"
         })
-        .with_decorations(!is_video)
+        .with_decorations(false)
         .with_inner_size(LogicalSize::new(width, height))
         .with_position(LogicalPosition::new(x, y))
         .build(&event_loop)?;
     let view = WebViewBuilder::new()
+        .with_ipc_handler(|request| {
+            if request.body().len() < 4096 {
+                if let Ok(v) = serde_json::from_str::<Playback>(request.body()) {
+                    let _ = serde_json::to_writer(std::io::stdout().lock(), &v);
+                    println!();
+                    let _ = std::io::stdout().flush();
+                }
+            }
+        })
         .with_url(&url)
         .with_autoplay(true)
         .with_navigation_handler(|url| {
@@ -208,11 +250,64 @@ pub fn run(args: &[String]) -> Result<()> {
             }
         }
     }
+    if !is_video && !probe {
+        use tao::platform::windows::WindowExtWindows;
+        use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
+        unsafe {
+            let hwnd = HWND(window.hwnd() as *mut _);
+            if let Ok(root) = FindWindowW(None, windows::core::w!("한로로 바탕화면 위젯"))
+            {
+                let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+                SetWindowLongPtrW(
+                    hwnd,
+                    GWL_STYLE,
+                    (style | WS_CHILD.0 as isize) & !(WS_POPUP.0 as isize),
+                );
+                let _ = SetParent(hwnd, Some(root));
+                let ppp = options["ppp"].as_f64().unwrap_or(1.);
+                let _ = SetWindowPos(
+                    hwnd,
+                    None,
+                    (x * ppp) as i32,
+                    (y * ppp) as i32,
+                    (width * ppp) as i32,
+                    (height * ppp) as i32,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+        }
+    }
+
     event_loop.run(move |event, _, control| {
         *control = ControlFlow::Wait;
         match event {
             Event::UserEvent(v) => match v["action"].as_str().unwrap_or("") {
                 "quit" => *control = ControlFlow::Exit,
+                "bounds" => {
+                    use tao::platform::windows::WindowExtWindows;
+                    use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
+                    unsafe {
+                        let hwnd = HWND(window.hwnd() as *mut _);
+                        let d = v["ppp"].as_f64().unwrap_or(1.);
+                        let _ = SetWindowPos(
+                            hwnd,
+                            None,
+                            (v["x"].as_f64().unwrap_or(0.) * d) as i32,
+                            (v["y"].as_f64().unwrap_or(0.) * d) as i32,
+                            (v["width"].as_f64().unwrap_or(320.) * d) as i32,
+                            (v["height"].as_f64().unwrap_or(180.) * d) as i32,
+                            SWP_NOZORDER | SWP_NOACTIVATE,
+                        );
+                        let _ = ShowWindow(
+                            hwnd,
+                            if v["visible"].as_bool().unwrap_or(true) {
+                                SW_SHOWNOACTIVATE
+                            } else {
+                                SW_HIDE
+                            },
+                        );
+                    }
+                }
                 "toggle" | "seek" | "volume" => {
                     let action = serde_json::to_string(&v["action"]).unwrap();
                     let value = v["value"].as_f64().unwrap_or(0.);

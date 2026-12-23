@@ -138,6 +138,45 @@ pub fn run() -> Result<()> {
     if args.iter().any(|s| s == "--web-widget") {
         return web::run(&args);
     }
+    if args.iter().any(|s| s == "--web-probe") {
+        let mut w = web::Widget::start(json!({"kind":"probe","width":320,"height":180}))?;
+        let started = Instant::now();
+        while started.elapsed() < Duration::from_secs(15) {
+            if !w.alive() {
+                anyhow::bail!("WebView2 재생 창이 종료됐습니다.");
+            }
+            if w.snapshot().duration == 1. {
+                return Ok(());
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        anyhow::bail!("WebView2 초기화 응답 시간 초과");
+    }
+    if args.iter().any(|s| s == "--media-probe") {
+        unsafe {
+            windows::Win32::System::Com::CoInitializeEx(
+                None,
+                windows::Win32::System::Com::COINIT_MULTITHREADED,
+            )
+            .ok()?;
+        }
+        let manager=windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager::RequestAsync()?.join()?;
+        let rows: Vec<_> = manager
+            .GetSessions()?
+            .into_iter()
+            .map(|s| {
+                s.SourceAppUserModelId()
+                    .map(|s| s.to_string())
+                    .unwrap_or_default()
+            })
+            .collect();
+        fs::create_dir_all(data_dir())?;
+        fs::write(
+            data_dir().join("media-probe.json"),
+            serde_json::to_vec(&rows)?,
+        )?;
+        return Ok(());
+    }
     let dir = data_dir();
     fs::create_dir_all(&dir)?;
     logging(&dir)?;
@@ -209,6 +248,7 @@ pub struct Worker<T: Clone + Default + Send + 'static> {
     pub value: Arc<Mutex<(T, Instant)>>,
     pub sender: mpsc::Sender<String>,
     stop: mpsc::Sender<()>,
+    join: Option<thread::JoinHandle<()>>,
 }
 impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
     pub fn new(mode: &'static str, initial: String) -> Self {
@@ -216,7 +256,7 @@ impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
         let (sender, commands) = mpsc::channel::<String>();
         let (stop, stopped) = mpsc::channel();
         let output = value.clone();
-        thread::spawn(move || {
+        let join = thread::spawn(move || {
             let mut retry = Duration::from_millis(500);
             let mut initial = initial;
             loop {
@@ -234,7 +274,9 @@ impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
                     .spawn();
                 let Ok(mut child) = child else {
                     log::warn!("Worker {mode} failed to launch");
-                    thread::sleep(retry);
+                    if stopped.recv_timeout(retry).is_ok() {
+                        return;
+                    }
                     retry = (retry * 2).min(Duration::from_secs(15));
                     continue;
                 };
@@ -294,7 +336,9 @@ impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
                 if started.elapsed() > Duration::from_secs(30) {
                     retry = Duration::from_millis(500);
                 }
-                thread::sleep(retry);
+                if stopped.recv_timeout(retry).is_ok() {
+                    return;
+                }
                 retry = (retry * 2).min(Duration::from_secs(15));
             }
         });
@@ -302,6 +346,7 @@ impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
             value,
             sender,
             stop,
+            join: Some(join),
         }
     }
     pub fn send(&self, command: &impl Serialize) {
@@ -316,6 +361,9 @@ impl<T: Clone + Default + Send + DeserializeOwned + 'static> Worker<T> {
 impl<T: Clone + Default + Send + 'static> Drop for Worker<T> {
     fn drop(&mut self) {
         let _ = self.stop.send(());
+        if let Some(join) = self.join.take() {
+            let _ = join.join();
+        }
     }
 }
 pub fn media_link(source: String) -> Worker<Media> {

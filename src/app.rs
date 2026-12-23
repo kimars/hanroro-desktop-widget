@@ -45,7 +45,7 @@ pub fn run(dir: PathBuf, rx: mpsc::Receiver<String>, smoke: bool) -> Result<()> 
     let viewport = ViewportBuilder::default()
         .with_title(TITLE)
         .with_decorations(false)
-        .with_transparent(true)
+        .with_transparent(false)
         .with_inner_size([1600., 900.])
         .with_maximized(true)
         .with_position([0., 0.])
@@ -86,13 +86,13 @@ struct WidgetApp {
     hwnd: Option<windows::Win32::Foundation::HWND>,
     native_tick: Instant,
     save_tick: Instant,
+    initial_update: bool,
     calendar: (i32, u32),
     filter: String,
     album_filter: String,
     library: Option<web::Widget>,
     library_title: String,
-    library_started: Instant,
-    library_paused: bool,
+
     video: Option<web::Widget>,
     wallpaper: Option<Child>,
     wallpaper_current: String,
@@ -171,13 +171,13 @@ impl WidgetApp {
             hwnd: None,
             native_tick: nowi - Duration::from_secs(5),
             save_tick: nowi,
+            initial_update: false,
             calendar: (now.year(), now.month()),
             filter: String::new(),
             album_filter: "전체".into(),
             library: None,
             library_title: String::new(),
-            library_started: nowi,
-            library_paused: false,
+
             video: None,
             wallpaper: None,
             wallpaper_current: String::new(),
@@ -318,53 +318,59 @@ impl WidgetApp {
         }
     }
     fn settings(&mut self, ctx: &Context) {
-        let mut open = self.settings_open;
-        Window::new("한로로 위젯 설정")
-            .id(Id::new("settings"))
-            .open(&mut open)
-            .default_pos([320., 130.])
-            .default_size([800., 600.])
-            .resizable(true)
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.vertical(|ui| {
-                        ui.set_width(145.);
-                        for (i, title) in [
-                            "위젯 · 배치",
-                            "음악 연동",
-                            "배경",
-                            "시계",
-                            "캐릭터",
-                            "가구",
-                            "메모 · 일정",
-                            "집중 타이머",
-                            "화면 · 실행 버튼",
-                            "업데이트",
-                        ]
-                        .iter()
-                        .enumerate()
-                        {
-                            if ui
-                                .selectable_label(self.settings_tab == i, *title)
-                                .clicked()
+        ctx.show_viewport_immediate(
+            ViewportId(Id::new("settings-viewport")),
+            ViewportBuilder::default()
+                .with_title("한로로 위젯 설정")
+                .with_inner_size([860., 650.])
+                .with_min_inner_size([700., 450.])
+                .with_active(true),
+            |ctx, _| {
+                if ctx.input(|i| i.viewport().close_requested()) {
+                    self.settings_open = false;
+                    return;
+                }
+                CentralPanel::default().show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.vertical(|ui| {
+                            ui.set_width(145.);
+                            for (i, title) in [
+                                "위젯 · 배치",
+                                "음악 연동",
+                                "배경",
+                                "시계",
+                                "캐릭터",
+                                "가구",
+                                "메모 · 일정",
+                                "집중 타이머",
+                                "화면 · 실행 버튼",
+                                "업데이트",
+                            ]
+                            .iter()
+                            .enumerate()
                             {
-                                self.settings_tab = i;
+                                if ui
+                                    .selectable_label(self.settings_tab == i, *title)
+                                    .clicked()
+                                {
+                                    self.settings_tab = i;
+                                }
                             }
-                        }
-                        ui.add_space(20.);
-                        ui.weak(format!("{VERSION} · Rust"));
-                    });
-                    ui.separator();
-                    ScrollArea::vertical()
-                        .id_salt("settings-body")
-                        .max_height(640.)
-                        .show(ui, |ui| {
-                            ui.set_min_width(500.);
-                            self.settings_body(ui);
+                            ui.add_space(20.);
+                            ui.weak(format!("{VERSION} · Rust"));
                         });
+                        ui.separator();
+                        ScrollArea::vertical()
+                            .id_salt("settings-body")
+                            .max_height(640.)
+                            .show(ui, |ui| {
+                                ui.set_min_width(500.);
+                                self.settings_body(ui);
+                            });
+                    });
                 });
-            });
-        self.settings_open = open;
+            },
+        );
     }
     fn settings_body(&mut self, ui: &mut Ui) {
         match self.settings_tab {
@@ -873,15 +879,15 @@ impl WidgetApp {
             return;
         }
         let screen = ctx.input(|i| i.content_rect());
+        let p = self.state.placement("player");
+        let scale = (screen.width() / 1600.).min(screen.height() / 900.);
         let result = web::Widget::start(
-            json!({"video":track.video,"start":track.start,"end":track.end,"x":screen.right()-420.,"y":screen.bottom()-300.,"width":400,"height":225}),
+            json!({"video":track.video,"start":track.start,"end":track.end,"x":(p.x+18.*p.scale)*scale,"y":(p.y+50.*p.scale)*scale,"width":312.*p.scale*scale,"height":185.*p.scale*scale,"ppp":ctx.pixels_per_point()}),
         );
         match result {
             Ok(w) => {
                 self.library = Some(w);
                 self.library_title = format!("{} · {}", track.title, album.artist);
-                self.library_started = Instant::now();
-                self.library_paused = false;
             }
             Err(e) => self.toast(format!("재생 창을 열지 못했습니다. {e}")),
         }
@@ -943,11 +949,19 @@ impl WidgetApp {
                             .corner_radius(12),
                     );
                 } else {
-                    ui.add_space(32.);
-                    ui.label(RichText::new("한로로").size(32.));
-                    ui.add_space(32.);
+                    if self.library.is_some() {
+                        ui.allocate_space(vec2(ui.available_width(), 185.));
+                    } else {
+                        ui.add_space(32.);
+                        ui.label(RichText::new("한로로").size(32.));
+                        ui.add_space(32.);
+                    }
                 }
                 if self.library.is_some() {
+                    if ui.small_button("내부 재생 닫기").clicked() {
+                        self.library = None;
+                        self.library_title.clear();
+                    }
                     ui.label(RichText::new(&self.library_title).strong().size(19.));
                     ui.weak("한로로 위젯 안에서 재생");
                 } else {
@@ -980,7 +994,7 @@ impl WidgetApp {
                         self.media.send(&MediaCommand::Previous);
                     }
                     let active = if self.library.is_some() {
-                        !self.library_paused
+                        self.library.as_ref().unwrap().snapshot().playing
                     } else {
                         media.playing
                     };
@@ -993,7 +1007,6 @@ impl WidgetApp {
                     {
                         if let Some(w) = &mut self.library {
                             w.send(json!({"action":"toggle"}));
-                            self.library_paused = !self.library_paused;
                         } else {
                             self.media.send(&MediaCommand::Toggle);
                         }
@@ -1021,6 +1034,25 @@ impl WidgetApp {
                         clock_time(media.position),
                         clock_time(media.duration)
                     ));
+                }
+                if let Some(w) = &mut self.library {
+                    let playback = w.snapshot();
+                    if playback.duration > 0. {
+                        let mut pos = playback.position.clamp(0., playback.duration);
+                        let response = ui
+                            .add(Slider::new(&mut pos, 0. ..=playback.duration).show_value(false));
+                        if response.drag_stopped() || response.clicked() {
+                            w.send(json!({"action":"seek","value":pos/playback.duration}));
+                        }
+                        ui.weak(format!(
+                            "{} / {}",
+                            clock_time(playback.position),
+                            clock_time(playback.duration)
+                        ));
+                    }
+                    if !playback.error.is_empty() {
+                        ui.weak(playback.error);
+                    }
                 }
                 if ui.small_button("재생 앱 선택").clicked() {
                     self.settings_open = true;
@@ -1391,7 +1423,7 @@ impl WidgetApp {
 }
 impl eframe::App for WidgetApp {
     fn clear_color(&self, _: &Visuals) -> [f32; 4] {
-        [0., 0., 0., 0.]
+        [1. / 255., 2. / 255., 3. / 255., 1.]
     }
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         while let Ok(cmd) = self.rx.try_recv() {
@@ -1417,7 +1449,7 @@ impl eframe::App for WidgetApp {
         if ctx.input(|i| i.viewport().close_requested()) {
             self.quit = true;
         }
-        if self.smoke && self.started.elapsed() > Duration::from_secs(5) {
+        if self.smoke && self.started.elapsed() > Duration::from_secs(8) {
             let (m, _) = self.metrics.snapshot();
             let status = json!({"version":VERSION,"runtime":"Rust","rendered":true,"cpu":m.cpu,"ramTotal":m.ram_total,"catalogAlbums":self.catalog.albums.len()});
             let _ = fs::write(
@@ -1459,6 +1491,10 @@ impl eframe::App for WidgetApp {
                 desktop::sync(h);
             }
             desktop::icons(self.state.flag("hideDesktopIcons"));
+            if let Some(w) = &mut self.library {
+                let p = self.state.placement("player");
+                w.send(json!({"action":"bounds","x":(p.x+18.*p.scale)*scale,"y":(p.y+50.*p.scale)*scale,"width":312.*p.scale*scale,"height":185.*p.scale*scale,"ppp":ctx.pixels_per_point(),"visible":p.visible}));
+            }
             self.native_tick = Instant::now();
         }
         if self.save_tick.elapsed() > Duration::from_secs(30) {
@@ -1467,11 +1503,11 @@ impl eframe::App for WidgetApp {
             }
             self.save_tick = Instant::now();
         }
-        if self.started.elapsed() > Duration::from_millis(1500)
-            && self.started.elapsed() < Duration::from_millis(1600)
-            && self.state.flag("updatesAutoCheck")
-        {
-            self.updates.check();
+        if !self.initial_update && self.started.elapsed() > Duration::from_millis(1500) {
+            self.initial_update = true;
+            if self.state.flag("updatesAutoCheck") {
+                self.updates.check();
+            }
         }
         if self.state.finish_timer(stamp()) {
             self.alarm();
@@ -1501,8 +1537,10 @@ impl eframe::App for WidgetApp {
                 continue;
             }
             let id = Id::new(key);
+            let transform = emath::TSTransform::from_scaling(scale * p.scale);
+            ctx.set_transform_layer(LayerId::new(Order::Middle, id), transform);
             let area = Area::new(id)
-                .current_pos(pos2(p.x * scale, p.y * scale))
+                .current_pos(pos2(p.x / p.scale, p.y / p.scale))
                 .movable(self.editing)
                 .order(Order::Middle)
                 .show(ctx, |ui| {
@@ -1521,10 +1559,10 @@ impl eframe::App for WidgetApp {
                         ))
                         .show(ui, |ui| {
                             ui.set_min_size(vec2(
-                                (size[0] * p.scale * scale - 36.).max(150.),
-                                (size[1] * p.scale * scale - 36.).max(40.),
+                                (size[0] - 36.).max(150.),
+                                (size[1] - 36.).max(40.),
                             ));
-                            ui.set_max_width((size[0] * p.scale * scale - 36.).max(150.));
+                            ui.set_max_width((size[0] - 36.).max(150.));
                             if key != "clock" && key != "visualizer" && key != "dock" {
                                 ui.horizontal(|ui| {
                                     ui.label(RichText::new(title).size(13.).strong());
@@ -1539,10 +1577,10 @@ impl eframe::App for WidgetApp {
                         });
                 });
             let pos = area.response.rect.min;
-            regions.push(area.response.rect);
-            if self.editing && (p.x - pos.x / scale).abs() + (p.y - pos.y / scale).abs() > 0.5 {
-                p.x = (pos.x / scale).max(0.);
-                p.y = (pos.y / scale).max(0.);
+            regions.push(transform * area.response.rect);
+            if self.editing && (p.x - pos.x * p.scale).abs() + (p.y - pos.y * p.scale).abs() > 0.5 {
+                p.x = (pos.x * p.scale).max(0.);
+                p.y = (pos.y * p.scale).max(0.);
                 self.changed();
             }
             self.state.data["widgets"][key] = serde_json::to_value(p).unwrap();
@@ -1566,7 +1604,28 @@ impl eframe::App for WidgetApp {
                 .movable(self.editing && !item["locked"].as_bool().unwrap_or(false))
                 .order(Order::Background)
                 .show(ctx, |ui| {
-                    ui.add(Image::new(uri(&path.to_string_lossy())).fit_to_exact_size(vec2(w, h)));
+                    let mut angle = item["rotation"].as_f64().unwrap_or(0.) as f32
+                        * std::f32::consts::PI
+                        / 180.;
+                    if self.state.flag("motion")
+                        && item["animate"].as_bool().unwrap_or(true)
+                        && (kind.contains("pendant")
+                            || kind.contains("hanging")
+                            || kind.contains("light"))
+                    {
+                        angle += (self.started.elapsed().as_secs_f32() * 1.4).sin() * 0.025;
+                    }
+                    let uv = if item["flipped"].as_bool().unwrap_or(false) {
+                        Rect::from_min_max(pos2(1., 0.), pos2(0., 1.))
+                    } else {
+                        Rect::from_min_max(Pos2::ZERO, pos2(1., 1.))
+                    };
+                    ui.add(
+                        Image::new(uri(&path.to_string_lossy()))
+                            .fit_to_exact_size(vec2(w, h))
+                            .uv(uv)
+                            .rotate(angle, vec2(0.5, 0.5)),
+                    );
                 });
             if self.editing {
                 regions.push(area.response.rect);
@@ -1578,9 +1637,6 @@ impl eframe::App for WidgetApp {
         self.pet(ctx, scale, &mut regions);
         if self.settings_open {
             self.settings(ctx);
-            if let Some(r) = ctx.memory(|m| m.area_rect(Id::new("settings"))) {
-                regions.push(r);
-            }
         }
         if !self.notice.is_empty() && self.notice_at.elapsed() < Duration::from_secs(7) {
             let a = Area::new(Id::new("toast"))

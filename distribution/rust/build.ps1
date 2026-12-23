@@ -15,10 +15,31 @@ New-Item -ItemType Directory -Force $probe | Out-Null
 $exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
 $p=Start-Process $exe -ArgumentList @('--self-test','--data-dir',"`"$probe`"") -PassThru
 if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or -not (Test-Path "$probe/self-test.ok")) { throw 'Rust settings self test failed' }
+$web=Start-Process $exe -ArgumentList @('--web-probe') -PassThru
+if (-not $web.WaitForExit(25000) -or $web.ExitCode -ne 0) { throw 'WebView2 playback initialization failed' }
+$media=Start-Process $exe -ArgumentList @('--media-probe','--data-dir',"`"$probe`"") -PassThru
+if (-not $media.WaitForExit(15000) -or $media.ExitCode -ne 0) { throw 'Windows media session API failed' }
+Write-Output 'Native WebView2 IPC and Windows media session enumeration passed'
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public class WidgetNative {
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
+ [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr window,out uint key,out byte alpha,out uint flags);
+ [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
+}
+'@
 $seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $payload 'assets/photos/photo1.jpg') }
 $seed | ConvertTo-Json | Set-Content "$probe/settings.json" -Encoding utf8NoBOM
 $p=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
 Start-Sleep -Seconds 3
+$hwnd=[WidgetNative]::FindWindow($null,'한로로 바탕화면 위젯')
+[uint32]$key=0;[byte]$alpha=0;[uint32]$flags=0
+if (-not [WidgetNative]::GetLayeredWindowAttributes($hwnd,[ref]$key,[ref]$alpha,[ref]$flags) -or $key -ne 197121 -or ($flags -band 1) -eq 0) { throw 'Native desktop transparency was not applied' }
+$terminal=[WidgetNative]::FindWindow('CASCADIA_HOSTING_WINDOW_CLASS',$null)
+if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
+$console=[WidgetNative]::FindWindow('ConsoleWindowClass',$null)
+if ($console -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($console,6) }
 try {
  Add-Type -AssemblyName System.Drawing
  Add-Type -AssemblyName System.Windows.Forms
@@ -27,8 +48,11 @@ try {
  $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
  $graphics.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size)
  $bitmap.Save((Join-Path $root 'build-rust/native-ui.png'))
+ $pixel=$bitmap.GetPixel($bounds.Width-5,20)
+ if ($pixel.R -eq 1 -and $pixel.G -eq 2 -and $pixel.B -eq 3) { throw 'Desktop transparency color remained visible' }
+ Write-Output "Transparent desktop background pixel: $($pixel.ToString())"
  $graphics.Dispose();$bitmap.Dispose()
-} catch { Write-Warning "Screenshot unavailable: $_" }
+} catch { throw "Desktop render validation failed: $_" }
 if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
 $smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
