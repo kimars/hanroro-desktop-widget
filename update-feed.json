@@ -1,8 +1,8 @@
 {
   "repository": "kimars/hanroro-desktop-widget",
-  "version": "1.8.6",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v1.8.6/HanroroWidget_Setup_x64.exe",
-  "size": 219387908,
-  "sha256": "22513eafdc46f646aae65a125d0b3b5b29188b18cdfeca7f4290f06c8f86a157",
-  "notes": "## 한로로 바탕화면 위젯 1.8.6\n\n- 시스템 정보 수집이 멈추거나 종료되면 자동으로 다시 연결합니다.\n- 재연결 시 시스템 모니터와 오디오 비주얼라이저 설정을 유지합니다.\n- GPU 드라이버 조회가 지연되어도 CPU·RAM 수치는 계속 갱신합니다.\n- 초기 실행 대기 시간을 늘리고 연결 실패 원인을 app.log에 기록합니다.\n\n앞서 보고된 메모리 손상 종료의 원인은 아직 확정되지 않았습니다. 이번 수정은 시스템 정보 수집 중단과 자동 복구 문제를 대상으로 합니다.\n"
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.0.0/HanroroWidget_Setup_x64.exe",
+  "version": "2.0.0",
+  "size": 20276127,
+  "sha256": "b96b544b95e72045bd73e42036a05a3632f5e155a1abd3c916e4b5ca36dc0136",
+  "notes": "## 한로로 위젯 2.0.0\r\n\r\n- Apple Music Windows 앱을 음악 위젯의 곡명·커버·재생 제어에 연결했습니다.\r\n- 앱 실행 코드와 화면을 Rust로 전환했습니다.\r\n- 기존 메모·사진·배치·타이머 설정을 가져오며, 전환 전 설정을 별도로 보관합니다.\r\n- 음악 및 시스템 정보 수집이 응답하지 않으면 자동으로 복구합니다.\r\n- Python·Qt 런타임과 사용하지 않는 기존 코드를 제거했습니다.\r\n\r\n음악 앱이 Windows에 제공하는 미디어 세션을 사용합니다. Apple Music 계정 로그인 및 구독 관리는 Apple Music 앱에서 진행합니다.\r\n"
 }
