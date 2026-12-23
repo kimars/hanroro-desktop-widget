@@ -8,6 +8,9 @@ $payload = Join-Path $root 'build-rust/payload'
 New-Item -ItemType Directory -Force $payload | Out-Null
 Copy-Item 'target/release/HanroroWidget.exe' "$payload/한로로 바탕화면 위젯.exe" -Force
 Copy-Item 'assets' "$payload/assets" -Recurse -Force
+New-Item -ItemType Directory -Force "$payload/licenses" | Out-Null
+Copy-Item 'THIRD_PARTY.md' "$payload/THIRD_PARTY.md" -Force
+Copy-Item 'vendor/egui-winit/LICENSE-MIT' "$payload/licenses/egui-winit-MIT.txt" -Force
 $info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust / native Windows'; python=$false; qt=$false; architecture='x64' }
 $info | ConvertTo-Json | Set-Content "$payload/build-info.json" -Encoding utf8
 $probe=Join-Path $root 'build-rust/probe'
@@ -26,6 +29,9 @@ using System.Runtime.InteropServices;
 public class WidgetNative {
  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
+ [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left,Top,Right,Bottom; }
+ [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window,out Rect rect);
+ public static Rect ClientRect(IntPtr window) { Rect r; GetClientRect(window,out r); return r; }
  public static IntPtr FindTitle(string title) { return FindWindow(null,title); }
  public static IntPtr FindClass(string name) { return FindWindow(name,null); }
 }
@@ -69,6 +75,13 @@ try {
  $bitmap.Save((Join-Path $root 'build-rust/native-ui.png'))
  if ($p.HasExited -or [Math]::Abs($pixel.R-37) -gt 3 -or [Math]::Abs($pixel.G-69) -gt 3 -or [Math]::Abs($pixel.B-113) -gt 3) { throw "Desktop background is covered; pixel=$pixel expected=37,69,113" }
  Write-Output "Transparent desktop background pixel: $($pixel.ToString())"
+ $client=[WidgetNative]::ClientRect($hwnd)
+ $scale=[Math]::Min(($client.Right-$client.Left)/1600.0,($client.Bottom-$client.Top)/900.0)
+ foreach ($point in @(@(1240,90),@(1240,310),@(150,780))) {
+  $card=$bitmap.GetPixel([int]($point[0]*$scale),[int]($point[1]*$scale))
+  if ([Math]::Abs($card.R-37) -le 3 -and [Math]::Abs($card.G-69) -le 3 -and [Math]::Abs($card.B-113) -le 3) { throw "Widget clipped at logical $point; pixel=$card" }
+ }
+ Write-Output 'Right-side and bottom widgets are visible in the desktop capture'
  $graphics.Dispose();$bitmap.Dispose()
 } catch { throw "Desktop render validation failed: $_" }
 if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }

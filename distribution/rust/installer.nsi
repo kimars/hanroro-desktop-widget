@@ -89,6 +89,8 @@ Section "Uninstall"
  ${EndIf}
  Delete "$INSTDIR\한로로 바탕화면 위젯.exe"
  Delete "$INSTDIR\build-info.json"
+ Delete "$INSTDIR\THIRD_PARTY.md"
+ RMDir /r "$INSTDIR\licenses"
  RMDir /r "$INSTDIR\assets"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"

@@ -1680,8 +1680,8 @@ impl eframe::App for WidgetApp {
             let transform = emath::TSTransform::from_scaling(scale * p.scale);
             ctx.set_transform_layer(LayerId::new(Order::Middle, id), transform);
             let area = Area::new(id)
-                // Constraints use untransformed coordinates and would collapse cards on small screens.
-                .constrain(false)
+                // Area clipping and dragging must use the same logical coordinates as its layer.
+                .constrain_to(transform.inverse() * screen)
                 .current_pos(pos2(p.x / p.scale, p.y / p.scale))
                 .movable(self.editing)
                 .order(Order::Middle)
