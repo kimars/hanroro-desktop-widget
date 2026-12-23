@@ -88,6 +88,8 @@ impl Settings {
                 }
             }
         }
+        let root = std::env::current_exe()?.parent().unwrap().join("assets");
+        rebase_bundled(&mut s.data, &root);
         s.normalize();
         Ok(s)
     }
@@ -284,6 +286,9 @@ impl Settings {
             f.read_to_string(&mut b)?;
             serde_json::from_str::<Value>(&b)?
         };
+        if !raw.is_object() {
+            bail!("올바른 테마 설정이 아닙니다.");
+        }
         let dest = self.directory.join("imported");
         fs::create_dir_all(&dest)?;
         let mut total = 0;
@@ -316,6 +321,27 @@ impl Settings {
         next.save()?;
         *self = next;
         Ok(())
+    }
+}
+fn rebase_bundled(value: &mut Value, root: &Path) {
+    match value {
+        Value::String(s) => {
+            let normalized = s.replace('\\', "/");
+            if let Some((_, suffix)) = normalized.split_once("/_internal/assets/") {
+                *s = root.join(suffix).to_string_lossy().into();
+            }
+        }
+        Value::Array(rows) => {
+            for v in rows {
+                rebase_bundled(v, root)
+            }
+        }
+        Value::Object(rows) => {
+            for v in rows.values_mut() {
+                rebase_bundled(v, root)
+            }
+        }
+        _ => {}
     }
 }
 fn finite(x: f32, fallback: f32) -> f32 {
@@ -478,6 +504,19 @@ mod tests {
             b"fixture"
         );
         fs::remove_dir_all(d).unwrap();
+    }
+    #[test]
+    fn bundled_paths_follow_rust_install() {
+        let mut value =
+            json!({"background":"C:\\app\\_internal\\assets\\photos\\photo1.jpg","memo":"keep"});
+        rebase_bundled(&mut value, Path::new("native-assets"));
+        assert!(
+            value["background"]
+                .as_str()
+                .unwrap()
+                .contains("native-assets")
+        );
+        assert_eq!(value["memo"], "keep");
     }
     #[test]
     fn catalog_video_validation() {

@@ -73,7 +73,15 @@ pub fn attach(title: &str) -> Option<HWND> {
                 | WS_EX_LAYERED.0 as isize)
                 & !(WS_EX_APPWINDOW.0 as isize),
         );
-        SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY).ok()?;
+        if let Err(e) = SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY) {
+            log::warn!(
+                "Desktop transparency setup failed: {e}; hwnd={:?} ex={:x}",
+                hwnd,
+                GetWindowLongPtrW(hwnd, GWL_EXSTYLE)
+            );
+            return None;
+        }
+        log::info!("Desktop transparency applied hwnd={hwnd:?}");
         SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
         let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, procedure as *const () as isize);
         PREVIOUS.store(prev, Ordering::Relaxed);
@@ -114,6 +122,11 @@ pub fn text_input(hwnd: HWND, enabled: bool) {
 }
 pub fn sync(hwnd: HWND) {
     unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        if ex & WS_EX_LAYERED.0 as isize == 0 {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+        }
+        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0x00030201), 255, LWA_COLORKEY);
         if let Ok(progman) = FindWindowW(w!("Progman"), None) {
             let root = progman;
             if let Ok(previous) = GetWindow(root, GW_HWNDPREV) {

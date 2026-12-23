@@ -3,6 +3,8 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
+!include "FileFunc.nsh"
+Var AutoUpdate
 Name "한로로 바탕화면 위젯"
 OutFile "..\..\release\HanroroWidget_Setup_x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\HanroroWidget"
@@ -23,6 +25,18 @@ VIAddVersionKey /LANG=1042 "FileVersion" "${VERSION}.0"
 !insertmacro MUI_LANGUAGE "Korean"
 Function .onInit
  SetShellVarContext current
+ ${GetParameters} $0
+ ClearErrors
+ ${GetOptions} $0 "/AUTOUPDATE" $1
+ ${IfNot} ${Errors}
+  StrCpy $AutoUpdate 1
+ ${EndIf}
+ System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\MarsHanroroWidgetSetup") p .r0 ?e'
+ Pop $1
+ ${If} $1 = 183
+  MessageBox MB_OK "다른 설치 또는 제거 작업을 먼저 마쳐주세요." /SD IDOK
+  Abort
+ ${EndIf}
  ${IfNot} ${RunningX64}
   MessageBox MB_OK "Windows 64비트 환경이 필요합니다."
   Abort
@@ -61,6 +75,11 @@ Section "위젯"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "HanroroDesktop" '"$INSTDIR\한로로 바탕화면 위젯.exe"'
  ${EndIf}
 SectionEnd
+Function .onInstSuccess
+ ${If} $AutoUpdate = 1
+  ExecShell "open" "$INSTDIR\한로로 바탕화면 위젯.exe"
+ ${EndIf}
+FunctionEnd
 Section "Uninstall"
  SetShellVarContext current
  ExecWait '"$INSTDIR\한로로 바탕화면 위젯.exe" --close-installed' $0

@@ -45,5 +45,23 @@ pub fn worker(raw: &str) -> Result<()> {
         fit,
         v["screenIndex"].as_u64().unwrap_or(0) as u32,
     )?;
+    let result = dir.join("wallpaper-result.json");
+    let tmp = result.with_extension("tmp");
+    std::fs::write(&tmp, serde_json::to_vec(&serde_json::json!({"path":out}))?)?;
+    std::fs::rename(tmp, result)?;
+    let mut cache: Vec<_> = std::fs::read_dir(dir.join("wallpapers"))?
+        .flatten()
+        .filter(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .starts_with("wallpaper-rust-")
+        })
+        .collect();
+    cache.sort_by_key(|e| std::cmp::Reverse(e.metadata().and_then(|m| m.modified()).ok()));
+    for entry in cache.into_iter().skip(8) {
+        if entry.path() != out {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
     Ok(())
 }

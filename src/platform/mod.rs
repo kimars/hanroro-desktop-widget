@@ -53,10 +53,13 @@ struct Logger {
     file: Mutex<fs::File>,
 }
 impl log::Log for Logger {
-    fn enabled(&self, _: &log::Metadata) -> bool {
-        true
+    fn enabled(&self, m: &log::Metadata) -> bool {
+        m.level() <= log::Level::Warn || m.target().starts_with("hanroro_widget")
     }
     fn log(&self, r: &log::Record) {
+        if !self.enabled(r.metadata()) {
+            return;
+        }
         if let Ok(mut f) = self.file.lock() {
             let _ = writeln!(
                 f,

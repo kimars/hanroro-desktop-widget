@@ -87,6 +87,7 @@ struct WidgetApp {
     native_tick: Instant,
     save_tick: Instant,
     initial_update: bool,
+    dismissed_update: String,
     calendar: (i32, u32),
     filter: String,
     album_filter: String,
@@ -96,6 +97,11 @@ struct WidgetApp {
     video: Option<web::Widget>,
     wallpaper: Option<Child>,
     wallpaper_current: String,
+    wallpaper_started: Instant,
+    wallpaper_rendered: String,
+    fade: Option<(String, String, Instant)>,
+    font_preset: String,
+    last_cover: String,
     wallpaper_next: Instant,
     wallpaper_index: usize,
     pet_x: f32,
@@ -172,6 +178,7 @@ impl WidgetApp {
             native_tick: nowi - Duration::from_secs(5),
             save_tick: nowi,
             initial_update: false,
+            dismissed_update: String::new(),
             calendar: (now.year(), now.month()),
             filter: String::new(),
             album_filter: "전체".into(),
@@ -181,6 +188,11 @@ impl WidgetApp {
             video: None,
             wallpaper: None,
             wallpaper_current: String::new(),
+            wallpaper_started: nowi,
+            wallpaper_rendered: String::new(),
+            fade: None,
+            font_preset: String::new(),
+            last_cover: String::new(),
             wallpaper_next: nowi,
             wallpaper_index: 0,
             pet_x,
@@ -750,6 +762,12 @@ impl WidgetApp {
                 ui.heading("화면 · 실행 버튼");
                 self.choice(
                     ui,
+                    "fontPreset",
+                    "글꼴",
+                    &[("round", "나눔스퀘어라운드"), ("soft", "주아")],
+                );
+                self.choice(
+                    ui,
                     "theme",
                     "화면",
                     &[
@@ -1290,14 +1308,42 @@ impl WidgetApp {
         }
     }
     fn wallpaper_tick(&mut self, ctx: &Context) {
-        if self.preview || self.wallpaper_next > Instant::now() {
-            return;
-        }
         if let Some(child) = &mut self.wallpaper {
-            if child.try_wait().ok().flatten().is_none() {
-                return;
+            if let Ok(Some(status)) = child.try_wait() {
+                if status.success() {
+                    if let Ok(bytes) = fs::read(self.state.directory.join("wallpaper-result.json"))
+                    {
+                        if let Ok(v) = serde_json::from_slice::<Value>(&bytes) {
+                            let next = v["path"].as_str().unwrap_or("").to_string();
+                            if !self.wallpaper_rendered.is_empty()
+                                && next != self.wallpaper_rendered
+                                && self.state.flag("photoTransition")
+                                && self.state.flag("motion")
+                            {
+                                self.fade = Some((
+                                    self.wallpaper_rendered.clone(),
+                                    next.clone(),
+                                    Instant::now(),
+                                ));
+                            }
+                            self.wallpaper_rendered = next;
+                        }
+                    }
+                } else {
+                    self.toast("배경을 적용하지 못했습니다. 오류 기록을 확인해주세요.");
+                    self.wallpaper_current.clear();
+                }
+                self.wallpaper = None;
+            } else if self.wallpaper_started.elapsed() > Duration::from_secs(12) {
+                let _ = child.kill();
+                let _ = child.wait();
+                self.wallpaper = None;
+                self.wallpaper_current.clear();
+                self.toast("배경 설정 응답 시간이 초과됐어요.");
             }
-            self.wallpaper = None;
+        }
+        if self.preview || self.wallpaper_next > Instant::now() || self.wallpaper.is_some() {
+            return;
         }
         let screen = ctx.input(|i| i.content_rect());
         if self.state.string("backgroundMode") == "video" {
@@ -1341,12 +1387,14 @@ impl WidgetApp {
         if !Path::new(&source).is_file() {
             return;
         }
-        if source == self.wallpaper_current {
-            return;
-        }
-        self.wallpaper_current = source.clone();
+
         use std::os::windows::process::CommandExt;
         let job = json!({"source":source,"directory":self.state.directory,"fit":self.state.string("wallpaperFit")=="fit","dim":self.state.number("dim"),"width":if self.state.string("wallpaperQuality")=="4k"{3840.}else{screen.width() as f64},"height":if self.state.string("wallpaperQuality")=="4k"{3840.*screen.height() as f64/screen.width() as f64}else{screen.height() as f64}});
+        if self.wallpaper_current == job.to_string() {
+            return;
+        }
+        self.wallpaper_current = job.to_string();
+        self.wallpaper_started = Instant::now();
         self.wallpaper = Command::new(std::env::current_exe().unwrap())
             .args(["--wallpaper-worker", &job.to_string()])
             .creation_flags(platform::NO_WINDOW)
@@ -1467,6 +1515,27 @@ impl eframe::App for WidgetApp {
             ctx.send_viewport_cmd(ViewportCommand::Close);
             return;
         }
+        let font = self.state.string("fontPreset");
+        if font != self.font_preset {
+            let mut fonts = FontDefinitions::default();
+            let path = platform::assets().join(if font == "soft" {
+                "fonts/Jua-Regular.ttf"
+            } else {
+                "fonts/NanumSquareRoundR.ttf"
+            });
+            if let Ok(bytes) = fs::read(path) {
+                fonts
+                    .font_data
+                    .insert("hanroro".into(), Arc::new(FontData::from_owned(bytes)));
+                fonts
+                    .families
+                    .entry(FontFamily::Proportional)
+                    .or_default()
+                    .insert(0, "hanroro".into());
+                ctx.set_fonts(fonts);
+            }
+            self.font_preset = font;
+        }
         let night = self.state.string("theme") == "night";
         ctx.set_visuals(if night {
             Visuals::dark()
@@ -1520,6 +1589,38 @@ impl eframe::App for WidgetApp {
             }
         }
         self.wallpaper_tick(ctx);
+        if let Some((old, next, started)) = &self.fade {
+            let duration = (self.state.number("photoTransitionMs") / 1000.).max(0.15) as f32;
+            let progress = (started.elapsed().as_secs_f32() / duration).clamp(0., 1.);
+            if progress >= 1. {
+                ctx.forget_image(&uri(old));
+                self.fade = None;
+            } else {
+                Area::new(Id::new("photo-fade"))
+                    .fixed_pos([0., 0.])
+                    .order(Order::Background)
+                    .interactable(false)
+                    .show(ctx, |ui| {
+                        let rect = Rect::from_min_size(Pos2::ZERO, screen.size());
+                        Image::new(uri(old))
+                            .fit_to_exact_size(screen.size())
+                            .maintain_aspect_ratio(false)
+                            .paint_at(ui, rect);
+                        Image::new(uri(next))
+                            .fit_to_exact_size(screen.size())
+                            .maintain_aspect_ratio(false)
+                            .tint(C::from_white_alpha((progress * 255.) as u8))
+                            .paint_at(ui, rect);
+                    });
+            }
+        }
+        let cover = self.media.snapshot().0.cover;
+        if cover != self.last_cover {
+            if !self.last_cover.is_empty() {
+                ctx.forget_image(&uri(&self.last_cover));
+            }
+            self.last_cover = cover;
+        }
         let mut regions = vec![];
         let opacity = self.state.number("widgetOpacity");
         let base = color(
@@ -1650,24 +1751,40 @@ impl eframe::App for WidgetApp {
             regions.push(a.response.rect);
         }
         let update = self.updates.state.lock().unwrap().clone();
-        if update.feed.is_some() {
-            let a = Area::new(Id::new("update-notice"))
-                .fixed_pos([24., screen.bottom() - 175.])
-                .order(Order::Foreground)
-                .show(ctx, |ui| {
-                    Frame::popup(ui.style()).corner_radius(14).show(ui, |ui| {
-                        ui.label(format!(
-                            "한로로 위젯 {} 업데이트",
-                            update.feed.as_ref().unwrap().version
-                        ));
-                        if ui.button("업데이트 보기").clicked() {
-                            self.settings_tab = 9;
-                            self.settings_open = true;
-                        }
-                        ui.weak(update.status);
-                    });
-                });
-            regions.push(a.response.rect);
+        if let Some(feed) = &update.feed {
+            if self.dismissed_update != feed.version {
+                let version = feed.version.clone();
+                let origin =
+                    ctx.input(|i| i.viewport().outer_rect.map(|r| r.min).unwrap_or_default());
+                ctx.show_viewport_immediate(
+                    ViewportId(Id::new("update-viewport")),
+                    ViewportBuilder::default()
+                        .with_title("한로로 위젯 업데이트")
+                        .with_inner_size([340., 145.])
+                        .with_position([origin.x + 24., origin.y + screen.bottom() - 175.])
+                        .with_decorations(false)
+                        .with_always_on_top()
+                        .with_taskbar(false)
+                        .with_active(false),
+                    |ctx, _| {
+                        CentralPanel::default().show(ctx, |ui| {
+                            ui.label(
+                                RichText::new(format!("한로로 위젯 {version} 업데이트")).strong(),
+                            );
+                            ui.label(&update.status);
+                            ui.horizontal(|ui| {
+                                if ui.button("업데이트 보기").clicked() {
+                                    self.settings_tab = 9;
+                                    self.settings_open = true;
+                                }
+                                if ui.button("나중에").clicked() {
+                                    self.dismissed_update = version.clone();
+                                }
+                            });
+                        });
+                    },
+                );
+            }
             if self.state.flag("updatesAutoInstall") && update.installer.is_none() && !update.busy {
                 self.updates.download();
             }

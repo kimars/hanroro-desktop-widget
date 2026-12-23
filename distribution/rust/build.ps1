@@ -32,10 +32,15 @@ public class WidgetNative {
 $seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $payload 'assets/photos/photo1.jpg') }
 $seed | ConvertTo-Json | Set-Content "$probe/settings.json" -Encoding utf8NoBOM
 $p=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
-Start-Sleep -Seconds 3
-$hwnd=[WidgetNative]::FindWindow($null,'한로로 바탕화면 위젯')
-[uint32]$key=0;[byte]$alpha=0;[uint32]$flags=0
-if (-not [WidgetNative]::GetLayeredWindowAttributes($hwnd,[ref]$key,[ref]$alpha,[ref]$flags) -or $key -ne 197121 -or ($flags -band 1) -eq 0) { throw 'Native desktop transparency was not applied' }
+$ready=$false
+for ($attempt=0;$attempt -lt 100;$attempt++) {
+ $hwnd=[WidgetNative]::FindWindow($null,'한로로 바탕화면 위젯')
+ [uint32]$key=0;[byte]$alpha=0;[uint32]$flags=0
+ if ([WidgetNative]::GetLayeredWindowAttributes($hwnd,[ref]$key,[ref]$alpha,[ref]$flags) -and $key -eq 197121 -and ($flags -band 1) -ne 0) { $ready=$true;break }
+ Start-Sleep -Milliseconds 200
+}
+if (-not $ready) { throw "Native transparency not applied: hwnd=$hwnd key=$key flags=$flags exited=$($p.HasExited)" }
+Start-Sleep -Milliseconds 500
 $terminal=[WidgetNative]::FindWindow('CASCADIA_HOSTING_WINDOW_CLASS',$null)
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
 $console=[WidgetNative]::FindWindow('ConsoleWindowClass',$null)
