@@ -12,3 +12,6 @@ settings-preview/
 *.exe
 *.o
 *.obj
+
+/target/
+/build-rust/

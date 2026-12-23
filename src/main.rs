@@ -1,0 +1,10 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
+fn main() {
+    #[cfg(windows)]
+    if let Err(error) = hanroro_widget::platform::run() {
+        hanroro_widget::platform::report_error(&format!("{error:#}"));
+        std::process::exit(1);
+    }
+    #[cfg(not(windows))]
+    eprintln!("한로로 위젯은 Windows 10/11에서 실행합니다.");
+}

@@ -1,0 +1,74 @@
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path "$PSScriptRoot/../..").Path
+Set-Location $root
+$version = (Get-Content Cargo.toml | Select-String '^version = "([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+cargo build --release --locked
+if ($LASTEXITCODE) { throw 'Rust build failed' }
+$payload = Join-Path $root 'build-rust/payload'
+New-Item -ItemType Directory -Force $payload | Out-Null
+Copy-Item 'target/release/HanroroWidget.exe' "$payload/한로로 바탕화면 위젯.exe" -Force
+Copy-Item 'assets' "$payload/assets" -Recurse -Force
+$info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust / native Windows'; python=$false; qt=$false; architecture='x64' }
+$info | ConvertTo-Json | Set-Content "$payload/build-info.json" -Encoding utf8
+$probe=Join-Path $root 'build-rust/probe'
+New-Item -ItemType Directory -Force $probe | Out-Null
+$exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
+$p=Start-Process $exe -ArgumentList @('--self-test','--data-dir',"`"$probe`"") -PassThru
+if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or -not (Test-Path "$probe/self-test.ok")) { throw 'Rust settings self test failed' }
+$seed = @{ version=4; memo='Rust migration keeps this memo'; hideDesktopIcons=$false; backgroundMode='image'; imageBackground=(Join-Path $payload 'assets/photos/photo1.jpg') }
+$seed | ConvertTo-Json | Set-Content "$probe/settings.json" -Encoding utf8NoBOM
+$p=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
+Start-Sleep -Seconds 3
+try {
+ Add-Type -AssemblyName System.Drawing
+ Add-Type -AssemblyName System.Windows.Forms
+ $bounds=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+ $bitmap=New-Object System.Drawing.Bitmap($bounds.Width,$bounds.Height)
+ $graphics=[System.Drawing.Graphics]::FromImage($bitmap)
+ $graphics.CopyFromScreen($bounds.Location,[System.Drawing.Point]::Empty,$bounds.Size)
+ $bitmap.Save((Join-Path $root 'build-rust/native-ui.png'))
+ $graphics.Dispose();$bitmap.Dispose()
+} catch { Write-Warning "Screenshot unavailable: $_" }
+if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
+if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
+$smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
+if ($smoke.runtime -ne 'Rust' -or $smoke.catalogAlbums -lt 20 -or $smoke.ramTotal -le 0) { throw "Invalid Rust UI / metrics result: $($smoke | ConvertTo-Json)" }
+$settings=Get-Content "$probe/settings.json" -Raw | ConvertFrom-Json
+if ($settings.memo -ne 'Rust migration keeps this memo' -or -not (Test-Path "$probe/settings.before-rust.json")) { throw 'Legacy settings were lost' }
+Write-Output "Rust native UI, actual CPU/RAM, migration and shutdown passed: $($smoke | ConvertTo-Json -Compress)"
+# Verify real worker reconnects after a forced worker termination.
+$recovery=Join-Path $root 'build-rust/recovery'
+New-Item -ItemType Directory -Force $recovery | Out-Null
+$p=Start-Process $exe -ArgumentList @('--data-dir',"`"$recovery`"") -PassThru
+try {
+ Start-Sleep -Seconds 3
+ $children=Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p.Id -and $_.CommandLine -like '*--metrics-worker*' }
+ if (-not $children) { throw 'Metrics worker missing' }
+ $children | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+ Start-Sleep -Seconds 3
+ $fresh=Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $p.Id -and $_.CommandLine -like '*--metrics-worker*' }
+ if (-not $fresh -or $fresh.ProcessId -eq $children.ProcessId) { throw 'Metrics worker did not recover' }
+ $second=Start-Process $exe -ArgumentList @('--data-dir',"`"$recovery`"") -PassThru
+ if (-not $second.WaitForExit(10000) -or $second.ExitCode -ne 0) { throw 'Single-instance reopen failed' }
+ $quit=Start-Process $exe -ArgumentList @('--quit','--data-dir',"`"$recovery`"") -PassThru
+ $quit.WaitForExit()
+ if (-not $p.WaitForExit(15000)) { throw 'Cooperative shutdown failed' }
+ Write-Output 'Rust worker recovery, single instance and cooperative quit passed'
+} finally { if (-not $p.HasExited) { $p.Kill() } }
+New-Item -ItemType Directory -Force release | Out-Null
+$payload.Replace('\','/') | Set-Content 'build-rust/payload-path.txt'
+$env:HANRORO_PAYLOAD=$payload
+& 'C:/Program Files (x86)/NSIS/makensis.exe' /INPUTCHARSET UTF8 "/DVERSION=$version" "/DPAYLOAD=$payload" "distribution/rust/installer.nsi"
+if ($LASTEXITCODE) { throw 'NSIS installer build failed' }
+$installer=Join-Path $root 'release/HanroroWidget_Setup_x64.exe'
+$digest=(Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+"$digest  HanroroWidget_Setup_x64.exe" | Set-Content "$installer.sha256" -Encoding ascii
+# Install to a disposable per-user folder and run the actual installed executable.
+$installed=Join-Path $root 'build-rust/installed'
+$p=Start-Process $installer -ArgumentList @('/S',"/D=$installed") -PassThru
+if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Rust installer failed' }
+$installedExe=Join-Path $installed '한로로 바탕화면 위젯.exe'
+$p=Start-Process $installedExe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
+if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Installed Rust executable failed' }
+if (Test-Path "$installed/_internal") { throw 'Legacy Python runtime is still installed' }
+Write-Output "Rust installer and installed executable passed; version=$version; bytes=$((Get-Item $installer).Length)"

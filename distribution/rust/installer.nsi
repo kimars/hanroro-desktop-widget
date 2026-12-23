@@ -1,0 +1,82 @@
+Unicode true
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "x64.nsh"
+!include "WinVer.nsh"
+Name "한로로 바탕화면 위젯"
+OutFile "..\..\release\HanroroWidget_Setup_x64.exe"
+InstallDir "$LOCALAPPDATA\Programs\HanroroWidget"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey /LANG=1042 "ProductName" "한로로 바탕화면 위젯"
+VIAddVersionKey /LANG=1042 "FileDescription" "한로로 위젯 설치"
+VIAddVersionKey /LANG=1042 "CompanyName" "마스"
+VIAddVersionKey /LANG=1042 "FileVersion" "${VERSION}.0"
+!define MUI_ICON "..\..\assets\icon.ico"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\한로로 바탕화면 위젯.exe"
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Korean"
+Function .onInit
+ SetShellVarContext current
+ ${IfNot} ${RunningX64}
+  MessageBox MB_OK "Windows 64비트 환경이 필요합니다."
+  Abort
+ ${EndIf}
+ ${IfNot} ${AtLeastWin10}
+  MessageBox MB_OK "Windows 10 이상이 필요합니다."
+  Abort
+ ${EndIf}
+FunctionEnd
+Section "위젯"
+ InitPluginsDir
+ SetOutPath "$PLUGINSDIR"
+ File /oname=CloseHanroro.exe "${PAYLOAD}\한로로 바탕화면 위젯.exe"
+ ExecWait '"$PLUGINSDIR\CloseHanroro.exe" --close-installed' $0
+ ${If} $0 != 0
+  MessageBox MB_OK "위젯을 종료한 뒤 다시 설치해주세요." /SD IDOK
+  Abort
+ ${EndIf}
+ SetOutPath "$INSTDIR"
+ File /r "${PAYLOAD}\*.*"
+ ; Only the owned runtime directory is retired. User data is stored elsewhere.
+ IfFileExists "$INSTDIR\installation-manifest.json" 0 +3
+  RMDir /r "$INSTDIR\_internal"
+  Delete "$INSTDIR\installation-manifest.json"
+ WriteUninstaller "$INSTDIR\Uninstall.exe"
+ WriteRegStr HKCU "Software\Mars\HanroroWidget" "InstallDir" "$INSTDIR"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HanroroWidget" "DisplayName" "한로로 바탕화면 위젯"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HanroroWidget" "DisplayVersion" "${VERSION}"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HanroroWidget" "Publisher" "마스"
+ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HanroroWidget" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+ CreateDirectory "$SMPROGRAMS\한로로 바탕화면 위젯"
+ CreateShortcut "$SMPROGRAMS\한로로 바탕화면 위젯\한로로 바탕화면 위젯.lnk" "$INSTDIR\한로로 바탕화면 위젯.exe"
+ CreateShortcut "$DESKTOP\한로로 바탕화면 위젯.lnk" "$INSTDIR\한로로 바탕화면 위젯.exe"
+ ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "HanroroDesktop"
+ ${If} $0 != ""
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "HanroroDesktop" '"$INSTDIR\한로로 바탕화면 위젯.exe"'
+ ${EndIf}
+SectionEnd
+Section "Uninstall"
+ SetShellVarContext current
+ ExecWait '"$INSTDIR\한로로 바탕화면 위젯.exe" --close-installed' $0
+ ${If} $0 != 0
+  MessageBox MB_OK "위젯을 종료한 뒤 제거해주세요."
+  Abort
+ ${EndIf}
+ Delete "$INSTDIR\한로로 바탕화면 위젯.exe"
+ Delete "$INSTDIR\build-info.json"
+ RMDir /r "$INSTDIR\assets"
+ Delete "$INSTDIR\Uninstall.exe"
+ RMDir "$INSTDIR"
+ Delete "$DESKTOP\한로로 바탕화면 위젯.lnk"
+ Delete "$SMPROGRAMS\한로로 바탕화면 위젯\한로로 바탕화면 위젯.lnk"
+ RMDir "$SMPROGRAMS\한로로 바탕화면 위젯"
+ DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\HanroroWidget"
+ DeleteRegKey HKCU "Software\Mars\HanroroWidget"
+ DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "HanroroDesktop"
+SectionEnd
