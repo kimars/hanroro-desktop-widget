@@ -59,6 +59,9 @@ Section "위젯"
  ${EndIf}
  SetOutPath "$INSTDIR"
  File /r "${PAYLOAD}\*.*"
+ RMDir /r "$INSTDIR\assets\furniture"
+ Delete "$INSTDIR\assets\pet\seated.png"
+ Delete "$INSTDIR\assets\ui\update-character.png"
  ; Only the owned runtime directory is retired. User data is stored elsewhere.
  IfFileExists "$INSTDIR\installation-manifest.json" 0 +3
   RMDir /r "$INSTDIR\_internal"

@@ -2,7 +2,7 @@
 
 `cargo test --lib --locked` checks configuration backup, persistence, portable scene assets, focus timers, Apple Music identifiers and provider isolation. Linux tests also verify that restoring the original layout preserves live content and runs only once.
 
-`HanroroUiPreview --exercise --data-dir <temporary-directory>` operates the real settings controls and records `ui-interactions.json`: theme switching, memo input, task creation, furniture creation, shortcut saving and appearance restoration. It changes the supplied test profile.
+`HanroroUiPreview --exercise --data-dir <temporary-directory>` operates the real settings controls and records `ui-interactions.json`: theme switching, memo input, task creation, custom select menu clicks, smooth wheel scrolling, shortcut saving and appearance restoration. It changes the supplied test profile.
 
 The original-UI Windows workflow captures all ten settings pages and the original widget scene, then runs the same installer validation used for production:
 
@@ -14,3 +14,5 @@ The original-UI Windows workflow captures all ten settings pages and the origina
 - Packaged Qt dependencies, installer helper independence and the actual installed executable.
 
 The build fails if any required check fails. Apple Music account playback, long-term idle/resume and the user's GPU/audio device require observation on a signed-in user's PC; no account playback or speed improvement is inferred from identifier tests.
+
+Settings captures include the light and dark blue themes and the app-owned select popup. A migration test verifies removal of the built-in tee/furniture while retaining imported photographs.

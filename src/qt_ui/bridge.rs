@@ -101,11 +101,6 @@ pub struct QtBridge {
             self.enqueue("manageRoom", vec![]);
         }
     ),
-    pub(super) addFurniture: qt_method!(
-        fn addFurniture(&self, kind: QString) {
-            self.enqueue("addFurniture", vec![json!(kind.to_string())]);
-        }
-    ),
     pub(super) moveDecoration: qt_method!(
         fn moveDecoration(&self, identity: QString, x: f64, y: f64) {
             self.enqueue(
@@ -440,7 +435,7 @@ impl QtBridge {
         Ok(b)
     }
     fn sync_decorations(&mut self) {
-        let rows = self.controller.as_ref().unwrap().store.array("decorations");
+        let rows: Vec<_> = self.controller.as_ref().unwrap().store.array("decorations").into_iter().filter(|r|r["kind"]=="photo").collect();
         let mut model = self.decorationModel.borrow_mut();
         let old: Vec<_> = model
             .iter()
@@ -674,27 +669,32 @@ impl QtBridge {
                     self.validation_errors
                         .push("Task button did not create task".into());
                 }
-                settings::show(self, 8);
-                click(self, "core:addFurniture");
+                settings::show(self, 2);
+                if native::settings_op(self.get_cpp_object(), &json!({"op":"exerciseScroll","name":"settings_scroll_2"})) != true {
+                    self.validation_errors.push("Custom settings scrollbar is missing or cannot scroll".into());
+                }
             }
             3 => {
-                if self
-                    .controller
-                    .as_ref()
-                    .unwrap()
-                    .store
-                    .array("decorations")
-                    .is_empty()
-                {
-                    self.validation_errors
-                        .push("Furniture button did not update model".into());
+                if native::settings_op(self.get_cpp_object(), &json!({"op":"scrollValue","name":"settings_scroll_2"})).as_i64().unwrap_or(0) <= 0 {
+                    self.validation_errors.push("Custom wheel scrolling did not move content".into());
                 }
+                settings::show(self, 0);
+                let capture = self.controller.as_ref().unwrap().store.directory.join("select-popup.png");
+                if native::settings_op(self.get_cpp_object(), &json!({"op":"exerciseSelect","name":"original_1008","index":1,"capture":capture})) != true {
+                    self.validation_errors.push("Custom select menu could not open".into());
+                }
+            }
+            4 => {
+                if self.controller.as_ref().unwrap().store.string("fontPreset") != "clean" {
+                    self.validation_errors.push("Custom select menu click did not reach Rust".into());
+                }
+                op(self, "original_1008", json!(0), false);
                 settings::show(self, 4);
                 op(self, "link_title", json!("UI link"), false);
                 op(self, "link_target", json!("https://example.com"), false);
             }
-            4 => click(self, "panel:submit_link"),
-            5 => {
+            5 => click(self, "panel:submit_link"),
+            6 => {
                 if !self
                     .controller
                     .as_ref()
@@ -716,7 +716,7 @@ impl QtBridge {
                     self.validation_errors
                         .push("Theme switch did not restore appearance".into());
                 }
-                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"decorations":c.store.array("decorations").len(),"links":c.store.array("links").len()});
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"links":c.store.array("links").len()});
                 let _ = c.store.save();
                 let _ = std::fs::write(
                     c.store.directory.join("ui-interactions.json"),

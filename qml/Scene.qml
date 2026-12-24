@@ -34,7 +34,7 @@ Item {
             regions.push({x:Math.floor(top.x),y:Math.floor(top.y),w:Math.ceil(bottom.x-top.x),h:Math.ceil(bottom.y-top.y)})
         }
         if(updateAnnouncement.visible){
-            for(let entry of [{item:updateAnnouncement.characterItem,paintOnly:true},{item:updateAnnouncement.bubbleItem,paintOnly:false}]){
+            for(let entry of [{item:updateAnnouncement.bubbleItem,paintOnly:false}]){
                 let top=entry.item.mapToItem(scene,-10,-10),bottom=entry.item.mapToItem(scene,entry.item.width+10,entry.item.height+18)
                 regions.push({x:Math.floor(top.x),y:Math.floor(top.y),w:Math.ceil(bottom.x)-Math.floor(top.x),h:Math.ceil(bottom.y)-Math.floor(top.y),paintOnly:entry.paintOnly})
             }
@@ -95,7 +95,7 @@ Item {
         Item {id:tools;x:1348;y:804;width:198;height:48;visible:scene.fg
             Rectangle {antialiasing:true;anchors.fill:parent;radius:24;color:scene.surface;border.color:scene.edge}
             Row {anchors.centerIn:parent;spacing:4
-                IconButton {width:42;height:40;icon:"room";label:"가구 · 사진";ink:scene.ink;onClicked:bridge.manageRoom()}
+                IconButton {width:42;height:40;icon:"camera";label:"로로 · 사진";ink:scene.ink;onClicked:bridge.manageRoom()}
                 IconButton {width:42;height:40;icon:"plus";label:"버튼 추가";ink:scene.ink;onClicked:bridge.manageButtons()}
                 IconButton {width:42;height:40;objectName:"layoutEditButton";icon:bridge.editMode?"check":"edit";label:bridge.editMode?"편집 완료":"위젯 편집";ink:scene.ink;onClicked:bridge.toggleEdit()}
                 IconButton {width:42;height:40;icon:"settings";label:"설정";ink:scene.ink;onClicked:bridge.settings()}

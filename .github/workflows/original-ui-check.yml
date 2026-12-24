@@ -1,4 +1,4 @@
-name: Original UI validation
+name: Settings UI validation
 on:
   push:
     branches: [restore-original-ui]
@@ -29,7 +29,7 @@ jobs:
         run: cargo test --features original-ui --lib --locked
       - name: Compile original UI host
         run: cargo build --features original-ui --bin HanroroUiPreview --locked
-      - name: Capture original settings and widgets
+      - name: Capture settings pages and widgets
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build-rust/ui-check | Out-Null
@@ -57,6 +57,12 @@ jobs:
               throw "Original settings page $page failed; exit=$($p.ExitCode)"
             }
           }
+          $dark="$env:GITHUB_WORKSPACE/build-rust/ui-check/dark-profile"
+          New-Item -ItemType Directory -Force $dark | Out-Null
+          @{version=5;runtime='rust';originalUiRestored=$true;theme='night'} | ConvertTo-Json | Set-Content "$dark/settings.json" -Encoding utf8NoBOM
+          $path=Join-Path (Get-Location) 'build-rust/ui-check/settings-dark.png'
+          $p=Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section','0','--data-dir',$dark) -PassThru
+          if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw 'Dark settings rendering failed' }
           $exercise="$env:GITHUB_WORKSPACE/build-rust/ui-check/interactions"
           $p=Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--exercise','--data-dir',$exercise) -PassThru
           if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'UI interaction process failed' }
