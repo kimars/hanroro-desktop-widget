@@ -97,8 +97,10 @@
   OriginalNumber*number(QWidget*w){if(auto*n=dynamic_cast<OriginalNumber*>(w))return n;if(w)for(auto*c:w->findChildren<QLineEdit*>())if(auto*n=dynamic_cast<OriginalNumber*>(c))return n;return nullptr;}
   void connectWidgets(){
    auto meta=controls.value("metadata").toObject();
+   // Replacing a scrollbar deletes the old widget. Do this before taking the
+   // widget snapshot used for event wiring so it cannot contain freed bars.
+   for(auto*scroll:root->findChildren<QAbstractScrollArea*>())originalScrollBars(scroll);
    for(auto*w:root->findChildren<QWidget*>()){
-    if(auto*scroll=qobject_cast<QAbstractScrollArea*>(w))originalScrollBars(scroll);
     if(auto*button=qobject_cast<QAbstractButton*>(w);button&&button->property("disclosureTarget").isValid()){QPointer<QWidget> body=root->findChild<QWidget*>(button->property("disclosureTarget").toString());QString title=button->text().chopped(1).trimmed();QObject::connect(button,&QAbstractButton::toggled,button,[body,button,title](bool open){if(body)body->setVisible(open);button->setText(title+(open?"  −":"  +"));});}
     auto props=meta.value(w->objectName()).toObject();
     if(auto*n=dynamic_cast<OriginalNumber*>(w)){n->configure(props);if(w->parentWidget()&&w->parentWidget()->property("originalClass")=="Stepper"){QPointer<QWidget> parent=w->parentWidget();n->onValue=[parent](double v){if(parent)originalEvent(parent,"valueChanged",v);};for(auto*b:parent->findChildren<QPushButton*>(QString(),Qt::FindDirectChildrenOnly)){b->setFixedSize(32,38);b->setStyleSheet("padding:0;");int direction=b->text().contains('+')?1:-1;QObject::connect(b,&QPushButton::clicked,n,[n,direction](){n->step(direction);});}}}

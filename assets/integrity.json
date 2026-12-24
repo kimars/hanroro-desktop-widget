@@ -61,11 +61,6 @@
       "sha256": "3ea52bfd1c8f38ebd7f72ace459cb7fc58406f7873612b3a55cbd0258f5aebd4"
     },
     {
-      "path": "ui/update-character.png",
-      "size": 1075954,
-      "sha256": "dc338bbf4551afab81d4013a98d408132a79484f0e89fe250f9dd989e81a7d92"
-    },
-    {
       "path": "pet/standing.png",
       "size": 282714,
       "sha256": "e73605b1723adfe79876f2416851323e8d2bc061393c0687af04d93671a5cd4a"

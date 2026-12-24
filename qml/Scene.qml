@@ -34,7 +34,7 @@ Item {
             regions.push({x:Math.floor(top.x),y:Math.floor(top.y),w:Math.ceil(bottom.x-top.x),h:Math.ceil(bottom.y-top.y)})
         }
         if(updateAnnouncement.visible){
-            for(let entry of [{item:updateAnnouncement.characterItem,paintOnly:true},{item:updateAnnouncement.bubbleItem,paintOnly:false}]){
+            for(let entry of [{item:updateAnnouncement.bubbleItem,paintOnly:false}]){
                 let top=entry.item.mapToItem(scene,-10,-10),bottom=entry.item.mapToItem(scene,entry.item.width+10,entry.item.height+18)
                 regions.push({x:Math.floor(top.x),y:Math.floor(top.y),w:Math.ceil(bottom.x)-Math.floor(top.x),h:Math.ceil(bottom.y)-Math.floor(top.y),paintOnly:entry.paintOnly})
             }
