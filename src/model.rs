@@ -62,10 +62,18 @@ impl Settings {
                 },
             );
         }
-        Self {
+        let mut result = Self {
             directory,
             data: json!({"version":5,"runtime":"rust","theme":"apricot","widgets":widgets,"memo":"","photos":[],"wallpaperSlides":[],"wallpaperRotation":false,"backgroundMode":"image","background":"","imageBackground":"","videoBackground":"","wallpaperFit":"fill","wallpaperQuality":"4k","dim":0,"motion":true,"fps":30,"photoTransition":true,"photoTransitionMs":800,"photoInterval":30,"clockSeconds":false,"clockTimeVisible":true,"clockLoro":true,"clockHourCycle":"12","clockPeriod":"english","clockPeriodPosition":"before","clockHourPadding":false,"clockFormat":"ampm","clockTemplate":"{period} {hour}:{minute}:{second}","clockOutline":false,"clockOutlineWidth":1,"clockOutlineColor":"#ffffff","mediaSource":"","audioReactive":true,"widgetOpacity":0.9,"widgetColor":"","accentColor":"#edb8b4","petEnabled":true,"petWalking":true,"petPhoto":"coat","petPhotos":[],"petSize":240,"petSpeed":55,"petPosition":{"x":0.7},"hideDesktopIcons":true,"updatesAutoCheck":true,"updatesAutoInstall":false,"links":[{"title":"팬 페이지","target":"https://hanroro.mars0216.com"},{"title":"인스타그램","target":"https://www.instagram.com/hanr0r0/"},{"title":"유튜브","target":"https://www.youtube.com/@hanroro"},{"title":"다운로드","target":"special:downloads"},{"title":"휴지통","target":"special:recycle"}],"events":[],"tasks":[],"decorations":[],"focusTimer":{"minutes":25,"remaining":1500,"deadline":0,"finished":false,"phase":"focus","alarmMode":"bell","alarmFile":"","alarmVolume":0.65}}),
+        };
+        if cfg!(feature = "original-ui") {
+            result.data =
+                serde_json::from_str(include_str!("../ui/original-defaults.json")).unwrap();
+            result.data["runtime"] = json!("rust");
+            result.data["version"] = json!(5);
+            result.data["originalUiRestored"] = json!(true);
         }
+        result
     }
     pub fn load(directory: PathBuf) -> Result<Self> {
         fs::create_dir_all(&directory)?;
@@ -114,7 +122,8 @@ impl Settings {
                 ..Default::default()
             });
             // Move only the untouched legacy default that overlaps the launch buttons.
-            if key == "calendar"
+            if !cfg!(feature = "original-ui")
+                && key == "calendar"
                 && p.x == 820.
                 && p.y == 532.
                 && p.scale == 1.
@@ -126,7 +135,27 @@ impl Settings {
             if !p.scale.is_finite() {
                 p.scale = 1.;
             }
-            p.scale = p.scale.clamp(0.35, 2.);
+            p.scale = p.scale.clamp(
+                if cfg!(feature = "original-ui") {
+                    0.45
+                } else {
+                    0.35
+                },
+                if cfg!(feature = "original-ui") {
+                    1.8
+                } else {
+                    2.
+                },
+            );
+            let size = if cfg!(feature = "original-ui") {
+                match key {
+                    "calendar" => [280., 194.],
+                    "dock" => [652., 164.],
+                    _ => size,
+                }
+            } else {
+                size
+            };
             p.x = finite(p.x, pos[0]).clamp(0., (1600. - size[0] * p.scale).max(0.));
             p.y = finite(p.y, pos[1]).clamp(0., (900. - size[1] * p.scale).max(0.));
             self.data["widgets"][key] = serde_json::to_value(p).unwrap();

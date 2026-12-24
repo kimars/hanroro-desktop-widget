@@ -1,0 +1,1327 @@
+{
+  "names": {
+    "b": "",
+    "app": "",
+    "task_state_timer": "original_1",
+    "nav": "original_5",
+    "stack": "original_16",
+    "theme": "original_955",
+    "mode": "original_958",
+    "wallpaper_preview": "original_880",
+    "background_name": "original_881",
+    "photo_transition": "original_892",
+    "wallpaper_fit": "original_903",
+    "wallpaper_rotation": "original_922",
+    "wallpaper_list": "original_930",
+    "widget_checks.hanroro": "original_753",
+    "widget_checks.clock": "original_764",
+    "widget_checks.player": "original_775",
+    "widget_checks.memo": "original_786",
+    "widget_checks.calendar": "original_797",
+    "widget_checks.dock": "original_808",
+    "widget_checks.system": "original_819",
+    "widget_checks.focus": "original_830",
+    "widget_spins.hanroro": "original_755",
+    "widget_spins.clock": "original_766",
+    "widget_spins.player": "original_777",
+    "widget_spins.memo": "original_788",
+    "widget_spins.calendar": "original_799",
+    "widget_spins.dock": "original_810",
+    "widget_spins.system": "original_821",
+    "widget_spins.focus": "original_832",
+    "color_buttons.hanroro": "original_762",
+    "color_buttons.clock": "original_773",
+    "color_buttons.player": "original_784",
+    "color_buttons.memo": "original_795",
+    "color_buttons.calendar": "original_806",
+    "color_buttons.dock": "original_817",
+    "color_buttons.system": "original_828",
+    "color_buttons.focus": "original_839",
+    "clock_time": "original_616",
+    "clock_format": "original_619",
+    "clock_cycle": "original_637",
+    "clock_period": "original_655",
+    "clock_period_position": "original_673",
+    "clock_template": "original_691",
+    "clock_padding": "original_694",
+    "clock_loro": "original_696",
+    "clock_seconds": "original_698",
+    "clock_outline": "original_700",
+    "clock_outline_color": "original_702",
+    "clock_outline_width": "original_705",
+    "clock_preview": "original_713",
+    "clock_js": "original_1037",
+    "media_source": "original_545",
+    "now_cover": "original_568",
+    "now_title": "original_569",
+    "now_artist": "original_570",
+    "media_status": "original_571",
+    "previous_music": "original_572",
+    "toggle_music": "original_574",
+    "next_music": "original_576",
+    "link_count": "original_417",
+    "link_search": "original_420",
+    "link_list": "original_422",
+    "link_preview_icon": "original_1038",
+    "link_preview_title": "original_1039",
+    "link_preview_type": "original_1040",
+    "link_title": "original_450",
+    "link_mode": "original_452",
+    "link_target": "original_458",
+    "target_stack": "original_460",
+    "action_combo": "original_463",
+    "link_glyph": "",
+    "icon_name": "original_523",
+    "icon_buttons.home": "original_508",
+    "icon_buttons.camera": "original_509",
+    "icon_buttons.folder": "original_510",
+    "icon_buttons.music": "original_511",
+    "icon_buttons.globe": "original_512",
+    "icon_buttons.play": "original_513",
+    "icon_buttons.star": "original_514",
+    "icon_buttons.app": "original_515",
+    "icon_buttons.download": "original_516",
+    "icon_buttons.calendar": "original_517",
+    "icon_buttons.image": "original_518",
+    "icon_buttons.edit": "original_519",
+    "icon_buttons.plus": "original_520",
+    "icon_buttons.settings": "original_521",
+    "icon_buttons.trash": "original_522",
+    "link_feedback": "original_532",
+    "link_save": "original_533",
+    "memo": "original_392",
+    "tasks": "original_354",
+    "task_title_input": "original_365",
+    "task_detail_input": "original_371",
+    "events": "original_326",
+    "event_title": "original_337",
+    "event_date": "original_339",
+    "extras_tabs": "original_230",
+    "focus_minutes": "original_239",
+    "alarm_mode": "original_247",
+    "alarm_file_name": "original_271",
+    "focus_status": "original_280",
+    "pet_look": "original_116",
+    "pet_remove": "original_138",
+    "pet_enabled": "original_140",
+    "pet_walking": "original_142",
+    "room_list": "original_172",
+    "room_controls": "original_183",
+    "room_scale": "original_187",
+    "room_rotation": "original_195",
+    "room_lock": "original_209",
+    "room_animation": "original_211",
+    "update_status": "original_30",
+    "update_notes": "original_31",
+    "update_progress": "original_42",
+    "update_check": "original_43",
+    "update_apply": "original_45",
+    "update_cancel": "original_47",
+    "update_auto_check": "original_49",
+    "update_auto_install": "original_51",
+    "auto_diagnostic": "original_55",
+    "pet_preview": "original_115",
+    "screen": "original_976"
+  },
+  "classes": {
+    "Settings": "QDialog",
+    "QFrame": "QWidget",
+    "QListWidget": "QListView",
+    "QWidget": "QObject",
+    "QScrollBar": "QAbstractSlider",
+    "QStackedWidget": "QFrame",
+    "QLabel": "QFrame",
+    "QScrollArea": "QAbstractScrollArea",
+    "QLineEdit": "QWidget",
+    "QPlainTextEdit": "QAbstractScrollArea",
+    "QProgressBar": "QWidget",
+    "AnimatedButton": "QPushButton",
+    "ToggleSwitch": "QCheckBox",
+    "QTabWidget": "QWidget",
+    "QToolButton": "QAbstractButton",
+    "QComboBox": "QWidget",
+    "QListView": "QAbstractItemView",
+    "UploadTile": "QFrame",
+    "Stepper": "QWidget",
+    "QPushButton": "QAbstractButton",
+    "NumberField": "QLineEdit",
+    "QTabBar": "QWidget",
+    "QSlider": "QAbstractSlider",
+    "DatePickerButton": "QPushButton",
+    "AspectPreview": "QLabel"
+  },
+  "metadata": {
+    "original_0": {
+      "_ready": true,
+      "_now_cover": "",
+      "_loading_link": false,
+      "_dark_style": false
+    },
+    "original_5": {
+      "items": [
+        {
+          "text": "시작 · 화면",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/home.svg"
+        },
+        {
+          "text": "배경",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/image.svg"
+        },
+        {
+          "text": "위젯",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/settings.svg"
+        },
+        {
+          "text": "바로가기",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/app.svg"
+        },
+        {
+          "text": "한로로 · 가구",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/room.svg"
+        },
+        {
+          "text": "업데이트",
+          "data": null,
+          "icon": "@ASSETS@/icons/light/download.svg"
+        }
+      ]
+    },
+    "original_43": {
+      "_press_scale": 1.0
+    },
+    "original_45": {
+      "_press_scale": 1.0
+    },
+    "original_47": {
+      "_press_scale": 1.0
+    },
+    "original_49": {
+      "_position": 0.0
+    },
+    "original_51": {
+      "_position": 0.0
+    },
+    "original_53": {
+      "_press_scale": 1.0
+    },
+    "original_75": {
+      "icon": "@ASSETS@/furniture/rug.svg"
+    },
+    "original_76": {
+      "icon": "@ASSETS@/furniture/curtain.svg"
+    },
+    "original_77": {
+      "icon": "@ASSETS@/furniture/mirror.svg"
+    },
+    "original_80": {
+      "icon": "@ASSETS@/furniture/books.svg"
+    },
+    "original_81": {
+      "icon": "@ASSETS@/furniture/mug.svg"
+    },
+    "original_82": {
+      "icon": "@ASSETS@/furniture/fan.svg"
+    },
+    "original_83": {
+      "icon": "@ASSETS@/furniture/speaker.svg"
+    },
+    "original_86": {
+      "icon": "@ASSETS@/furniture/plant.svg"
+    },
+    "original_87": {
+      "icon": "@ASSETS@/furniture/vase.svg"
+    },
+    "original_90": {
+      "icon": "@ASSETS@/furniture/lamp.svg"
+    },
+    "original_91": {
+      "icon": "@ASSETS@/furniture/pendant.svg"
+    },
+    "original_92": {
+      "icon": "@ASSETS@/furniture/string_lights.svg"
+    },
+    "original_93": {
+      "icon": "@ASSETS@/furniture/candle.svg"
+    },
+    "original_96": {
+      "icon": "@ASSETS@/furniture/shelf.svg"
+    },
+    "original_97": {
+      "icon": "@ASSETS@/furniture/wardrobe.svg"
+    },
+    "original_98": {
+      "icon": "@ASSETS@/furniture/drawers.svg"
+    },
+    "original_99": {
+      "icon": "@ASSETS@/furniture/vinyl_rack.svg"
+    },
+    "original_100": {
+      "icon": "@ASSETS@/furniture/record_crate.svg"
+    },
+    "original_103": {
+      "icon": "@ASSETS@/furniture/desk.svg"
+    },
+    "original_104": {
+      "icon": "@ASSETS@/furniture/chair.svg"
+    },
+    "original_105": {
+      "icon": "@ASSETS@/furniture/sofa.svg"
+    },
+    "original_106": {
+      "icon": "@ASSETS@/furniture/armchair.svg"
+    },
+    "original_107": {
+      "icon": "@ASSETS@/furniture/coffee_table.svg"
+    },
+    "original_108": {
+      "icon": "@ASSETS@/furniture/side_table.svg"
+    },
+    "original_109": {
+      "icon": "@ASSETS@/furniture/bed.svg"
+    },
+    "original_116": {
+      "items": [
+        {
+          "text": "코트",
+          "data": "coat"
+        },
+        {
+          "text": "흰 티셔츠",
+          "data": "tee"
+        },
+        {
+          "text": "자동으로 바꾸기",
+          "data": "auto"
+        }
+      ]
+    },
+    "original_133": {
+      "filters": [
+        ".png",
+        ".webp"
+      ],
+      "multiple": true,
+      "callback": {
+        "name": "import_looks",
+        "names": [
+          "PySide6.QtGui",
+          "QImageReader",
+          "list",
+          "b",
+          "store",
+          "data",
+          "get",
+          "str",
+          "size",
+          "canRead",
+          "width",
+          "height",
+          "ingest",
+          "OSError",
+          "append",
+          "len",
+          "changed"
+        ],
+        "file": "panels.py",
+        "line": 574,
+        "vars": {
+          "refresh_looks": {
+            "callable": "refresh_looks",
+            "owner": ""
+          },
+          "self": {
+            "object": "original_0"
+          }
+        },
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          [
+            "QImageReader"
+          ],
+          "petPhotos",
+          20,
+          24000000,
+          "custom:",
+          1,
+          "petPhoto"
+        ]
+      }
+    },
+    "original_138": {
+      "_press_scale": 1.0
+    },
+    "original_140": {
+      "_position": 0.0
+    },
+    "original_142": {
+      "_position": 0.0
+    },
+    "original_148": {
+      "_value": 240.0,
+      "_min": 120,
+      "_max": 400,
+      "_step": 10,
+      "_decimals": 0
+    },
+    "original_156": {
+      "_value": 55.0,
+      "_min": 20,
+      "_max": 160,
+      "_step": 5,
+      "_decimals": 0
+    },
+    "original_160": {
+      "_press_scale": 1.0
+    },
+    "original_165": {
+      "filters": [
+        ".bmp",
+        ".jpeg",
+        ".jpg",
+        ".png",
+        ".webp"
+      ],
+      "multiple": false,
+      "callback": {
+        "name": "add_room_photos",
+        "receiverKind": "bridge",
+        "names": [],
+        "file": "export_hanroro_settings.py",
+        "line": 35,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null
+        ]
+      }
+    },
+    "original_170": {
+      "_press_scale": 1.0
+    },
+    "original_172": {
+      "items": []
+    },
+    "original_190": {
+      "_value": 0.25,
+      "_min": 0.25,
+      "_max": 2,
+      "_step": 0.1,
+      "_decimals": 2
+    },
+    "original_198": {
+      "_value": 0.0,
+      "_min": -180,
+      "_max": 180,
+      "_step": 15,
+      "_decimals": 0
+    },
+    "original_203": {
+      "_press_scale": 1.0
+    },
+    "original_205": {
+      "_press_scale": 1.0
+    },
+    "original_207": {
+      "_press_scale": 1.0
+    },
+    "original_209": {
+      "_position": 0.0
+    },
+    "original_211": {
+      "_position": 0.0
+    },
+    "original_213": {
+      "_press_scale": 1.0
+    },
+    "original_242": {
+      "_value": 25.0,
+      "_min": 1,
+      "_max": 180,
+      "_step": 1,
+      "_decimals": 0
+    },
+    "original_247": {
+      "items": [
+        {
+          "text": "기본 알람음",
+          "data": null
+        },
+        {
+          "text": "내 파일",
+          "data": null
+        }
+      ]
+    },
+    "original_266": {
+      "filters": [
+        ".aac",
+        ".flac",
+        ".m4a",
+        ".mp3",
+        ".mp4",
+        ".ogg",
+        ".wav",
+        ".webm"
+      ],
+      "multiple": false,
+      "callback": {
+        "name": "set_alarm_file",
+        "owner": {
+          "object": "original_0"
+        },
+        "names": [
+          "b",
+          "store",
+          "ingest",
+          "alarm_option",
+          "alarm_mode",
+          "setCurrentIndex",
+          "alarm_file_name",
+          "setText",
+          "Path",
+          "name",
+          "OSError",
+          "ValueError",
+          "QMessageBox",
+          "warning",
+          "str"
+        ],
+        "file": "panels.py",
+        "line": 672,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          "alarmFile",
+          1,
+          "알람 파일"
+        ]
+      }
+    },
+    "original_272": {
+      "_press_scale": 1.0
+    },
+    "original_274": {
+      "_press_scale": 1.0
+    },
+    "original_276": {
+      "_press_scale": 1.0
+    },
+    "original_278": {
+      "_press_scale": 1.0
+    },
+    "original_299": {
+      "_press_scale": 1.0
+    },
+    "original_301": {
+      "_press_scale": 1.0
+    },
+    "original_303": {
+      "_press_scale": 1.0
+    },
+    "original_305": {
+      "_press_scale": 1.0
+    },
+    "original_326": {
+      "items": []
+    },
+    "original_340": {
+      "_press_scale": 1.0
+    },
+    "original_342": {
+      "_press_scale": 1.0
+    },
+    "original_344": {
+      "filters": [
+        ".jpeg",
+        ".jpg",
+        ".pdf",
+        ".png",
+        ".txt",
+        ".webp"
+      ],
+      "multiple": false,
+      "callback": {
+        "name": "attach_event_files",
+        "owner": {
+          "object": "original_0"
+        },
+        "names": [
+          "b",
+          "store",
+          "ingest",
+          "event_attachment",
+          "toast",
+          "emit",
+          "OSError",
+          "ValueError",
+          "QMessageBox",
+          "warning",
+          "str"
+        ],
+        "file": "panels.py",
+        "line": 522,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          "일정 첨부 파일을 준비했습니다.",
+          "일정 첨부"
+        ]
+      }
+    },
+    "original_354": {
+      "items": []
+    },
+    "original_367": {
+      "_press_scale": 1.0
+    },
+    "original_369": {
+      "_press_scale": 1.0
+    },
+    "original_382": {
+      "filters": [
+        ".docx",
+        ".jpeg",
+        ".jpg",
+        ".mp3",
+        ".mp4",
+        ".pdf",
+        ".png",
+        ".txt",
+        ".webp",
+        ".xlsx"
+      ],
+      "multiple": true,
+      "callback": {
+        "name": "attach_task_files",
+        "owner": {
+          "object": "original_0"
+        },
+        "names": [
+          "tasks",
+          "currentRow",
+          "len",
+          "b",
+          "store",
+          "data",
+          "toast",
+          "emit",
+          "setdefault",
+          "ingest",
+          "append",
+          "changed",
+          "OSError",
+          "ValueError",
+          "QMessageBox",
+          "warning",
+          "str"
+        ],
+        "file": "panels.py",
+        "line": 493,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          "tasks",
+          "먼저 할 일을 선택하세요.",
+          "attachments",
+          "개 파일을 첨부했습니다.",
+          "첨부 파일"
+        ]
+      }
+    },
+    "original_418": {
+      "_press_scale": 1.0
+    },
+    "original_422": {
+      "items": [
+        {
+          "text": "팬 페이지",
+          "data": "웹사이트",
+          "icon": "@ASSETS@/icons/dark/home.svg"
+        },
+        {
+          "text": "인스타그램",
+          "data": "웹사이트",
+          "icon": "@ASSETS@/icons/dark/camera.svg"
+        },
+        {
+          "text": "사진 보관함",
+          "data": "웹사이트",
+          "icon": "@ASSETS@/icons/dark/folder.svg"
+        },
+        {
+          "text": "유튜브",
+          "data": "웹사이트",
+          "icon": "@ASSETS@/icons/dark/play.svg"
+        },
+        {
+          "text": "음악",
+          "data": "웹사이트",
+          "icon": "@ASSETS@/icons/dark/music.svg"
+        },
+        {
+          "text": "문서",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/folder.svg"
+        },
+        {
+          "text": "다운로드",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/download.svg"
+        },
+        {
+          "text": "메모",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/edit.svg"
+        },
+        {
+          "text": "배경 변경",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/image.svg"
+        },
+        {
+          "text": "재생 앱 연결",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/plus.svg"
+        },
+        {
+          "text": "기념일",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/calendar.svg"
+        },
+        {
+          "text": "버튼 관리",
+          "data": "기능",
+          "icon": "@ASSETS@/icons/dark/app.svg"
+        }
+      ]
+    },
+    "original_434": {
+      "_press_scale": 1.0
+    },
+    "original_436": {
+      "_press_scale": 1.0
+    },
+    "original_438": {
+      "_press_scale": 1.0
+    },
+    "original_463": {
+      "items": [
+        {
+          "text": "기능 선택…",
+          "data": ""
+        },
+        {
+          "text": "설정",
+          "data": "action:settings"
+        },
+        {
+          "text": "메모",
+          "data": "action:memo"
+        },
+        {
+          "text": "일정",
+          "data": "action:events"
+        },
+        {
+          "text": "배경 변경",
+          "data": "action:background"
+        },
+        {
+          "text": "재생 앱 연결",
+          "data": "action:music"
+        },
+        {
+          "text": "위젯 편집",
+          "data": "action:edit"
+        },
+        {
+          "text": "버튼 관리",
+          "data": "action:shortcuts"
+        },
+        {
+          "text": "바탕화면 보기",
+          "data": "action:desktop"
+        },
+        {
+          "text": "휴지통",
+          "data": "action:recyclebin"
+        },
+        {
+          "text": "다운로드 폴더",
+          "data": "special:downloads"
+        },
+        {
+          "text": "문서 폴더",
+          "data": "special:documents"
+        },
+        {
+          "text": "음악 폴더",
+          "data": "special:music"
+        }
+      ]
+    },
+    "original_483": {
+      "_press_scale": 1.0
+    },
+    "original_485": {
+      "_press_scale": 1.0
+    },
+    "original_487": {
+      "filters": [],
+      "multiple": false,
+      "callback": {
+        "name": "set_link_paths",
+        "owner": {
+          "object": "original_0"
+        },
+        "names": [
+          "link_target",
+          "setText",
+          "link_title",
+          "Path",
+          "stem",
+          "link_glyph",
+          "setCurrentText",
+          "update_link_preview"
+        ],
+        "file": "panels.py",
+        "line": 411,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          "app"
+        ]
+      }
+    },
+    "original_496": {
+      "_press_scale": 1.0
+    },
+    "original_498": {
+      "filters": [
+        ".exe",
+        ".lnk"
+      ],
+      "multiple": false,
+      "callback": {
+        "name": "set_link_paths",
+        "owner": {
+          "object": "original_0"
+        },
+        "names": [
+          "link_target",
+          "setText",
+          "link_title",
+          "Path",
+          "stem",
+          "link_glyph",
+          "setCurrentText",
+          "update_link_preview"
+        ],
+        "file": "panels.py",
+        "line": 411,
+        "vars": {},
+        "defaults": null,
+        "constants": [
+          null,
+          0,
+          "app"
+        ]
+      }
+    },
+    "original_508": {
+      "icon": "@ASSETS@/icons/dark/home.svg"
+    },
+    "original_509": {
+      "icon": "@ASSETS@/icons/dark/camera.svg"
+    },
+    "original_510": {
+      "icon": "@ASSETS@/icons/dark/folder.svg"
+    },
+    "original_511": {
+      "icon": "@ASSETS@/icons/dark/music.svg"
+    },
+    "original_512": {
+      "icon": "@ASSETS@/icons/dark/globe.svg"
+    },
+    "original_513": {
+      "icon": "@ASSETS@/icons/dark/play.svg"
+    },
+    "original_514": {
+      "icon": "@ASSETS@/icons/dark/star.svg"
+    },
+    "original_515": {
+      "icon": "@ASSETS@/icons/dark/app.svg"
+    },
+    "original_516": {
+      "icon": "@ASSETS@/icons/dark/download.svg"
+    },
+    "original_517": {
+      "icon": "@ASSETS@/icons/dark/calendar.svg"
+    },
+    "original_518": {
+      "icon": "@ASSETS@/icons/dark/image.svg"
+    },
+    "original_519": {
+      "icon": "@ASSETS@/icons/dark/edit.svg"
+    },
+    "original_520": {
+      "icon": "@ASSETS@/icons/dark/plus.svg"
+    },
+    "original_521": {
+      "icon": "@ASSETS@/icons/dark/settings.svg"
+    },
+    "original_522": {
+      "icon": "@ASSETS@/icons/dark/trash.svg"
+    },
+    "original_524": {
+      "_press_scale": 1.0
+    },
+    "original_533": {
+      "_press_scale": 1.0
+    },
+    "original_545": {
+      "items": [
+        {
+          "text": "자동 선택",
+          "data": ""
+        }
+      ]
+    },
+    "original_562": {
+      "_press_scale": 1.0
+    },
+    "original_572": {
+      "_press_scale": 1.0
+    },
+    "original_574": {
+      "_press_scale": 1.0
+    },
+    "original_576": {
+      "_press_scale": 1.0
+    },
+    "original_578": {
+      "_press_scale": 1.0
+    },
+    "original_580": {
+      "_press_scale": 1.0
+    },
+    "original_598": {
+      "_position": 0.0
+    },
+    "original_602": {
+      "_press_scale": 1.0
+    },
+    "original_604": {
+      "_press_scale": 1.0
+    },
+    "original_608": {
+      "_press_scale": 1.0
+    },
+    "original_616": {
+      "_position": 0.0
+    },
+    "original_619": {
+      "items": [
+        {
+          "text": "1:30",
+          "data": null
+        },
+        {
+          "text": "1시 30분",
+          "data": null
+        },
+        {
+          "text": "직접 조합",
+          "data": null
+        }
+      ]
+    },
+    "original_637": {
+      "items": [
+        {
+          "text": "12시간",
+          "data": null
+        },
+        {
+          "text": "24시간",
+          "data": null
+        }
+      ]
+    },
+    "original_655": {
+      "items": [
+        {
+          "text": "AM / PM",
+          "data": null
+        },
+        {
+          "text": "오전 / 오후",
+          "data": null
+        },
+        {
+          "text": "표시 안 함",
+          "data": null
+        }
+      ]
+    },
+    "original_673": {
+      "items": [
+        {
+          "text": "시간 앞",
+          "data": null
+        },
+        {
+          "text": "시간 뒤",
+          "data": null
+        }
+      ]
+    },
+    "original_694": {
+      "_position": 0.0
+    },
+    "original_696": {
+      "_position": 0.0
+    },
+    "original_698": {
+      "_position": 0.0
+    },
+    "original_700": {
+      "_position": 0.0
+    },
+    "original_702": {
+      "_press_scale": 1.0
+    },
+    "original_708": {
+      "_value": 1.0,
+      "_min": 0.5,
+      "_max": 12,
+      "_step": 0.5,
+      "_decimals": 1
+    },
+    "original_734": {
+      "items": [
+        {
+          "text": "왼쪽",
+          "data": null
+        },
+        {
+          "text": "오른쪽",
+          "data": null
+        },
+        {
+          "text": "하단",
+          "data": null
+        }
+      ]
+    },
+    "original_751": {
+      "_press_scale": 1.0
+    },
+    "original_753": {
+      "_position": 0.0
+    },
+    "original_758": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_762": {
+      "_press_scale": 1.0
+    },
+    "original_764": {
+      "_position": 0.0
+    },
+    "original_769": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_773": {
+      "_press_scale": 1.0
+    },
+    "original_775": {
+      "_position": 0.0
+    },
+    "original_780": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_784": {
+      "_press_scale": 1.0
+    },
+    "original_786": {
+      "_position": 0.0
+    },
+    "original_791": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_795": {
+      "_press_scale": 1.0
+    },
+    "original_797": {
+      "_position": 0.0
+    },
+    "original_802": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_806": {
+      "_press_scale": 1.0
+    },
+    "original_808": {
+      "_position": 0.0
+    },
+    "original_813": {
+      "_value": 0.94,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_817": {
+      "_press_scale": 1.0
+    },
+    "original_819": {
+      "_position": 0.0
+    },
+    "original_824": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_828": {
+      "_press_scale": 1.0
+    },
+    "original_830": {
+      "_position": 0.0
+    },
+    "original_835": {
+      "_value": 1.0,
+      "_min": 0.45,
+      "_max": 1.8,
+      "_step": 0.05,
+      "_decimals": 2
+    },
+    "original_839": {
+      "_press_scale": 1.0
+    },
+    "original_841": {
+      "_press_scale": 1.0
+    },
+    "original_843": {
+      "_press_scale": 1.0
+    },
+    "original_845": {
+      "_press_scale": 1.0
+    },
+    "original_847": {
+      "_press_scale": 1.0
+    },
+    "original_861": {
+      "items": [
+        {
+          "text": "4K 고화질",
+          "data": null
+        },
+        {
+          "text": "화면 해상도",
+          "data": null
+        }
+      ]
+    },
+    "original_882": {
+      "filters": [
+        ".bmp",
+        ".jpeg",
+        ".jpg",
+        ".png",
+        ".webp"
+      ],
+      "multiple": true,
+      "callback": {
+        "name": "<lambda>",
+        "names": [
+          "b",
+          "importBackground"
+        ],
+        "file": "panels.py",
+        "line": 161,
+        "vars": {
+          "self": {
+            "object": "original_0"
+          }
+        },
+        "defaults": null,
+        "constants": [
+          null,
+          false
+        ]
+      }
+    },
+    "original_887": {
+      "filters": [
+        ".mkv",
+        ".mov",
+        ".mp4",
+        ".webm"
+      ],
+      "multiple": false,
+      "callback": {
+        "name": "<lambda>",
+        "names": [
+          "b",
+          "importBackground"
+        ],
+        "file": "panels.py",
+        "line": 161,
+        "vars": {
+          "self": {
+            "object": "original_0"
+          }
+        },
+        "defaults": null,
+        "constants": [
+          null,
+          true
+        ]
+      }
+    },
+    "original_892": {
+      "_position": 0.0
+    },
+    "original_897": {
+      "_value": 0.8,
+      "_min": 0.15,
+      "_max": 2,
+      "_step": 0.1,
+      "_decimals": 2
+    },
+    "original_903": {
+      "items": [
+        {
+          "text": "채우기 · 여백 없음",
+          "data": null
+        },
+        {
+          "text": "사진 전체 · 여백 허용",
+          "data": null
+        }
+      ]
+    },
+    "original_920": {
+      "_press_scale": 1.0
+    },
+    "original_922": {
+      "_position": 0.0
+    },
+    "original_924": {
+      "_press_scale": 1.0
+    },
+    "original_926": {
+      "_press_scale": 1.0
+    },
+    "original_928": {
+      "_press_scale": 1.0
+    },
+    "original_930": {
+      "items": []
+    },
+    "original_955": {
+      "_position": 0.0
+    },
+    "original_958": {
+      "items": [
+        {
+          "text": "사진",
+          "data": null
+        },
+        {
+          "text": "영상",
+          "data": null
+        }
+      ]
+    },
+    "original_976": {
+      "items": [
+        {
+          "text": "",
+          "data": null
+        }
+      ]
+    },
+    "original_995": {
+      "_press_scale": 1.0
+    },
+    "original_997": {
+      "_press_scale": 1.0
+    },
+    "original_999": {
+      "_position": 0.0
+    },
+    "original_1001": {
+      "_position": 0.0
+    },
+    "original_1003": {
+      "_position": 0.0
+    },
+    "original_1005": {
+      "_position": 0.0
+    },
+    "original_1008": {
+      "items": [
+        {
+          "text": "둥근체",
+          "data": null
+        },
+        {
+          "text": "기본체",
+          "data": null
+        },
+        {
+          "text": "몽글체",
+          "data": null
+        }
+      ]
+    },
+    "original_1025": {
+      "_press_scale": 1.0
+    },
+    "original_1027": {
+      "_press_scale": 1.0
+    },
+    "original_1029": {
+      "_press_scale": 1.0
+    }
+  }
+}

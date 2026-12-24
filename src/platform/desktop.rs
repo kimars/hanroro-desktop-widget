@@ -6,7 +6,6 @@ use std::{
         atomic::{AtomicBool, AtomicIsize, Ordering},
     },
 };
-use windows::Win32::System::Diagnostics::Debug::MessageBeep;
 use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
 use windows::{
     Win32::{
@@ -23,6 +22,7 @@ static REGIONS: OnceLock<Mutex<Vec<[i32; 4]>>> = OnceLock::new();
 static PREVIOUS: AtomicIsize = AtomicIsize::new(0);
 static ALLOW_Z: AtomicBool = AtomicBool::new(false);
 static INPUT: AtomicBool = AtomicBool::new(false);
+static ORIGINAL_ICONS: AtomicIsize = AtomicIsize::new(0);
 unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
         if msg == WM_NCHITTEST {
@@ -60,7 +60,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
         }
     }
 }
-pub fn attach(title: &str) -> Option<HWND> {
+pub fn attach_qt(title: &str) -> Option<HWND> {
     unsafe {
         let hwnd = FindWindowW(None, &HSTRING::from(title)).ok()?;
         let progman = FindWindowW(w!("Progman"), None).ok()?;
@@ -68,12 +68,10 @@ pub fn attach(title: &str) -> Option<HWND> {
         SetWindowLongPtrW(
             hwnd,
             GWL_EXSTYLE,
-            (ex | WS_EX_TOOLWINDOW.0 as isize
-                | WS_EX_NOACTIVATE.0 as isize
-                | WS_EX_NOREDIRECTIONBITMAP.0 as isize)
+            (ex | WS_EX_TOOLWINDOW.0 as isize | WS_EX_NOACTIVATE.0 as isize)
                 & !(WS_EX_APPWINDOW.0 as isize),
         );
-        log::info!("DirectComposition desktop surface attached hwnd={hwnd:?}");
+        log::info!("Qt desktop surface attached hwnd={hwnd:?}");
         SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
         let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, procedure as *const () as isize);
         PREVIOUS.store(prev, Ordering::Relaxed);
@@ -112,12 +110,8 @@ pub fn text_input(hwnd: HWND, enabled: bool) {
         }
     }
 }
-pub fn sync(hwnd: HWND) {
+pub fn sync_qt(hwnd: HWND) {
     unsafe {
-        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
-        }
         if let Ok(progman) = FindWindowW(w!("Progman"), None) {
             let root = progman;
             if let Ok(previous) = GetWindow(root, GW_HWNDPREV) {
@@ -148,16 +142,42 @@ fn icon_view() -> Option<HWND> {
 pub fn icons(hidden: bool) {
     if let Some(h) = icon_view() {
         unsafe {
-            let _ = ShowWindow(h, if hidden { SW_HIDE } else { SW_SHOWNOACTIVATE });
+            if hidden {
+                if ORIGINAL_ICONS.load(Ordering::Relaxed) == 0 {
+                    ORIGINAL_ICONS.store(
+                        if IsWindowVisible(h).as_bool() { 1 } else { -1 },
+                        Ordering::Relaxed,
+                    );
+                }
+                let _ = ShowWindow(h, SW_HIDE);
+            } else {
+                match ORIGINAL_ICONS.swap(0, Ordering::Relaxed) {
+                    1 => {
+                        let _ = ShowWindow(h, SW_SHOWNOACTIVATE);
+                    }
+                    -1 => {
+                        let _ = ShowWindow(h, SW_HIDE);
+                    }
+                    _ => {}
+                }
+            }
         }
     }
 }
 pub fn open(target: &str) {
+    let app = target
+        .strip_prefix("app:")
+        .filter(|s| !s.is_empty() && s.len() < 2048 && !s.contains(['\r', '\n', '\0']))
+        .map(|s| format!("shell:AppsFolder\\{s}"));
     let value = match target {
         "special:recycle" => "shell:RecycleBinFolder",
         "special:downloads" => "shell:Downloads",
         "special:documents" => "shell:Personal",
-        _ => target,
+        "special:music" => "shell:My Music",
+        "special:desktop" => "shell:Desktop",
+        "special:pictures" => "shell:My Pictures",
+        "special:videos" => "shell:My Video",
+        _ => app.as_deref().unwrap_or(target),
     };
     if value.starts_with("action:") {
         return;
@@ -308,46 +328,6 @@ pub fn media_wake(source: &str) {
         let _ = EnumWindows(Some(callback), LPARAM(&needle as *const String as isize));
     }
 }
-pub fn alarm(file: &str, volume: f64) {
-    let file = file.to_string();
-    std::thread::spawn(move || {
-        let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-        if file.is_empty() {
-            unsafe {
-                let _ = MessageBeep(windows::Win32::UI::WindowsAndMessaging::MB_OK);
-            }
-        } else {
-            let play = (|| -> windows::core::Result<()> {
-                let p = windows::Media::Playback::MediaPlayer::new()?;
-                let url = url::Url::from_file_path(&file).map_err(|_| {
-                    windows::core::Error::from_hresult(windows::core::HRESULT(-2147024809))
-                })?;
-                let uri = windows::Foundation::Uri::CreateUri(&HSTRING::from(url.as_str()))?;
-                let source = windows::Media::Core::MediaSource::CreateFromUri(&uri)?;
-                p.SetSource(&source)?;
-                p.SetVolume(volume.clamp(0., 1.))?;
-                p.Play()?;
-                std::thread::sleep(std::time::Duration::from_secs(20));
-                p.Close()?;
-                Ok(())
-            })();
-            if let Err(e) = play {
-                log::warn!("Alarm: {e}");
-            }
-        }
-        unsafe {
-            CoUninitialize();
-        }
-    });
-}
-
-pub fn transparency_status(hwnd: HWND) -> serde_json::Value {
-    unsafe {
-        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        serde_json::json!({"hwnd":hwnd.0 as usize,"renderer":"DirectComposition","styles":ex,"verified":IsWindow(Some(hwnd)).as_bool()})
-    }
-}
-
 #[derive(Clone, Debug)]
 pub struct Monitor {
     pub name: String,
@@ -391,32 +371,36 @@ pub fn monitors() -> Vec<Monitor> {
     }
     rows
 }
-pub fn move_to_screen(hwnd: HWND, name: &str) {
-    if let Some(m) = monitors().into_iter().find(|m| m.name == name) {
-        unsafe {
-            let mut r = RECT::default();
-            if GetWindowRect(hwnd, &mut r).is_ok() && [r.left, r.top, r.right, r.bottom] == m.rect {
-                return;
-            }
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-            let _ = SetWindowPos(
-                hwnd,
-                None,
-                m.rect[0],
-                m.rect[1],
-                m.rect[2] - m.rect[0],
-                m.rect[3] - m.rect[1],
-                SWP_NOZORDER | SWP_NOACTIVATE,
-            );
+pub fn show_desktop() {
+    unsafe {
+        if let Ok(tray) = FindWindowW(w!("Shell_TrayWnd"), None) {
+            let _ = PostMessageW(Some(tray), WM_COMMAND, WPARAM(419), LPARAM(0));
         }
     }
 }
 
-pub fn ensure_composition(hwnd: HWND) {
+pub fn attach_auxiliary(hwnd: HWND) {
     unsafe {
-        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
+        if let Ok(progman) = FindWindowW(w!("Progman"), None) {
+            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            SetWindowLongPtrW(
+                hwnd,
+                GWL_EXSTYLE,
+                (ex | WS_EX_TOOLWINDOW.0 as isize | WS_EX_NOACTIVATE.0 as isize)
+                    & !(WS_EX_APPWINDOW.0 as isize),
+            );
+            SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
+            if let Ok(previous) = GetWindow(progman, GW_HWNDPREV) {
+                let _ = SetWindowPos(
+                    hwnd,
+                    Some(previous),
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                );
+            }
         }
     }
 }

@@ -1,0 +1,84 @@
+name: Original UI validation
+on:
+  push:
+    branches: [restore-original-ui]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: original-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: 'qtmultimedia'
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Verify Rust backend and original Qt UI
+        run: cargo test --features original-ui --lib --locked
+      - name: Compile original UI host
+        run: cargo build --features original-ui --bin HanroroUiPreview --locked
+      - name: Capture original settings and widgets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build-rust/ui-check | Out-Null
+          $env:QT_QUICK_BACKEND='software'
+          foreach ($page in 0,1,2,3,4,5,6,7,8,9) {
+            $path = Join-Path (Get-Location) "build-rust/ui-check/settings-$page.png"
+            $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section',"$page",'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru -WorkingDirectory $env:GITHUB_WORKSPACE -RedirectStandardOutput "$path.stdout.log" -RedirectStandardError "$path.stderr.log"
+            if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) {
+              if (-not $p.HasExited) { $p.Kill() }
+              Get-Content "$path.stdout.log","$path.stderr.log","build-rust/ui-check/profile/app.log" -ErrorAction SilentlyContinue
+              $crash=Get-Content 'build-rust/ui-check/profile/app.log.crash.log' -Raw -ErrorAction SilentlyContinue
+              if ($crash) {
+                Write-Output $crash
+                $base=[Convert]::ToUInt64([regex]::Match($crash,'image-base=0x([0-9a-f]+)').Groups[1].Value,16)
+                $symbolizer='C:/Program Files/LLVM/bin/llvm-symbolizer.exe'
+                if (Test-Path $symbolizer) {
+                  foreach ($frame in [regex]::Matches($crash,'(?m)^\d+ 0x([0-9a-f]+)')) {
+                    $address=[Convert]::ToUInt64($frame.Groups[1].Value,16)
+                    if ($address -ge $base -and ($address-$base) -lt 0x10000000) {
+                      & $symbolizer --relative-address --obj=target/debug/HanroroUiPreview.exe ('0x{0:x}' -f ($address-$base))
+                    }
+                  }
+                }
+              }
+              throw "Original settings page $page failed; exit=$($p.ExitCode)"
+            }
+          }
+          $exercise="$env:GITHUB_WORKSPACE/build-rust/ui-check/interactions"
+          $p=Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--exercise','--data-dir',$exercise) -PassThru
+          if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'UI interaction process failed' }
+          Copy-Item "$exercise/ui-interactions.json" build-rust/ui-check/
+          $result=Get-Content "$exercise/ui-interactions.json" -Raw | ConvertFrom-Json
+          if (-not $result.passed) { throw "Original UI interactions failed: $($result | ConvertTo-Json -Compress)" }
+          $path = Join-Path (Get-Location) 'build-rust/ui-check/widgets.png' 
+          $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render',$path,'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru
+          if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw 'Original QML rendering failed' }
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Verify packaged and installed original UI
+        shell: pwsh
+        run: ./distribution/rust/build.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Original-UI-Windows
+          path: |
+            build-rust/ui-check/**
+            build-rust/*.png
+            build-rust/probe/*.json
+            build-rust/probe/*.log
+            build-rust/recovery/*.log
+            release/*

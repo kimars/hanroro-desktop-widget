@@ -1,0 +1,1660 @@
+{
+  "bindings": [
+    {
+      "sender": "original_1",
+      "signal": "timeout",
+      "command": "core:refresh_state",
+      "args": []
+    },
+    {
+      "sender": "original_955",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "theme",
+        {
+          "bool": [
+            "apricot",
+            "night"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_958",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "backgroundMode",
+        {
+          "map": [
+            "image",
+            "video"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_976",
+      "signal": "currentTextChanged",
+      "command": "panel:change_screen",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_994",
+      "signal": "valueChanged",
+      "command": "option",
+      "args": [
+        "dim",
+        {
+          "scale": 0.01
+        }
+      ]
+    },
+    {
+      "sender": "original_995",
+      "signal": "clicked",
+      "command": "panel:open_page",
+      "args": [
+        3
+      ]
+    },
+    {
+      "sender": "original_997",
+      "signal": "clicked",
+      "command": "panel:open_page",
+      "args": [
+        6
+      ]
+    },
+    {
+      "sender": "original_999",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "audioReactive",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_1001",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "motion",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_1003",
+      "signal": "toggled",
+      "command": "panel:autostart",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_1005",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "hideDesktopIcons",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_1008",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "fontPreset",
+        {
+          "map": [
+            "round",
+            "clean",
+            "soft"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_1025",
+      "signal": "clicked",
+      "command": "panel:apply_desktop",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_1027",
+      "signal": "clicked",
+      "command": "core:previewMode",
+      "args": []
+    },
+    {
+      "sender": "original_1029",
+      "signal": "clicked",
+      "command": "core:restoreBackground",
+      "args": []
+    },
+    {
+      "sender": "original_861",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "wallpaperQuality",
+        {
+          "map": [
+            "4k",
+            "native"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_892",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "photoTransition",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_894",
+      "signal": "valueChanged",
+      "command": "option",
+      "args": [
+        "photoTransitionMs",
+        {
+          "scale": 1000,
+          "round": true
+        }
+      ]
+    },
+    {
+      "sender": "original_903",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "wallpaperFit",
+        {
+          "map": [
+            "fill",
+            "fit"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_920",
+      "signal": "clicked",
+      "command": "panel:apply_desktop",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_922",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "wallpaperRotation",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_924",
+      "signal": "clicked",
+      "command": "panel:move_wallpaper",
+      "args": [
+        -1
+      ]
+    },
+    {
+      "sender": "original_926",
+      "signal": "clicked",
+      "command": "panel:move_wallpaper",
+      "args": [
+        1
+      ]
+    },
+    {
+      "sender": "original_928",
+      "signal": "clicked",
+      "command": "panel:remove_wallpaper",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "stateChanged",
+      "command": "panel:refresh_wallpaper_preview",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_734",
+      "signal": "currentIndexChanged",
+      "command": "core:applyLayout",
+      "args": [
+        {
+          "map": [
+            "left",
+            "right",
+            "bottom"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_751",
+      "signal": "clicked",
+      "command": "core:toggleEdit",
+      "args": []
+    },
+    {
+      "sender": "original_753",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "hanroro",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_755",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "hanroro",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_762",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "hanroro"
+      ]
+    },
+    {
+      "sender": "original_764",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "clock",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_766",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "clock",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_773",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "clock"
+      ]
+    },
+    {
+      "sender": "original_775",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "player",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_777",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "player",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_784",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "player"
+      ]
+    },
+    {
+      "sender": "original_786",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "memo",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_788",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "memo",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_795",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "memo"
+      ]
+    },
+    {
+      "sender": "original_797",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "calendar",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_799",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "calendar",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_806",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "calendar"
+      ]
+    },
+    {
+      "sender": "original_808",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "dock",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_810",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "dock",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_817",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "dock"
+      ]
+    },
+    {
+      "sender": "original_819",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "system",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_821",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "system",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_828",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "system"
+      ]
+    },
+    {
+      "sender": "original_830",
+      "signal": "toggled",
+      "command": "panel:visibility",
+      "args": [
+        "focus",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_832",
+      "signal": "valueChanged",
+      "command": "core:scaleWidget",
+      "args": [
+        "focus",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_839",
+      "signal": "clicked",
+      "command": "panel:widget_color",
+      "args": [
+        "focus"
+      ]
+    },
+    {
+      "sender": "original_841",
+      "signal": "clicked",
+      "command": "panel:open_page",
+      "args": [
+        3
+      ]
+    },
+    {
+      "sender": "original_843",
+      "signal": "clicked",
+      "command": "panel:open_page",
+      "args": [
+        5
+      ]
+    },
+    {
+      "sender": "original_845",
+      "signal": "clicked",
+      "command": "panel:open_page",
+      "args": [
+        7
+      ]
+    },
+    {
+      "sender": "original_847",
+      "signal": "clicked",
+      "command": "panel:reset_layout",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_616",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "clockTimeVisible",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_619",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "clockFormat",
+        {
+          "map": [
+            "ampm",
+            "korean",
+            "custom"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_637",
+      "signal": "currentIndexChanged",
+      "command": "panel:change_clock_cycle",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_655",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "clockPeriod",
+        {
+          "map": [
+            "english",
+            "korean",
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_673",
+      "signal": "currentIndexChanged",
+      "command": "option",
+      "args": [
+        "clockPeriodPosition",
+        {
+          "map": [
+            "before",
+            "after"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_691",
+      "signal": "textEdited",
+      "command": "option",
+      "args": [
+        "clockTemplate",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_694",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "clockHourPadding",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_696",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "clockLoro",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_698",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "clockSeconds",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_700",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "clockOutline",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_702",
+      "signal": "clicked",
+      "command": "panel:choose_clock_outline",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_705",
+      "signal": "valueChanged",
+      "command": "option",
+      "args": [
+        "clockOutlineWidth",
+        "$value"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "stateChanged",
+      "command": "panel:refresh_clock_preview",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_602",
+      "signal": "clicked",
+      "command": "panel:global_color",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_604",
+      "signal": "clicked",
+      "command": "panel:accent_color",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_607",
+      "signal": "valueChanged",
+      "command": "option",
+      "args": [
+        "widgetOpacity",
+        {
+          "scale": 0.01
+        }
+      ]
+    },
+    {
+      "sender": "original_608",
+      "signal": "clicked",
+      "command": "panel:reset_colors",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_598",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "nightLighting",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_545",
+      "signal": "currentIndexChanged",
+      "command": "panel:select_music_source",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_562",
+      "signal": "clicked",
+      "command": "core:refresh",
+      "args": []
+    },
+    {
+      "sender": "original_572",
+      "signal": "clicked",
+      "command": "core:previousTrack",
+      "args": []
+    },
+    {
+      "sender": "original_574",
+      "signal": "clicked",
+      "command": "core:playPause",
+      "args": []
+    },
+    {
+      "sender": "original_576",
+      "signal": "clicked",
+      "command": "core:nextTrack",
+      "args": []
+    },
+    {
+      "sender": "bridge",
+      "signal": "musicChanged",
+      "command": "panel:refresh_music",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_418",
+      "signal": "clicked",
+      "command": "panel:new_link",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_420",
+      "signal": "textChanged",
+      "command": "panel:filter_links",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_434",
+      "signal": "clicked",
+      "command": "panel:reorder_link",
+      "args": [
+        -1
+      ]
+    },
+    {
+      "sender": "original_436",
+      "signal": "clicked",
+      "command": "panel:reorder_link",
+      "args": [
+        1
+      ]
+    },
+    {
+      "sender": "original_438",
+      "signal": "clicked",
+      "command": "panel:delete_link",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_454",
+      "signal": "clicked",
+      "command": "panel:switch_link_mode",
+      "args": [
+        0
+      ]
+    },
+    {
+      "sender": "original_455",
+      "signal": "clicked",
+      "command": "panel:switch_link_mode",
+      "args": [
+        1
+      ]
+    },
+    {
+      "sender": "original_456",
+      "signal": "clicked",
+      "command": "panel:switch_link_mode",
+      "args": [
+        2
+      ]
+    },
+    {
+      "sender": "original_457",
+      "signal": "clicked",
+      "command": "panel:switch_link_mode",
+      "args": [
+        3
+      ]
+    },
+    {
+      "sender": "original_496",
+      "signal": "clicked",
+      "command": "panel:pick_app",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_483",
+      "signal": "clicked",
+      "command": "panel:browse_link",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_485",
+      "signal": "clicked",
+      "command": "panel:browse_folder",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_463",
+      "signal": "currentIndexChanged",
+      "command": "panel:set_action",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_508",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "home"
+      ]
+    },
+    {
+      "sender": "original_509",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "camera"
+      ]
+    },
+    {
+      "sender": "original_510",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "folder"
+      ]
+    },
+    {
+      "sender": "original_511",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "music"
+      ]
+    },
+    {
+      "sender": "original_512",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "globe"
+      ]
+    },
+    {
+      "sender": "original_513",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "play"
+      ]
+    },
+    {
+      "sender": "original_514",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "star"
+      ]
+    },
+    {
+      "sender": "original_515",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "app"
+      ]
+    },
+    {
+      "sender": "original_516",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "download"
+      ]
+    },
+    {
+      "sender": "original_517",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "calendar"
+      ]
+    },
+    {
+      "sender": "original_518",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "image"
+      ]
+    },
+    {
+      "sender": "original_519",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "edit"
+      ]
+    },
+    {
+      "sender": "original_520",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "plus"
+      ]
+    },
+    {
+      "sender": "original_521",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "settings"
+      ]
+    },
+    {
+      "sender": "original_522",
+      "signal": "clicked",
+      "command": "panel:glyph",
+      "args": [
+        "trash"
+      ]
+    },
+    {
+      "sender": "original_524",
+      "signal": "clicked",
+      "command": "panel:browse_icon",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_533",
+      "signal": "clicked",
+      "command": "panel:submit_link",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_450",
+      "signal": "textChanged",
+      "command": "panel:update_link_preview",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_458",
+      "signal": "textChanged",
+      "command": "panel:update_link_preview",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_422",
+      "signal": "currentRowChanged",
+      "command": "panel:select_link",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_392",
+      "signal": "textChanged",
+      "command": "option",
+      "args": [
+        "memo",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_367",
+      "signal": "clicked",
+      "command": "panel:add_task",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_369",
+      "signal": "clicked",
+      "command": "panel:delete_task",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_326",
+      "signal": "itemDoubleClicked",
+      "command": "panel:open_event_attachment",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_340",
+      "signal": "clicked",
+      "command": "panel:add_event",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_342",
+      "signal": "clicked",
+      "command": "panel:delete_event",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_354",
+      "signal": "currentRowChanged",
+      "command": "panel:load_task_detail",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_371",
+      "signal": "textChanged",
+      "command": "panel:save_task_detail",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_299",
+      "signal": "clicked",
+      "command": "panel:export_scene",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_301",
+      "signal": "clicked",
+      "command": "panel:import_scene",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_303",
+      "signal": "clicked",
+      "command": "panel:settings_folder",
+      "args": []
+    },
+    {
+      "sender": "original_305",
+      "signal": "clicked",
+      "command": "panel:close",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_239",
+      "signal": "valueChanged",
+      "command": "core:setDuration",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_247",
+      "signal": "currentIndexChanged",
+      "command": "panel:alarm_option",
+      "args": [
+        "alarmMode",
+        {
+          "map": [
+            "bell",
+            "file"
+          ]
+        }
+      ]
+    },
+    {
+      "sender": "original_265",
+      "signal": "valueChanged",
+      "command": "panel:alarm_option",
+      "args": [
+        "alarmVolume",
+        {
+          "scale": 0.01
+        }
+      ]
+    },
+    {
+      "sender": "original_272",
+      "signal": "clicked",
+      "command": "core:playAlarm",
+      "args": []
+    },
+    {
+      "sender": "original_274",
+      "signal": "clicked",
+      "command": "core:stopAlarm",
+      "args": []
+    },
+    {
+      "sender": "original_276",
+      "signal": "clicked",
+      "command": "core:timerToggle",
+      "args": []
+    },
+    {
+      "sender": "original_278",
+      "signal": "clicked",
+      "command": "core:timerReset",
+      "args": []
+    },
+    {
+      "sender": "bridge",
+      "signal": "featureChanged",
+      "command": "panel:refresh_focus",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_116",
+      "signal": "currentIndexChanged",
+      "command": "panel:change_look",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_138",
+      "signal": "clicked",
+      "command": "panel:remove_look",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_140",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "petEnabled",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_142",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "petWalking",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_160",
+      "signal": "clicked",
+      "command": "panel:reset_pet",
+      "args": []
+    },
+    {
+      "sender": "original_103",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "desk"
+      ]
+    },
+    {
+      "sender": "original_104",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "chair"
+      ]
+    },
+    {
+      "sender": "original_105",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "sofa"
+      ]
+    },
+    {
+      "sender": "original_106",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "armchair"
+      ]
+    },
+    {
+      "sender": "original_107",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "coffee_table"
+      ]
+    },
+    {
+      "sender": "original_108",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "side_table"
+      ]
+    },
+    {
+      "sender": "original_109",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "bed"
+      ]
+    },
+    {
+      "sender": "original_96",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "shelf"
+      ]
+    },
+    {
+      "sender": "original_97",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "wardrobe"
+      ]
+    },
+    {
+      "sender": "original_98",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "drawers"
+      ]
+    },
+    {
+      "sender": "original_99",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "vinyl_rack"
+      ]
+    },
+    {
+      "sender": "original_100",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "record_crate"
+      ]
+    },
+    {
+      "sender": "original_90",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "lamp"
+      ]
+    },
+    {
+      "sender": "original_91",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "pendant"
+      ]
+    },
+    {
+      "sender": "original_92",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "string_lights"
+      ]
+    },
+    {
+      "sender": "original_93",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "candle"
+      ]
+    },
+    {
+      "sender": "original_86",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "plant"
+      ]
+    },
+    {
+      "sender": "original_87",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "vase"
+      ]
+    },
+    {
+      "sender": "original_80",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "books"
+      ]
+    },
+    {
+      "sender": "original_81",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "mug"
+      ]
+    },
+    {
+      "sender": "original_82",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "fan"
+      ]
+    },
+    {
+      "sender": "original_83",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "speaker"
+      ]
+    },
+    {
+      "sender": "original_75",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "rug"
+      ]
+    },
+    {
+      "sender": "original_76",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "curtain"
+      ]
+    },
+    {
+      "sender": "original_77",
+      "signal": "clicked",
+      "command": "core:addFurniture",
+      "args": [
+        "mirror"
+      ]
+    },
+    {
+      "sender": "original_170",
+      "signal": "clicked",
+      "command": "panel:edit_room",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_172",
+      "signal": "currentRowChanged",
+      "command": "panel:select_room_item",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_187",
+      "signal": "valueChanged",
+      "command": "panel:room_adjust",
+      "args": [
+        "scale",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_195",
+      "signal": "valueChanged",
+      "command": "panel:room_adjust",
+      "args": [
+        "rotation",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_203",
+      "signal": "clicked",
+      "command": "panel:room_adjust",
+      "args": [
+        "z",
+        10
+      ]
+    },
+    {
+      "sender": "original_205",
+      "signal": "clicked",
+      "command": "panel:room_adjust",
+      "args": [
+        "z",
+        -20
+      ]
+    },
+    {
+      "sender": "original_207",
+      "signal": "clicked",
+      "command": "panel:room_action",
+      "args": [
+        "flip"
+      ]
+    },
+    {
+      "sender": "original_209",
+      "signal": "toggled",
+      "command": "panel:room_lock_changed",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_211",
+      "signal": "toggled",
+      "command": "panel:room_animation_changed",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_213",
+      "signal": "clicked",
+      "command": "panel:room_action",
+      "args": [
+        "delete"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "decorationsChanged",
+      "command": "panel:refresh_room",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_43",
+      "signal": "clicked",
+      "command": "core:updatesCheck",
+      "args": []
+    },
+    {
+      "sender": "original_45",
+      "signal": "clicked",
+      "command": "panel:apply_update",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_47",
+      "signal": "clicked",
+      "command": "core:updatesCancel",
+      "args": []
+    },
+    {
+      "sender": "original_49",
+      "signal": "toggled",
+      "command": "option",
+      "args": [
+        "updatesAutoCheck",
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_51",
+      "signal": "toggled",
+      "command": "panel:set_auto_install",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_53",
+      "signal": "clicked",
+      "command": "core:previewUpdateNotice",
+      "args": []
+    },
+    {
+      "sender": "bridge",
+      "signal": "changed",
+      "command": "panel:refresh_update",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_5",
+      "signal": "currentRowChanged",
+      "command": "panel:nav",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "original_5",
+      "signal": "itemClicked",
+      "command": "panel:nav",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "stateChanged",
+      "command": "panel:refresh_pet",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "stateChanged",
+      "command": "panel:refresh_theme",
+      "args": [
+        "$value"
+      ]
+    },
+    {
+      "sender": "bridge",
+      "signal": "mediaImported",
+      "command": "panel:imported_background",
+      "args": [
+        "$value"
+      ]
+    }
+  ],
+  "files": {
+    "original_133": {
+      "command": "import_looks",
+      "multiple": true,
+      "filters": [
+        ".png",
+        ".webp"
+      ]
+    },
+    "original_165": {
+      "command": "add_room_photos",
+      "multiple": false,
+      "filters": [
+        ".bmp",
+        ".jpeg",
+        ".jpg",
+        ".png",
+        ".webp"
+      ]
+    },
+    "original_266": {
+      "command": "set_alarm_file",
+      "multiple": false,
+      "filters": [
+        ".aac",
+        ".flac",
+        ".m4a",
+        ".mp3",
+        ".mp4",
+        ".ogg",
+        ".wav",
+        ".webm"
+      ]
+    },
+    "original_344": {
+      "command": "attach_event_files",
+      "multiple": false,
+      "filters": [
+        ".jpeg",
+        ".jpg",
+        ".pdf",
+        ".png",
+        ".txt",
+        ".webp"
+      ]
+    },
+    "original_382": {
+      "command": "attach_task_files",
+      "multiple": true,
+      "filters": [
+        ".docx",
+        ".jpeg",
+        ".jpg",
+        ".mp3",
+        ".mp4",
+        ".pdf",
+        ".png",
+        ".txt",
+        ".webp",
+        ".xlsx"
+      ]
+    },
+    "original_487": {
+      "command": "set_link_paths",
+      "multiple": false,
+      "filters": []
+    },
+    "original_498": {
+      "command": "set_link_paths",
+      "multiple": false,
+      "filters": [
+        ".exe",
+        ".lnk"
+      ]
+    },
+    "original_882": {
+      "command": "importPhoto",
+      "multiple": true,
+      "filters": [
+        ".bmp",
+        ".jpeg",
+        ".jpg",
+        ".png",
+        ".webp"
+      ]
+    },
+    "original_887": {
+      "command": "importVideo",
+      "multiple": false,
+      "filters": [
+        ".mkv",
+        ".mov",
+        ".mp4",
+        ".webm"
+      ]
+    }
+  }
+}

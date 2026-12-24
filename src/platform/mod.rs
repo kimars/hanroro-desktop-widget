@@ -3,7 +3,6 @@ pub mod media;
 pub mod metrics;
 pub mod updates;
 pub mod wallpaper;
-pub mod web;
 use crate::{
     model::Settings,
     protocol::{Media, MediaCommand, Telemetry},
@@ -138,23 +137,6 @@ pub fn run() -> Result<()> {
     if args.iter().any(|s| s == "--metrics-worker") {
         return metrics::worker();
     }
-    if args.iter().any(|s| s == "--web-widget") {
-        return web::run(&args);
-    }
-    if args.iter().any(|s| s == "--web-probe") {
-        let mut w = web::Widget::start(json!({"kind":"probe","width":320,"height":180}))?;
-        let started = Instant::now();
-        while started.elapsed() < Duration::from_secs(15) {
-            if !w.alive() {
-                anyhow::bail!("WebView2 재생 창이 종료됐습니다.");
-            }
-            if w.snapshot().duration == 1. {
-                return Ok(());
-            }
-            thread::sleep(Duration::from_millis(100));
-        }
-        anyhow::bail!("WebView2 초기화 응답 시간 초과");
-    }
     if args.iter().any(|s| s == "--media-probe") {
         unsafe {
             windows::Win32::System::Com::CoInitializeEx(
@@ -242,7 +224,11 @@ pub fn run() -> Result<()> {
         crate::model::VERSION,
         dir.display()
     );
-    let result = crate::app::run(dir.clone(), rx, args.iter().any(|s| s == "--smoke-run"));
+    #[cfg(feature = "original-ui")]
+    let result =
+        crate::qt_ui::run_production(dir.clone(), rx, args.iter().any(|s| s == "--smoke-run"));
+    #[cfg(not(feature = "original-ui"))]
+    let result = Err(anyhow::anyhow!("원래 UI를 포함해 빌드해야 합니다."));
     drop(instance);
     let _ = fs::remove_file(dir.join("rust-instance.json"));
     result
@@ -383,60 +369,5 @@ pub fn metrics_link(audio: bool) -> Worker<Telemetry> {
 }
 
 fn close_installed(dir: &Path) -> Result<()> {
-    let value: serde_json::Value = fs::read(dir.join("rust-instance.json"))
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    if ipc(dir, "quit") {
-        if let Some(pid) = value["pid"].as_u64() {
-            unsafe {
-                use windows::Win32::System::Threading::*;
-                if let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid as u32) {
-                    let wait = WaitForSingleObject(process, 12000);
-                    let _ = CloseHandle(process);
-                    anyhow::ensure!(
-                        wait == windows::Win32::Foundation::WAIT_OBJECT_0,
-                        "위젯을 종료한 뒤 다시 설치해주세요."
-                    );
-                }
-            }
-        }
-        return Ok(());
-    }
-    // Previous installers used Qt's local pipe. Ask that exact profile to quit;
-    // never terminate unrelated pythonw processes.
-    use sha2::{Digest, Sha256};
-    let hash = format!(
-        "{:x}",
-        Sha256::digest(dir.to_string_lossy().replace('/', "\\").as_bytes())
-    );
-    let name = format!(r"\\.\pipe\hanroro-{}", &hash[..16]);
-    match fs::OpenOptions::new().read(true).write(true).open(&name) {
-        Ok(mut pipe) => {
-            use std::os::windows::io::AsRawHandle;
-            let handle = HANDLE(pipe.as_raw_handle());
-            let mut pid = 0;
-            let _ = unsafe {
-                windows::Win32::System::Pipes::GetNamedPipeServerProcessId(handle, &mut pid)
-            };
-            pipe.write_all(b"quit")?;
-            drop(pipe);
-            if pid != 0 {
-                unsafe {
-                    use windows::Win32::System::Threading::*;
-                    if let Ok(process) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) {
-                        let wait = WaitForSingleObject(process, 12000);
-                        let _ = CloseHandle(process);
-                        anyhow::ensure!(
-                            wait == windows::Win32::Foundation::WAIT_OBJECT_0,
-                            "이전 위젯을 종료한 뒤 다시 설치해주세요."
-                        );
-                    }
-                }
-            }
-            Ok(())
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e.into()),
-    }
+    crate::installation::close_installed(dir)
 }

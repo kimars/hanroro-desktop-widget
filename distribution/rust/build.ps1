@@ -7,22 +7,39 @@ if ($LASTEXITCODE) { throw 'Rust build failed' }
 $payload = Join-Path $root 'build-rust/payload'
 New-Item -ItemType Directory -Force $payload | Out-Null
 Copy-Item 'target/release/HanroroWidget.exe' "$payload/한로로 바탕화면 위젯.exe" -Force
+Copy-Item 'target/release/CloseHanroro.exe' "$payload/CloseHanroro.exe" -Force
 Copy-Item 'assets' "$payload/assets" -Recurse -Force
+Copy-Item 'qml' "$payload/qml" -Recurse -Force
+New-Item -ItemType Directory -Force "$payload/ui" | Out-Null
+Copy-Item 'ui/settings.ui','ui/settings-controls.json' "$payload/ui/" -Force
 New-Item -ItemType Directory -Force "$payload/licenses" | Out-Null
+Copy-Item 'ui/licenses/*' "$payload/licenses/" -Force
 Copy-Item 'THIRD_PARTY.md' "$payload/THIRD_PARTY.md" -Force
-Copy-Item 'vendor/egui-winit/LICENSE-MIT' "$payload/licenses/egui-winit-MIT.txt" -Force
-$info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust / native Windows'; python=$false; qt=$false; architecture='x64' }
+$exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --qmldir "$root/qml" --dir "$payload" "$exe"
+if ($LASTEXITCODE) { throw 'Qt runtime deployment failed' }
+if (Test-Path "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll") { Copy-Item "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll" "$payload/Qt6UiTools.dll" -Force }
+Get-ChildItem "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT/*.dll" | Copy-Item -Destination $payload -Force
+$imports = & dumpbin /dependents "$payload/CloseHanroro.exe"
+if ($imports -match 'Qt6.*\.dll') { throw 'Installer helper must run without Qt DLLs' }
+$info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust'; ui='original Qt/QML'; python=$false; qt=$true; architecture='x64' }
 $info | ConvertTo-Json | Set-Content "$payload/build-info.json" -Encoding utf8
+Get-ChildItem -File -Recurse $payload | ForEach-Object { $_.FullName.Substring($payload.Length+1) } | Set-Content "$payload/runtime-files.txt" -Encoding utf8NoBOM
+# Run probes with only the packaged Qt runtime, not the developer SDK.
+$taskQtPrefix=$env:QT_ROOT_DIR.TrimEnd('\','/')
+$env:PATH=(($env:PATH -split ';') | Where-Object { -not $_.StartsWith($taskQtPrefix,[StringComparison]::OrdinalIgnoreCase) }) -join ';'
+$env:QT_PLUGIN_PATH=$payload
+$env:QT_QPA_PLATFORM_PLUGIN_PATH=Join-Path $payload 'platforms'
+$env:QML2_IMPORT_PATH=Join-Path $payload 'qml'
+$env:QML_IMPORT_PATH=Join-Path $payload 'qml'
 $probe=Join-Path $root 'build-rust/probe'
 New-Item -ItemType Directory -Force $probe | Out-Null
 $exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
 $p=Start-Process $exe -ArgumentList @('--self-test','--data-dir',"`"$probe`"") -PassThru
 if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or -not (Test-Path "$probe/self-test.ok")) { throw 'Rust settings self test failed' }
-$web=Start-Process $exe -ArgumentList @('--web-probe') -PassThru
-if (-not $web.WaitForExit(25000) -or $web.ExitCode -ne 0) { throw 'WebView2 playback initialization failed' }
 $media=Start-Process $exe -ArgumentList @('--media-probe','--data-dir',"`"$probe`"") -PassThru
 if (-not $media.WaitForExit(15000) -or $media.ExitCode -ne 0) { throw 'Windows media session API failed' }
-Write-Output 'Native WebView2 IPC and Windows media session enumeration passed'
+Write-Output 'Windows media session enumeration passed'
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -30,8 +47,11 @@ public class WidgetNative {
  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left,Top,Right,Bottom; }
+ [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window,out Rect rect);
+ [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr window,ref Point point);
  public static Rect ClientRect(IntPtr window) { Rect r; GetClientRect(window,out r); return r; }
+ public static Point ClientOrigin(IntPtr window) { Point p=new Point(); ClientToScreen(window,ref p); return p; }
  public static IntPtr FindTitle(string title) { return FindWindow(null,title); }
  public static IntPtr FindClass(string name) { return FindWindow(name,null); }
 }
@@ -52,12 +72,15 @@ for ($attempt=0;$attempt -lt 100;$attempt++) {
  if ($native -and $native.verified -and -not $p.HasExited) { $ready=$true;break }
  Start-Sleep -Milliseconds 200
 }
-if (-not $ready) { throw "DirectComposition native window not ready: hwnd=$hwnd exited=$($p.HasExited)" }
+if (-not $ready) { throw "Original Qt desktop window not ready: hwnd=$hwnd exited=$($p.HasExited)" }
 Start-Sleep -Milliseconds 500
 $terminal=[WidgetNative]::FindClass('CASCADIA_HOSTING_WINDOW_CLASS')
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
 $console=[WidgetNative]::FindClass('ConsoleWindowClass')
 if ($console -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($console,6) }
+# The hosted Windows image can display its own paging-file warning at logon.
+$systemProperties=[WidgetNative]::FindTitle('System Properties')
+if ($systemProperties -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($systemProperties,6) }
 try {
  Add-Type -AssemblyName System.Drawing
  Add-Type -AssemblyName System.Windows.Forms
@@ -77,8 +100,12 @@ try {
  Write-Output "Transparent desktop background pixel: $($pixel.ToString())"
  $client=[WidgetNative]::ClientRect($hwnd)
  $scale=[Math]::Min(($client.Right-$client.Left)/1600.0,($client.Bottom-$client.Top)/900.0)
+ $origin=[WidgetNative]::ClientOrigin($hwnd)
+ # Scene.qml centers its scaled 1600x900 world inside the client area.
+ $offsetX=$origin.X-$bounds.X+(($client.Right-$client.Left)-1600*$scale)/2
+ $offsetY=$origin.Y-$bounds.Y+(($client.Bottom-$client.Top)-900*$scale)/2
  foreach ($point in @(@(1240,90),@(1240,310),@(150,780))) {
-  $card=$bitmap.GetPixel([int]($point[0]*$scale),[int]($point[1]*$scale))
+  $card=$bitmap.GetPixel([int]($offsetX+$point[0]*$scale),[int]($offsetY+$point[1]*$scale))
   if ([Math]::Abs($card.R-37) -le 3 -and [Math]::Abs($card.G-69) -le 3 -and [Math]::Abs($card.B-113) -le 3) { throw "Widget clipped at logical $point; pixel=$card" }
  }
  Write-Output 'Right-side and bottom widgets are visible in the desktop capture'
@@ -88,17 +115,8 @@ if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
 $smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
 if ($smoke.runtime -ne 'Rust' -or $smoke.catalogAlbums -lt 20 -or $smoke.ramTotal -le 0) { throw "Invalid Rust UI / metrics result: $($smoke | ConvertTo-Json)" }
-if (-not $smoke.petImageLoaded) { throw 'Native photo texture failed to load' }
-if ($smoke.layout.Count -lt 9) { throw 'Native layout geometry missing' }
-for ($a=0;$a -lt $smoke.layout.Count;$a++) {
- for ($b=$a+1;$b -lt $smoke.layout.Count;$b++) {
-  $one=$smoke.layout[$a]; $two=$smoke.layout[$b]
-  $width=[Math]::Min($one.right,$two.right)-[Math]::Max($one.left,$two.left)
-  $height=[Math]::Min($one.bottom,$two.bottom)-[Math]::Max($one.top,$two.top)
-  if ($width -gt 1 -and $height -gt 1) { throw "Default widgets overlap: $($one.key), $($two.key)" }
- }
-}
-Write-Output 'Rendered default widgets do not overlap'
+if ($smoke.ui -ne 'Qt/QML' -or -not $smoke.originalUiRestored) { throw 'Original UI restoration did not run' }
+if ($smoke.widgets.dock.x -ne 64 -or $smoke.widgets.calendar.y -ne 532) { throw 'Original default widget positions changed' }
 $settings=Get-Content "$probe/settings.json" -Raw | ConvertFrom-Json
 if ($settings.memo -ne 'Rust migration keeps this memo' -or -not (Test-Path "$probe/settings.before-rust.json")) { throw 'Legacy settings were lost' }
 Write-Output "Rust native UI, actual CPU/RAM, migration and shutdown passed: $($smoke | ConvertTo-Json -Compress)"
@@ -134,6 +152,10 @@ $installed=Join-Path $root 'build-rust/installed'
 $p=Start-Process $installer -ArgumentList @('/S',"/D=$installed") -PassThru
 if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Rust installer failed' }
 $installedExe=Join-Path $installed '한로로 바탕화면 위젯.exe'
+$env:QT_PLUGIN_PATH=$installed
+$env:QT_QPA_PLATFORM_PLUGIN_PATH=Join-Path $installed 'platforms'
+$env:QML2_IMPORT_PATH=Join-Path $installed 'qml'
+$env:QML_IMPORT_PATH=Join-Path $installed 'qml'
 $p=Start-Process $installedExe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
 if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Installed Rust executable failed' }
 if (Test-Path "$installed/_internal") { throw 'Legacy Python runtime is still installed' }

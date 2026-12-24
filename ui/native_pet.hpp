@@ -1,0 +1,21 @@
+#pragma once
+class OriginalPet:public QWidget {
+ QPixmap base_,previous_;QRegion mask_,previousMask_;QString path_;int size_=0,direction_=1;QElapsedTimer fade_;bool pressed_=false,dragging_=false;QPoint press_,offset_;QJsonObject state_;
+public:
+ OriginalPet():QWidget(nullptr,Qt::Tool|Qt::FramelessWindowHint|Qt::WindowDoesNotAcceptFocus){setAttribute(Qt::WA_TranslucentBackground);setAttribute(Qt::WA_ShowWithoutActivating);setFocusPolicy(Qt::NoFocus);setWindowTitle("한로로");setCursor(Qt::OpenHandCursor);}
+ void configure(const QJsonObject&r){
+  if(!r.value("visible").toBool()){hide();pressed_=false;return;}
+  int size=r.value("size").toInt(240);QString path=r.value("path").toString();
+  if(path_!=path||size_!=size){QImageReader reader(path);auto dimensions=reader.size();QImage image;if(dimensions.width()>0&&dimensions.height()>0&&qint64(dimensions.width())*dimensions.height()<=24000000)image=reader.read();if(image.isNull())return;previous_=base_;previousMask_=mask_;fade_.start();path_=path;size_=size;setFixedSize(size,size);base_=QPixmap::fromImage(image).scaled(qRound(size*.88),qRound(size*.9),Qt::KeepAspectRatio,Qt::SmoothTransformation);mask_=QRegion();for(int i=0;i<5;++i){QPixmap pix(size,size);pix.fill(Qt::transparent);QPainter p(&pix);p.translate(size/2.,size-8);p.rotate(-8+i*4);p.drawPixmap(qRound(-base_.width()/2.),-base_.height(),base_);p.end();mask_+=QRegion(QBitmap::fromImage(pix.toImage().createAlphaMask(Qt::ThresholdAlphaDither)));}}
+  if(!previous_.isNull()&&fade_.elapsed()>=300){previous_=QPixmap();previousMask_=QRegion();}
+  int direction=r.value("direction").toInt(1);QRegion mask=mask_+previousMask_;if(direction<0)mask=QTransform(-1,0,0,1,width(),0).map(mask);if(this->mask()!=mask)setMask(mask);direction_=direction;
+  QPoint position(qRound(r.value("x").toDouble()),qRound(r.value("y").toDouble()));if(pos()!=position)move(position);bool repaint=state_!=r||!previous_.isNull();state_=r;if(!isVisible())show();if(repaint)update();
+ }
+ void paintEvent(QPaintEvent*)override{if(base_.isNull())return;QPainter p(this);p.setRenderHint(QPainter::Antialiasing);p.setRenderHint(QPainter::SmoothPixmapTransform);p.translate(width()/2.+state_.value("fractionX").toDouble(),height()-8+state_.value("offsetY").toDouble());p.scale(direction_,1);p.rotate(state_.value("angle").toDouble());double progress=std::min(1.,fade_.elapsed()/300.);if(!previous_.isNull()&&progress<1.){p.setOpacity(1-progress);p.drawPixmap(qRound(-previous_.width()/2.),-previous_.height(),previous_);p.setOpacity(progress);}p.drawPixmap(qRound(-base_.width()/2.),-base_.height(),base_);}
+ void mousePressEvent(QMouseEvent*e)override{if(e->button()!=Qt::LeftButton)return;pressed_=true;dragging_=false;press_=e->globalPosition().toPoint();offset_=e->position().toPoint();setCursor(Qt::ClosedHandCursor);originalPost("petPress",{});e->accept();}
+ void mouseMoveEvent(QMouseEvent*e)override{if(!pressed_)return;auto point=e->globalPosition().toPoint();if((point-press_).manhattanLength()>QApplication::startDragDistance())dragging_=true;if(dragging_){auto*s=QApplication::screenAt(point);auto g=s?s->availableGeometry():screen()->availableGeometry();originalPost("petMove",QJsonArray{point.x()-offset_.x(),point.y()-offset_.y(),s?s->name():screen()->name(),g.x(),g.y(),g.width(),g.height()});}e->accept();}
+ void mouseReleaseEvent(QMouseEvent*e)override{if(e->button()!=Qt::LeftButton||!pressed_)return;pressed_=false;setCursor(Qt::OpenHandCursor);originalPost("petRelease",QJsonArray{dragging_});e->accept();}
+ void contextMenuEvent(QContextMenuEvent*e)override{auto*menu=new QMenu(this);menu->setAttribute(Qt::WA_DeleteOnClose);auto add=[menu](QString text,QString command){auto*a=menu->addAction(text);QObject::connect(a,&QAction::triggered,menu,[command](){originalPost(command,{});});};add(state_.value("walking").toBool()?"움직임 멈추기":"다시 움직이기","petToggleWalking");add("다른 모습","petNextLook");add("캐릭터 설정","petSettings");add("캐릭터 숨기기","petHide");menu->popup(e->globalPos());}
+};
+static QPointer<OriginalPet> originalPet;
+static QJsonValue originalPetUpdate(const QJsonObject&r){if(!originalPet){if(!r.value("visible").toBool())return QJsonValue();originalPet=new OriginalPet;}originalPet->configure(r);return QString::number(qulonglong(originalPet->winId()));}

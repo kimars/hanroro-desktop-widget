@@ -49,7 +49,9 @@ FunctionEnd
 Section "위젯"
  InitPluginsDir
  SetOutPath "$PLUGINSDIR"
- File /oname=CloseHanroro.exe "${PAYLOAD}\한로로 바탕화면 위젯.exe"
+ File /nonfatal "${PAYLOAD}\vcruntime*.dll"
+ File /nonfatal "${PAYLOAD}\msvcp*.dll"
+ File /oname=CloseHanroro.exe "${PAYLOAD}\CloseHanroro.exe"
  ExecWait '"$PLUGINSDIR\CloseHanroro.exe" --close-installed' $0
  ${If} $0 != 0
   MessageBox MB_OK "위젯을 종료한 뒤 다시 설치해주세요." /SD IDOK
@@ -82,12 +84,37 @@ Function .onInstSuccess
 FunctionEnd
 Section "Uninstall"
  SetShellVarContext current
- ExecWait '"$INSTDIR\한로로 바탕화면 위젯.exe" --close-installed' $0
+ ExecWait '"$INSTDIR\CloseHanroro.exe"' $0
  ${If} $0 != 0
   MessageBox MB_OK "위젯을 종료한 뒤 제거해주세요."
   Abort
  ${EndIf}
  Delete "$INSTDIR\한로로 바탕화면 위젯.exe"
+ Delete "$INSTDIR\CloseHanroro.exe"
+ Delete "$INSTDIR\Qt6*.dll"
+ Delete "$INSTDIR\avcodec-*.dll"
+ Delete "$INSTDIR\avformat-*.dll"
+ Delete "$INSTDIR\avutil-*.dll"
+ Delete "$INSTDIR\swresample-*.dll"
+ Delete "$INSTDIR\swscale-*.dll"
+ Delete "$INSTDIR\d3dcompiler_47.dll"
+ Delete "$INSTDIR\opengl32sw.dll"
+ Delete "$INSTDIR\vc_redist.x64.exe"
+ Delete "$INSTDIR\vcruntime*.dll"
+ Delete "$INSTDIR\msvcp*.dll"
+ Delete "$INSTDIR\concrt*.dll"
+ Delete "$INSTDIR\vccorlib*.dll"
+ Delete "$INSTDIR\runtime-files.txt"
+ RMDir /r "$INSTDIR\qml"
+ RMDir /r "$INSTDIR\ui"
+ RMDir /r "$INSTDIR\platforms"
+ RMDir /r "$INSTDIR\imageformats"
+ RMDir /r "$INSTDIR\iconengines"
+ RMDir /r "$INSTDIR\networkinformation"
+ RMDir /r "$INSTDIR\tls"
+ RMDir /r "$INSTDIR\multimedia"
+ RMDir /r "$INSTDIR\styles"
+ RMDir /r "$INSTDIR\translations"
  Delete "$INSTDIR\build-info.json"
  Delete "$INSTDIR\THIRD_PARTY.md"
  RMDir /r "$INSTDIR\licenses"
