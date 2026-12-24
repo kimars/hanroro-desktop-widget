@@ -12,10 +12,11 @@ static LONG WINAPI originalUnhandled(EXCEPTION_POINTERS* exception) {
  FILE* file=nullptr;
  _wfopen_s(&file,reinterpret_cast<const wchar_t*>(originalCrashPath.utf16()),L"ab");
  if(!file)return EXCEPTION_CONTINUE_SEARCH;
- fprintf(file,"exception=0x%08lx address=%p\n",exception->ExceptionRecord->ExceptionCode,exception->ExceptionRecord->ExceptionAddress);
+ fprintf(file,"exception=0x%08lx address=%p image-base=0x%llx\n",exception->ExceptionRecord->ExceptionCode,exception->ExceptionRecord->ExceptionAddress,reinterpret_cast<unsigned long long>(GetModuleHandleW(nullptr)));
  HANDLE process=GetCurrentProcess();
  SymSetOptions(SYMOPT_UNDNAME|SYMOPT_LOAD_LINES|SYMOPT_DEFERRED_LOADS);
- SymInitialize(process,nullptr,TRUE);
+ auto search=QCoreApplication::applicationDirPath().toLocal8Bit();
+ SymInitialize(process,search.constData(),TRUE);
  CONTEXT context=*exception->ContextRecord;
  STACKFRAME64 frame{};
  frame.AddrPC.Offset=context.Rip;frame.AddrPC.Mode=AddrModeFlat;

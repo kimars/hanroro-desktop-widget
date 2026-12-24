@@ -40,6 +40,20 @@ jobs:
             if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) {
               if (-not $p.HasExited) { $p.Kill() }
               Get-Content "$path.stdout.log","$path.stderr.log","build-rust/ui-check/profile/app.log" -ErrorAction SilentlyContinue
+              $crash=Get-Content 'build-rust/ui-check/profile/app.log.crash.log' -Raw -ErrorAction SilentlyContinue
+              if ($crash) {
+                Write-Output $crash
+                $base=[Convert]::ToUInt64([regex]::Match($crash,'image-base=0x([0-9a-f]+)').Groups[1].Value,16)
+                $symbolizer='C:/Program Files/LLVM/bin/llvm-symbolizer.exe'
+                if (Test-Path $symbolizer) {
+                  foreach ($frame in [regex]::Matches($crash,'(?m)^\d+ 0x([0-9a-f]+)')) {
+                    $address=[Convert]::ToUInt64($frame.Groups[1].Value,16)
+                    if ($address -ge $base -and ($address-$base) -lt 0x10000000) {
+                      & $symbolizer --relative-address --obj=target/debug/HanroroUiPreview.exe ('0x{0:x}' -f ($address-$base))
+                    }
+                  }
+                }
+              }
               throw "Original settings page $page failed; exit=$($p.ExitCode)"
             }
           }
