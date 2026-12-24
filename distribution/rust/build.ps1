@@ -10,7 +10,8 @@ Copy-Item 'target/release/HanroroWidget.exe' "$payload/한로로 바탕화면 �
 Copy-Item 'target/release/CloseHanroro.exe' "$payload/CloseHanroro.exe" -Force
 Copy-Item 'assets' "$payload/assets" -Recurse -Force
 Copy-Item 'qml' "$payload/qml" -Recurse -Force
-Copy-Item 'ui' "$payload/ui" -Recurse -Force
+New-Item -ItemType Directory -Force "$payload/ui" | Out-Null
+Copy-Item 'ui/settings.ui','ui/settings-controls.json' "$payload/ui/" -Force
 New-Item -ItemType Directory -Force "$payload/licenses" | Out-Null
 Copy-Item 'ui/licenses/*' "$payload/licenses/" -Force
 Copy-Item 'THIRD_PARTY.md' "$payload/THIRD_PARTY.md" -Force

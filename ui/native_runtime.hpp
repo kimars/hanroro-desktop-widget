@@ -15,7 +15,7 @@ static QPointer<QSystemTrayIcon> originalTray;
 static QPointer<QMenu> originalTrayMenu;
 static QJsonValue originalRuntime(const QJsonObject&r){
  auto*w=originalWindow();QString op=r.value("op").toString();
- if(op=="cleanup"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;return true;}
+ if(op=="cleanup"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;if(originalAlarm){originalAlarm->stop();delete originalAlarm;originalAlarm=nullptr;}QList<QPointer<QWindow>> roots;for(auto*window:QGuiApplication::allWindows())if(window->objectName()=="originalRoot"||window->objectName()=="originalBackground")roots.append(window);for(auto window:roots)if(window)delete window;return true;}
  if(op=="tray"){
   QApplication::setQuitOnLastWindowClosed(false);if(!r.value("enabled").toBool()||!QSystemTrayIcon::isSystemTrayAvailable())return false;
   originalTray=new QSystemTrayIcon(QIcon(r.value("assets").toString()+"/icon.ico"),qApp);originalTray->setToolTip("한로로 바탕화면 위젯 · "+r.value("version").toString());originalTrayMenu=new QMenu;

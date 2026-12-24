@@ -50,6 +50,7 @@ pub fn configure_environment() {
     #ifdef Q_OS_WIN
      if(qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))qputenv("QT_QPA_PLATFORM","windows:fontengine=gdi");
     #endif
+     if(qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))qputenv("QT_QUICK_CONTROLS_STYLE","Basic");
      if(qgetenv("HANRORO_SOFTWARE")=="1")qputenv("QT_QUICK_BACKEND","software");
      });
 }
@@ -105,8 +106,8 @@ fn run_ui(
 ) -> anyhow::Result<()> {
     cpp!(unsafe [] {QQuickWindow::setDefaultAlphaBuffer(true);});
     std::fs::create_dir_all(&directory)?;
-    clock::register();
     let mut engine = QmlEngine::new();
+    clock::register();
     let version = QString::from(crate::model::VERSION);
     cpp!(unsafe [version as "QString"] {QCoreApplication::setApplicationVersion(version);QCoreApplication::setApplicationName("HanroroDesktop");});
     native::runtime_op(&json!({"op":"logging","directory":directory}));
@@ -194,8 +195,8 @@ fn run_ui(
     }
     engine.exec();
     native::runtime_op(&json!({"op":"cleanup"}));
-    drop(engine);
     drop(bridge);
+    drop(engine);
     Ok(())
 }
 
