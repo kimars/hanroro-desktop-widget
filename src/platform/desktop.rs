@@ -173,6 +173,10 @@ pub fn open(target: &str) {
         "special:recycle" => "shell:RecycleBinFolder",
         "special:downloads" => "shell:Downloads",
         "special:documents" => "shell:Personal",
+        "special:music" => "shell:My Music",
+        "special:desktop" => "shell:Desktop",
+        "special:pictures" => "shell:My Pictures",
+        "special:videos" => "shell:My Video",
         _ => app.as_deref().unwrap_or(target),
     };
     if value.starts_with("action:") {

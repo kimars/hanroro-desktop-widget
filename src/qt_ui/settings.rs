@@ -878,7 +878,13 @@ impl SettingsAdapter {
                 self.op(b, json!({"op":"set","name":"target_stack","value":value}));
             }
             "set_action" => {
-                self.set(b, "link_target", extra["data"].clone());
+                if let Some(target) = extra["data"].as_str().filter(|s| !s.is_empty()) {
+                    self.set(b, "link_target", json!(target));
+                    self.set(b, "link_title", extra["text"].clone());
+                    if target == "action:recyclebin" {
+                        self.link_glyph = "trash".into();
+                    }
+                }
             }
             "room_adjust" | "room_action" | "room_lock_changed" | "room_animation_changed" => {
                 let row = self.row(b, "room_list");

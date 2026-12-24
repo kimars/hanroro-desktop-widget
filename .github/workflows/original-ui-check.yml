@@ -36,17 +36,21 @@ jobs:
           $env:QT_QUICK_BACKEND='software'
           foreach ($page in 0,1,2,3,4,5,6,7,8,9) {
             $path = Join-Path (Get-Location) "build-rust/ui-check/settings-$page.png"
-            $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section',"$page",'--data-dir',"$env:RUNNER_TEMP/hanroro-ui") -PassThru
-            if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw "Original settings page $page failed" }
+            $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section',"$page",'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru -WorkingDirectory $env:GITHUB_WORKSPACE -RedirectStandardOutput "$path.stdout.log" -RedirectStandardError "$path.stderr.log"
+            if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) {
+              if (-not $p.HasExited) { $p.Kill() }
+              Get-Content "$path.stdout.log","$path.stderr.log","build-rust/ui-check/profile/app.log" -ErrorAction SilentlyContinue
+              throw "Original settings page $page failed; exit=$($p.ExitCode)"
+            }
           }
-          $exercise="$env:RUNNER_TEMP/hanroro-interactions"
+          $exercise="$env:GITHUB_WORKSPACE/build-rust/ui-check/interactions"
           $p=Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--exercise','--data-dir',$exercise) -PassThru
           if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0) { throw 'UI interaction process failed' }
           Copy-Item "$exercise/ui-interactions.json" build-rust/ui-check/
           $result=Get-Content "$exercise/ui-interactions.json" -Raw | ConvertFrom-Json
           if (-not $result.passed) { throw "Original UI interactions failed: $($result | ConvertTo-Json -Compress)" }
           $path = Join-Path (Get-Location) 'build-rust/ui-check/widgets.png' 
-          $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render',$path,'--data-dir',"$env:RUNNER_TEMP/hanroro-ui") -PassThru
+          $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render',$path,'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru
           if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw 'Original QML rendering failed' }
       - name: Install NSIS
         run: choco install nsis --no-progress -y
@@ -58,7 +62,7 @@ jobs:
         with:
           name: Original-UI-Windows
           path: |
-            build-rust/ui-check/*
+            build-rust/ui-check/**
             build-rust/*.png
             build-rust/probe/*.json
             build-rust/probe/*.log

@@ -78,6 +78,12 @@ impl Updates {
             s.busy = false;
             match result {
                 Ok(f) => {
+                    if s.feed.as_ref().map(|v| v.version.as_str())
+                        != f.as_ref().map(|v| v.version.as_str())
+                    {
+                        s.installer = None;
+                        s.progress = 0;
+                    }
                     s.feed = f;
                     s.phase = if s.feed.is_some() {
                         "available"

@@ -22,10 +22,11 @@ static QJsonValue originalRuntime(const QJsonObject&r){
   for(auto row:QList<QPair<QString,QString>>{{"설정","settings"},{"업데이트 확인","trayUpdates"},{"배치 편집","toggleEdit"},{"바탕화면에 적용","desktopMode"},{"미리보기","previewMode"},{"",""},{"애니메이션 일시 정지","toggleBackground"},{"종료","quit"}}){if(row.first.isEmpty()){originalTrayMenu->addSeparator();continue;}auto*a=originalTrayMenu->addAction(row.first);QObject::connect(a,&QAction::triggered,a,[row](){originalPost(row.second,{});});}originalTray->setContextMenu(originalTrayMenu);QObject::connect(originalTray,&QSystemTrayIcon::activated,originalTray,[](QSystemTrayIcon::ActivationReason reason){if(reason==QSystemTrayIcon::Trigger||reason==QSystemTrayIcon::DoubleClick)originalPost("settings",{});});originalTray->show();return true;
  }
  if(op=="pet")return originalPetUpdate(r);
- if(op=="modal")return QApplication::activeModalWidget()!=nullptr;
+ if(op=="modal"){auto*focus=QApplication::focusWidget();return QApplication::activeModalWidget()!=nullptr||qobject_cast<QLineEdit*>(focus)||qobject_cast<QPlainTextEdit*>(focus)||qobject_cast<QTextEdit*>(focus);}
  if(op=="quit"){QTimer::singleShot(0,[](){QCoreApplication::quit();});return true;}
  if(op=="alarm"){if(!originalAlarm){originalAlarm=new QMediaPlayer(qApp);auto*audio=new QAudioOutput(originalAlarm);originalAlarm->setAudioOutput(audio);}originalAlarm->stop();QString path=r.value("path").toString();if(path.isEmpty()){QApplication::beep();return true;}originalAlarm->audioOutput()->setVolume(r.value("volume").toDouble(.65));originalAlarm->setLoops(QMediaPlayer::Infinite);originalAlarm->setSource(QUrl::fromLocalFile(path));originalAlarm->play();return true;}
  if(op=="stopAlarm"){if(originalAlarm)originalAlarm->stop();return true;}
+ if(op=="appWindow")return originalToggleApp(r.value("target").toString());
  if(op=="launch"){QString path=r.value("target").toString();return QDesktopServices::openUrl(QFileInfo::exists(path)?QUrl::fromLocalFile(path):QUrl(path));}
  if(op=="screens"){QJsonArray rows;for(auto*s:QGuiApplication::screens()){auto g=s->availableGeometry(),full=s->geometry();rows.append(QJsonObject{{"name",s->name()},{"x",g.x()},{"y",g.y()},{"width",g.width()},{"height",g.height()},{"fullX",full.x()},{"fullY",full.y()},{"fullWidth",full.width()},{"fullHeight",full.height()},{"dpr",s->devicePixelRatio()}});}return rows;}
  if(op=="logging"){originalLogPath=r.value("directory").toString()+"/app.log";qInstallMessageHandler(originalQtMessage);return true;}

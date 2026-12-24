@@ -945,10 +945,12 @@ impl Controller {
                 }
                 self.mark();
             }
+            "openRecycleBin" => self.effects.push(Effect::Launch("special:recycle".into())),
             "launch" => {
                 if let Some(target) = self.store.data["links"][i(0)]["target"].as_str() {
                     let target = target.to_string();
                     let action = match target.as_str() {
+                        "action:recyclebin" => Some("openRecycleBin"),
                         "action:memo" => Some("editMemo"),
                         "action:events" => Some("editEvents"),
                         "action:settings" => Some("settings"),

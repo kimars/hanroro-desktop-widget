@@ -24,6 +24,13 @@ if ($imports -match 'Qt6.*\.dll') { throw 'Installer helper must run without Qt 
 $info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust'; ui='original Qt/QML'; python=$false; qt=$true; architecture='x64' }
 $info | ConvertTo-Json | Set-Content "$payload/build-info.json" -Encoding utf8
 Get-ChildItem -File -Recurse $payload | ForEach-Object { $_.FullName.Substring($payload.Length+1) } | Set-Content "$payload/runtime-files.txt" -Encoding utf8NoBOM
+# Run probes with only the packaged Qt runtime, not the developer SDK.
+$taskQtPrefix=$env:QT_ROOT_DIR.TrimEnd('\','/')
+$env:PATH=(($env:PATH -split ';') | Where-Object { -not $_.StartsWith($taskQtPrefix,[StringComparison]::OrdinalIgnoreCase) }) -join ';'
+$env:QT_PLUGIN_PATH=$payload
+$env:QT_QPA_PLATFORM_PLUGIN_PATH=Join-Path $payload 'platforms'
+$env:QML2_IMPORT_PATH=Join-Path $payload 'qml'
+$env:QML_IMPORT_PATH=Join-Path $payload 'qml'
 $probe=Join-Path $root 'build-rust/probe'
 New-Item -ItemType Directory -Force $probe | Out-Null
 $exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
@@ -134,6 +141,10 @@ $installed=Join-Path $root 'build-rust/installed'
 $p=Start-Process $installer -ArgumentList @('/S',"/D=$installed") -PassThru
 if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Rust installer failed' }
 $installedExe=Join-Path $installed '한로로 바탕화면 위젯.exe'
+$env:QT_PLUGIN_PATH=$installed
+$env:QT_QPA_PLATFORM_PLUGIN_PATH=Join-Path $installed 'platforms'
+$env:QML2_IMPORT_PATH=Join-Path $installed 'qml'
+$env:QML_IMPORT_PATH=Join-Path $installed 'qml'
 $p=Start-Process $installedExe -ArgumentList @('--smoke-run','--data-dir',"`"$probe`"") -PassThru
 if (-not $p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Installed Rust executable failed' }
 if (Test-Path "$installed/_internal") { throw 'Legacy Python runtime is still installed' }

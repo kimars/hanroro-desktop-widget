@@ -68,7 +68,16 @@ pub fn run_preview() {
         }
         return;
     }
-    let root = std::env::current_dir().unwrap();
+    let exe_root = std::env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let root = if exe_root.join("qml/OriginalWindow.qml").is_file() {
+        exe_root
+    } else {
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    };
     let directory = std::env::args()
         .skip_while(|s| s != "--data-dir")
         .nth(1)

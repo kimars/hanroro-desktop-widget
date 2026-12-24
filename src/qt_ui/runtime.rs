@@ -114,7 +114,31 @@ impl Runtime {
             }
             Effect::Launch(target) => {
                 #[cfg(windows)]
-                crate::platform::desktop::open(&target);
+                {
+                    let app = target.starts_with("app:")
+                        || target.to_lowercase().ends_with(".exe")
+                        || target.to_lowercase().ends_with(".lnk");
+                    let status = if app {
+                        native::runtime_op(&json!({"op":"appWindow","target":target}))
+                            .as_str()
+                            .unwrap_or("")
+                            .to_owned()
+                    } else {
+                        String::new()
+                    };
+                    if status.is_empty() {
+                        crate::platform::desktop::open(&target);
+                    } else {
+                        c.effects.push(Effect::Toast(
+                            if status == "minimized" {
+                                "앱을 최소화했습니다."
+                            } else {
+                                "열려 있는 앱으로 이동했습니다."
+                            }
+                            .into(),
+                        ));
+                    }
+                }
                 #[cfg(not(windows))]
                 native::runtime_op(&json!({"op":"launch","target":target}));
             }
