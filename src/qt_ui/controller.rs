@@ -110,6 +110,15 @@ pub fn clock_label(n: f64) -> String {
     let n = n.max(0.) as u64;
     format!("{:02}:{:02}", n / 60, n % 60)
 }
+pub(super) fn retire_removed_items(data: &mut Value) {
+    if data["petPhoto"] == "tee" || data["petPhoto"] == "auto" && data["petPhotos"].as_array().is_none_or(Vec::is_empty) {
+        data["petPhoto"] = json!("coat");
+    }
+    if let Some(rows) = data["decorations"].as_array_mut() {
+        rows.retain(|row| row["kind"] == "photo");
+    }
+}
+
 impl Controller {
     pub fn new(directory: PathBuf, assets: PathBuf) -> anyhow::Result<Self> {
         fs::create_dir_all(&directory)?;
@@ -178,6 +187,7 @@ impl Controller {
             );
         }
         rebase(&mut data, &assets);
+        retire_removed_items(&mut data);
         data["runtime"] = json!("rust");
         data["originalUiRestored"] = json!(true);
         data["version"] = json!(5);
@@ -886,20 +896,6 @@ impl Controller {
             "hanroroPlaybackError" => self.effects.push(Effect::Toast(
                 "미디어 파일을 재생하지 못했습니다. 파일과 형식을 확인해 주세요.".into(),
             )),
-            "addFurniture" => {
-                let kinds: Value =
-                    serde_json::from_str(include_str!("../../assets/furniture/catalog.json"))
-                        .unwrap();
-                let kind = s(0);
-                if let Some(spec) = kinds.get(&kind) {
-                    let len = self.store.array("decorations").len();
-                    if len < 80 {
-                        self.store.data["decorations"].as_array_mut().unwrap().push(json!({"id":format!("r{}-{len}",chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()),"kind":kind,"x":430+(len%4)*90,"y":500-(len%3)*30,"width":spec["width"],"height":spec["height"],"scale":1.,"rotation":0.,"z":0,"flipped":false,"locked":false,"animate":true,"image":""}));
-                        self.mark();
-                        self.effects.push(Effect::DecorationChanged);
-                    }
-                }
-            }
             "moveDecoration" | "adjustDecoration" | "actionDecoration" => {
                 let rows = self.store.data["decorations"].as_array_mut().unwrap();
                 if let Some(at) = rows.iter().position(|r| r["id"] == s(0)) {
@@ -1100,5 +1096,22 @@ mod tests {
             assert_eq!(c.store.string("memo"), "live memo");
         }
         fs::remove_dir_all(directory).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod retired_feature_tests {
+    use super::*;
+    #[test]
+    fn removes_furniture_and_builtin_tee_without_losing_user_photos() {
+        let mut old = json!({"petPhoto":"tee","petPhotos":["my-cutout.png"],"memo":"keep","decorations":[{"id":"desk","kind":"desk"},{"id":"photo","kind":"photo","image":"my-photo.jpg"}]});
+        retire_removed_items(&mut old);
+        assert_eq!(old["petPhoto"], "coat");
+        assert_eq!(old["petPhotos"], json!(["my-cutout.png"]));
+        assert_eq!(old["decorations"], json!([{"id":"photo","kind":"photo","image":"my-photo.jpg"}]));
+        assert_eq!(old["memo"], "keep");
+        old["petPhoto"] = json!("custom:0");
+        retire_removed_items(&mut old);
+        assert_eq!(old["petPhoto"], "custom:0");
     }
 }

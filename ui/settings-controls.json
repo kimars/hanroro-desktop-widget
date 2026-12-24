@@ -1,8 +1,5 @@
 {
   "names": {
-    "b": "",
-    "app": "",
-    "task_state_timer": "original_1",
     "nav": "original_5",
     "stack": "original_16",
     "theme": "original_955",
@@ -50,7 +47,6 @@
     "clock_outline_color": "original_702",
     "clock_outline_width": "original_705",
     "clock_preview": "original_713",
-    "clock_js": "original_1037",
     "media_source": "original_545",
     "now_cover": "original_568",
     "now_title": "original_569",
@@ -62,15 +58,11 @@
     "link_count": "original_417",
     "link_search": "original_420",
     "link_list": "original_422",
-    "link_preview_icon": "original_1038",
-    "link_preview_title": "original_1039",
-    "link_preview_type": "original_1040",
     "link_title": "original_450",
     "link_mode": "original_452",
     "link_target": "original_458",
     "target_stack": "original_460",
     "action_combo": "original_463",
-    "link_glyph": "",
     "icon_name": "original_523",
     "icon_buttons.home": "original_508",
     "icon_buttons.camera": "original_509",
@@ -96,7 +88,6 @@
     "events": "original_326",
     "event_title": "original_337",
     "event_date": "original_339",
-    "extras_tabs": "original_230",
     "focus_minutes": "original_239",
     "alarm_mode": "original_247",
     "alarm_file_name": "original_271",
@@ -106,11 +97,9 @@
     "pet_enabled": "original_140",
     "pet_walking": "original_142",
     "room_list": "original_172",
-    "room_controls": "original_183",
     "room_scale": "original_187",
     "room_rotation": "original_195",
     "room_lock": "original_209",
-    "room_animation": "original_211",
     "update_status": "original_30",
     "update_notes": "original_31",
     "update_progress": "original_42",
@@ -119,7 +108,6 @@
     "update_cancel": "original_47",
     "update_auto_check": "original_49",
     "update_auto_install": "original_51",
-    "auto_diagnostic": "original_55",
     "pet_preview": "original_115",
     "screen": "original_976"
   },
@@ -160,34 +148,25 @@
     "original_5": {
       "items": [
         {
-          "text": "시작 · 화면",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/home.svg"
+          "text": "일반"
         },
         {
-          "text": "배경",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/image.svg"
+          "text": "배경"
         },
         {
-          "text": "위젯",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/settings.svg"
+          "text": "위젯"
         },
         {
-          "text": "바로가기",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/app.svg"
+          "text": "음악"
         },
         {
-          "text": "한로로 · 가구",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/room.svg"
+          "text": "바로가기"
         },
         {
-          "text": "업데이트",
-          "data": null,
-          "icon": "@ASSETS@/icons/light/download.svg"
+          "text": "로로"
+        },
+        {
+          "text": "업데이트"
         }
       ]
     },
@@ -206,97 +185,11 @@
     "original_51": {
       "_position": 0.0
     },
-    "original_53": {
-      "_press_scale": 1.0
-    },
-    "original_75": {
-      "icon": "@ASSETS@/furniture/rug.svg"
-    },
-    "original_76": {
-      "icon": "@ASSETS@/furniture/curtain.svg"
-    },
-    "original_77": {
-      "icon": "@ASSETS@/furniture/mirror.svg"
-    },
-    "original_80": {
-      "icon": "@ASSETS@/furniture/books.svg"
-    },
-    "original_81": {
-      "icon": "@ASSETS@/furniture/mug.svg"
-    },
-    "original_82": {
-      "icon": "@ASSETS@/furniture/fan.svg"
-    },
-    "original_83": {
-      "icon": "@ASSETS@/furniture/speaker.svg"
-    },
-    "original_86": {
-      "icon": "@ASSETS@/furniture/plant.svg"
-    },
-    "original_87": {
-      "icon": "@ASSETS@/furniture/vase.svg"
-    },
-    "original_90": {
-      "icon": "@ASSETS@/furniture/lamp.svg"
-    },
-    "original_91": {
-      "icon": "@ASSETS@/furniture/pendant.svg"
-    },
-    "original_92": {
-      "icon": "@ASSETS@/furniture/string_lights.svg"
-    },
-    "original_93": {
-      "icon": "@ASSETS@/furniture/candle.svg"
-    },
-    "original_96": {
-      "icon": "@ASSETS@/furniture/shelf.svg"
-    },
-    "original_97": {
-      "icon": "@ASSETS@/furniture/wardrobe.svg"
-    },
-    "original_98": {
-      "icon": "@ASSETS@/furniture/drawers.svg"
-    },
-    "original_99": {
-      "icon": "@ASSETS@/furniture/vinyl_rack.svg"
-    },
-    "original_100": {
-      "icon": "@ASSETS@/furniture/record_crate.svg"
-    },
-    "original_103": {
-      "icon": "@ASSETS@/furniture/desk.svg"
-    },
-    "original_104": {
-      "icon": "@ASSETS@/furniture/chair.svg"
-    },
-    "original_105": {
-      "icon": "@ASSETS@/furniture/sofa.svg"
-    },
-    "original_106": {
-      "icon": "@ASSETS@/furniture/armchair.svg"
-    },
-    "original_107": {
-      "icon": "@ASSETS@/furniture/coffee_table.svg"
-    },
-    "original_108": {
-      "icon": "@ASSETS@/furniture/side_table.svg"
-    },
-    "original_109": {
-      "icon": "@ASSETS@/furniture/bed.svg"
-    },
     "original_116": {
       "items": [
         {
           "text": "코트",
           "data": "coat"
-        },
-        {
-          "text": "흰 티셔츠",
-          "data": "tee"
-        },
-        {
-          "text": "자동으로 바꾸기",
-          "data": "auto"
         }
       ]
     },
@@ -432,9 +325,6 @@
       "_press_scale": 1.0
     },
     "original_209": {
-      "_position": 0.0
-    },
-    "original_211": {
       "_position": 0.0
     },
     "original_213": {
@@ -914,15 +804,6 @@
     "original_576": {
       "_press_scale": 1.0
     },
-    "original_578": {
-      "_press_scale": 1.0
-    },
-    "original_580": {
-      "_press_scale": 1.0
-    },
-    "original_598": {
-      "_position": 0.0
-    },
     "original_602": {
       "_press_scale": 1.0
     },
@@ -1136,9 +1017,6 @@
     "original_839": {
       "_press_scale": 1.0
     },
-    "original_841": {
-      "_press_scale": 1.0
-    },
     "original_843": {
       "_press_scale": 1.0
     },
@@ -1147,18 +1025,6 @@
     },
     "original_847": {
       "_press_scale": 1.0
-    },
-    "original_861": {
-      "items": [
-        {
-          "text": "4K 고화질",
-          "data": null
-        },
-        {
-          "text": "화면 해상도",
-          "data": null
-        }
-      ]
     },
     "original_882": {
       "filters": [
@@ -1279,9 +1145,6 @@
           "data": null
         }
       ]
-    },
-    "original_995": {
-      "_press_scale": 1.0
     },
     "original_997": {
       "_press_scale": 1.0

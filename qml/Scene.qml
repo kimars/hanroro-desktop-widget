@@ -95,7 +95,7 @@ Item {
         Item {id:tools;x:1348;y:804;width:198;height:48;visible:scene.fg
             Rectangle {antialiasing:true;anchors.fill:parent;radius:24;color:scene.surface;border.color:scene.edge}
             Row {anchors.centerIn:parent;spacing:4
-                IconButton {width:42;height:40;icon:"room";label:"가구 · 사진";ink:scene.ink;onClicked:bridge.manageRoom()}
+                IconButton {width:42;height:40;icon:"room";label:"로로 · 사진";ink:scene.ink;onClicked:bridge.manageRoom()}
                 IconButton {width:42;height:40;icon:"plus";label:"버튼 추가";ink:scene.ink;onClicked:bridge.manageButtons()}
                 IconButton {width:42;height:40;objectName:"layoutEditButton";icon:bridge.editMode?"check":"edit";label:bridge.editMode?"편집 완료":"위젯 편집";ink:scene.ink;onClicked:bridge.toggleEdit()}
                 IconButton {width:42;height:40;icon:"settings";label:"설정";ink:scene.ink;onClicked:bridge.settings()}

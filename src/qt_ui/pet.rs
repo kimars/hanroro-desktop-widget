@@ -156,10 +156,6 @@ impl Pet {
                 .join("pet/standing.png")
                 .to_string_lossy()
                 .into_owned(),
-            c.assets
-                .join("pet/seated.png")
-                .to_string_lossy()
-                .into_owned(),
         ];
         paths.extend(
             c.store
@@ -276,16 +272,12 @@ impl Pet {
         let signature = format!("{appearance}:{paths:?}");
         if signature != self.signature {
             self.signature = signature;
-            self.look = if appearance == "tee" {
-                1
-            } else {
-                appearance
-                    .strip_prefix("custom:")
-                    .and_then(|s| s.parse::<usize>().ok())
-                    .map(|i| i + 2)
-                    .filter(|i| *i < paths.len())
-                    .unwrap_or(0)
-            };
+            self.look = appearance
+                .strip_prefix("custom:")
+                .and_then(|s| s.parse::<usize>().ok())
+                .and_then(|i| c.store.array("petPhotos").get(i).and_then(Value::as_str).map(str::to_owned))
+                .and_then(|path| paths.iter().position(|p| *p == path))
+                .unwrap_or(0);
             self.path = paths[self.look].clone();
         }
         if appearance == "auto"
@@ -329,7 +321,7 @@ impl Pet {
         } else {
             0.
         };
-        let handle=native::runtime_op(&json!({"op":"pet","visible":true,"size":self.size,"path":self.path,"x":self.motion.x,"y":self.motion.y,"fractionX":self.motion.x-self.motion.x.round(),"offsetY":-bob+landing+self.motion.y-self.motion.y.round(),"direction":self.motion.direction,"angle":self.angle+sway,"walking":walking})).as_str().unwrap_or("").to_owned();
+        let handle=native::runtime_op(&json!({"op":"pet","visible":true,"size":self.size,"path":self.path,"x":self.motion.x,"y":self.motion.y,"fractionX":self.motion.x-self.motion.x.round(),"offsetY":-bob+landing+self.motion.y-self.motion.y.round(),"direction":self.motion.direction,"angle":self.angle+sway,"walking":walking,"canChangeLook":paths.len()>1})).as_str().unwrap_or("").to_owned();
         #[cfg(windows)]
         if handle != self.hwnd {
             if let Ok(id) = handle.parse::<usize>() {

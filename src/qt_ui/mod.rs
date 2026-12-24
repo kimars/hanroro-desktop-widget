@@ -180,7 +180,7 @@ fn run_ui(
         settings::show(&mut b, section);
         native::settings_op(
             b.get_cpp_object(),
-            &json!({"op":"resize","width":1220,"height":840}),
+            &json!({"op":"resize","width":1080,"height":740}),
         );
         native::settings_op(b.get_cpp_object(), &json!({"op":"capture","path":path}));
     }

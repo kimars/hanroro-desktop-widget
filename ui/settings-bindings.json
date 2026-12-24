@@ -1,12 +1,6 @@
 {
   "bindings": [
     {
-      "sender": "original_1",
-      "signal": "timeout",
-      "command": "core:refresh_state",
-      "args": []
-    },
-    {
       "sender": "original_955",
       "signal": "toggled",
       "command": "option",
@@ -51,14 +45,6 @@
         {
           "scale": 0.01
         }
-      ]
-    },
-    {
-      "sender": "original_995",
-      "signal": "clicked",
-      "command": "panel:open_page",
-      "args": [
-        3
       ]
     },
     {
@@ -138,20 +124,6 @@
       "signal": "clicked",
       "command": "core:restoreBackground",
       "args": []
-    },
-    {
-      "sender": "original_861",
-      "signal": "currentIndexChanged",
-      "command": "option",
-      "args": [
-        "wallpaperQuality",
-        {
-          "map": [
-            "4k",
-            "native"
-          ]
-        }
-      ]
     },
     {
       "sender": "original_892",
@@ -254,7 +226,7 @@
     {
       "sender": "original_751",
       "signal": "clicked",
-      "command": "core:toggleEdit",
+      "command": "panel:edit_room",
       "args": []
     },
     {
@@ -466,14 +438,6 @@
       ]
     },
     {
-      "sender": "original_841",
-      "signal": "clicked",
-      "command": "panel:open_page",
-      "args": [
-        3
-      ]
-    },
-    {
       "sender": "original_843",
       "signal": "clicked",
       "command": "panel:open_page",
@@ -660,15 +624,6 @@
       "signal": "clicked",
       "command": "panel:reset_colors",
       "args": [
-        "$value"
-      ]
-    },
-    {
-      "sender": "original_598",
-      "signal": "toggled",
-      "command": "option",
-      "args": [
-        "nightLighting",
         "$value"
       ]
     },
@@ -1177,206 +1132,6 @@
       "args": []
     },
     {
-      "sender": "original_103",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "desk"
-      ]
-    },
-    {
-      "sender": "original_104",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "chair"
-      ]
-    },
-    {
-      "sender": "original_105",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "sofa"
-      ]
-    },
-    {
-      "sender": "original_106",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "armchair"
-      ]
-    },
-    {
-      "sender": "original_107",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "coffee_table"
-      ]
-    },
-    {
-      "sender": "original_108",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "side_table"
-      ]
-    },
-    {
-      "sender": "original_109",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "bed"
-      ]
-    },
-    {
-      "sender": "original_96",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "shelf"
-      ]
-    },
-    {
-      "sender": "original_97",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "wardrobe"
-      ]
-    },
-    {
-      "sender": "original_98",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "drawers"
-      ]
-    },
-    {
-      "sender": "original_99",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "vinyl_rack"
-      ]
-    },
-    {
-      "sender": "original_100",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "record_crate"
-      ]
-    },
-    {
-      "sender": "original_90",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "lamp"
-      ]
-    },
-    {
-      "sender": "original_91",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "pendant"
-      ]
-    },
-    {
-      "sender": "original_92",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "string_lights"
-      ]
-    },
-    {
-      "sender": "original_93",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "candle"
-      ]
-    },
-    {
-      "sender": "original_86",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "plant"
-      ]
-    },
-    {
-      "sender": "original_87",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "vase"
-      ]
-    },
-    {
-      "sender": "original_80",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "books"
-      ]
-    },
-    {
-      "sender": "original_81",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "mug"
-      ]
-    },
-    {
-      "sender": "original_82",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "fan"
-      ]
-    },
-    {
-      "sender": "original_83",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "speaker"
-      ]
-    },
-    {
-      "sender": "original_75",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "rug"
-      ]
-    },
-    {
-      "sender": "original_76",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "curtain"
-      ]
-    },
-    {
-      "sender": "original_77",
-      "signal": "clicked",
-      "command": "core:addFurniture",
-      "args": [
-        "mirror"
-      ]
-    },
-    {
       "sender": "original_170",
       "signal": "clicked",
       "command": "panel:edit_room",
@@ -1445,14 +1200,6 @@
       ]
     },
     {
-      "sender": "original_211",
-      "signal": "toggled",
-      "command": "panel:room_animation_changed",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_213",
       "signal": "clicked",
       "command": "panel:room_action",
@@ -1504,12 +1251,6 @@
       "args": [
         "$value"
       ]
-    },
-    {
-      "sender": "original_53",
-      "signal": "clicked",
-      "command": "core:previewUpdateNotice",
-      "args": []
     },
     {
       "sender": "bridge",

@@ -104,6 +104,7 @@ impl SettingsAdapter {
         if kind == "import_confirmed" {
             let c = b.controller.as_mut().unwrap();
             c.store.import(std::path::Path::new(&paths[0]))?;
+            controller::retire_removed_items(&mut c.store.data);
             c.mark();
             c.effects.push(controller::Effect::DecorationChanged);
             c.effects.push(controller::Effect::PhotoChanged);
@@ -413,7 +414,7 @@ impl SettingsAdapter {
             (
                 "background_name",
                 json!(
-                    std::path::Path::new(&c.active_wallpaper())
+                    std::path::Path::new(&if d["backgroundMode"]=="video" { c.store.string("videoBackground") } else { c.active_wallpaper() })
                         .file_name()
                         .unwrap_or_default()
                         .to_string_lossy()
@@ -519,14 +520,12 @@ impl SettingsAdapter {
             ] {
                 ops.push(json!({"op":"enabled","name":name,"value":value}));
             }
+            ops.push(json!({"op":"visible","name":"update_notes","value":u.feed.as_ref().is_some_and(|f|!f.notes.trim().is_empty())}));
             ops.push(json!({"op":"visible","name":"update_progress","value":u.phase=="downloading"||u.phase=="ready"}));
             ops.push(json!({"op":"visible","name":"update_cancel","value":u.phase=="downloading"}));
-            ops.push(json!({"op":"set","name":"auto_diagnostic","value":if !c.store.flag("updatesAutoCheck"){"자동 확인 꺼짐"}else if c.started.elapsed()<Duration::from_secs(5){"자동 확인 대기 중"}else if u.busy{"자동 확인 중"}else{&u.status}}));
         }
-        let catalog: Value =
-            serde_json::from_str(include_str!("../../assets/furniture/catalog.json")).unwrap();
         let rooms = c.store.array("decorations");
-        let rows:Vec<_>=rooms.iter().map(|r|json!({"text":format!("{}{}",catalog[r["kind"].as_str().unwrap_or("")]["title"].as_str().unwrap_or("사진"),if r["locked"]==true{"  ·  고정"}else{""}),"data":r["id"]})).collect();
+        let rows: Vec<_> = rooms.iter().map(|r|json!({"text":format!("사진{}",if r["locked"]==true{" · 고정"}else{""}),"data":r["id"]})).collect();
         ops.push(json!({"op":"list","name":"room_list","items":rows}));
         let mut sessions = vec![json!({"text":"자동 선택","data":""})];
         for s in &c.media.sessions {
@@ -539,13 +538,16 @@ impl SettingsAdapter {
         ops.push(json!({"op":"combo","name":"media_source","items":sessions,"selected":preferred}));
         let mut looks = vec![
             json!({"text":"코트","data":"coat"}),
-            json!({"text":"흰 티셔츠","data":"tee"}),
-            json!({"text":"자동으로 바꾸기","data":"auto"}),
         ];
+        if !c.store.array("petPhotos").is_empty() { looks.push(json!({"text":"자동 전환","data":"auto"})); }
         for (i, p) in c.store.array("petPhotos").iter().enumerate() {
             looks.push(json!({"text":std::path::Path::new(p.as_str().unwrap_or("")).file_stem().unwrap_or_default().to_string_lossy(),"data":format!("custom:{i}")}));
         }
+        ops.push(json!({"op":"visible","name":"pet_look","value":looks.len()>1}));
+        ops.push(json!({"op":"visible","name":"pet_remove","value":c.store.string("petPhoto").starts_with("custom:")}));
         ops.push(json!({"op":"combo","name":"pet_look","items":looks,"selected":d["petPhoto"]}));
+        let image_mode=d["backgroundMode"]!="video";
+        for (name,value) in [("original_882",image_mode),("original_887",!image_mode),("photo_options",image_mode),("wallpaper_preview",image_mode)] {ops.push(json!({"op":"visible","name":name,"value":value}));}
         let look = c.store.string("petPhoto");
         let pet_path = look
             .strip_prefix("custom:")
@@ -560,11 +562,7 @@ impl SettingsAdapter {
             .unwrap_or_else(|| {
                 c.assets
                     .join("pet")
-                    .join(if look == "tee" {
-                        "seated.png"
-                    } else {
-                        "standing.png"
-                    })
+                    .join("standing.png")
                     .to_string_lossy()
                     .into_owned()
             });
@@ -631,7 +629,7 @@ impl SettingsAdapter {
         let value = args.first().cloned().unwrap_or(Value::Null);
         match name {
             "nav" => {
-                let routes = [0, 1, 2, 4, 8, 9];
+                let routes = [0, 1, 2, 3, 4, 8, 9];
                 if let Some(i) = value.as_u64().and_then(|i| routes.get(i as usize)) {
                     self.op(b, json!({"op":"section","value":i}));
                 }
@@ -799,7 +797,7 @@ impl SettingsAdapter {
                 self.link_icon.clear();
                 self.set(b, "link_title", json!(""));
                 self.set(b, "link_target", json!(""));
-                self.set(b, "link_save", json!("새 버튼 추가"));
+                self.set(b, "link_save", json!("추가"));
             }
             "select_link" => {
                 let row = value.as_i64().unwrap_or(-1);
@@ -811,7 +809,7 @@ impl SettingsAdapter {
                     self.link_icon = link["icon"].as_str().unwrap_or("").into();
                     self.set(b, "link_title", link["title"].clone());
                     self.set(b, "link_target", link["target"].clone());
-                    self.set(b, "link_save", json!("변경 저장"));
+                    self.set(b, "link_save", json!("저장"));
                     let target = link["target"].as_str().unwrap_or("");
                     let mode = if target.starts_with("http") {
                         1
