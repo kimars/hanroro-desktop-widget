@@ -39,6 +39,15 @@ rustfft = "6"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "native-tls"] }
 windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control", "Media_Playback", "Media_Core", "Storage_Streams", "Win32_Foundation", "Win32_System_Com", "Win32_System_Threading", "Win32_System_Registry", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Diagnostics_Debug", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_Security"] }
 
+# qttypes selects Qt's MSVC debug DLLs when Cargo DEBUG=true, while cc uses
+# the release MSVC CRT/STL. Qt 6 QMap shares std::map across that boundary.
+# Keep all profiles on the release Qt ABI used by the distributed application.
+[profile.dev]
+debug = false
+
+[profile.test]
+debug = false
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

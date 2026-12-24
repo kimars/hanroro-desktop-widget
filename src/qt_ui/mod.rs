@@ -203,3 +203,18 @@ fn run_ui(
 fn lists_equal(a: &QVariantList, b: &QVariantList) -> bool {
     cpp!(unsafe [a as "QVariantList const*",b as "QVariantList const*"] -> bool as "bool" {return *a==*b;})
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qt_map_allocation_and_replacement_share_the_same_abi() {
+        let old = json!({"visible":false,"version":"2.1.0","progress":0.25});
+        let new = json!({"visible":true,"version":"2.1.0","progress":0.5});
+        let mut map = json_to_map(&old);
+        assert_eq!(variant_to_json(&QVariant::from(map.clone())), old);
+        map = json_to_map(&new);
+        assert_eq!(variant_to_json(&QVariant::from(map)), new);
+    }
+}
