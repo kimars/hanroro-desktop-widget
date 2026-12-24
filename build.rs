@@ -1,4 +1,20 @@
 fn main() {
+    #[cfg(feature = "original-ui")]
+    {
+        println!("cargo:rerun-if-changed=src/qt_ui");
+        println!("cargo:rerun-if-changed=ui");
+        let mut config = cpp_build::Config::new();
+        config.include(std::env::var("DEP_QT_INCLUDE_PATH").expect("Qt include path"));
+        for flag in std::env::var("DEP_QT_COMPILE_FLAGS")
+            .unwrap_or_default()
+            .split(';')
+            .filter(|s| !s.is_empty())
+        {
+            config.flag(flag);
+        }
+        config.build("src/qt_ui/mod.rs");
+        println!("cargo:rustc-link-lib=Qt6UiTools");
+    }
     #[cfg(windows)]
     {
         let mut r = winresource::WindowsResource::new();

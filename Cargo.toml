@@ -13,7 +13,14 @@ path = "src/lib.rs"
 name = "HanroroWidget"
 path = "src/main.rs"
 
+[features]
+default = []
+original-ui = ["dep:qmetaobject", "dep:qttypes", "dep:cpp", "dep:cpp_build"]
+
 [dependencies]
+qmetaobject = { git = "https://github.com/woboq/qmetaobject-rs", rev = "1f4d09a0787daa1a97e17bd12b8d1d4e9d8c70c8", features = ["webengine"], optional = true }
+qttypes = { git = "https://github.com/woboq/qmetaobject-rs", rev = "1f4d09a0787daa1a97e17bd12b8d1d4e9d8c70c8", features = ["qtquick", "qtwebengine", "qtmultimedia"], optional = true }
+cpp = { version = "0.5", optional = true }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -21,6 +28,7 @@ chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.10"
 semver = "1"
 log = "0.4"
+tiny_http = "0.12"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
@@ -39,7 +47,6 @@ reqwest = { version = "0.12", default-features = false, features = ["blocking", 
 tray-icon = "0.21"
 wry = "0.53"
 tao = "0.34"
-tiny_http = "0.12"
 url = "2"
 windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Media_Control", "Media_Playback", "Media_Core", "Storage_Streams", "Win32_Foundation", "Win32_System_Com", "Win32_System_Threading", "Win32_System_Registry", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Diagnostics_Debug", "Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_Security"] }
 
@@ -54,3 +61,11 @@ winresource = "0.1"
 
 [patch.crates-io]
 egui-winit = { path = "vendor/egui-winit" }
+
+[build-dependencies]
+cpp_build = { version = "0.5", optional = true }
+
+[[bin]]
+name = "HanroroUiPreview"
+path = "src/qt_preview.rs"
+required-features = ["original-ui"]

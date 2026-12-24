@@ -1,0 +1,210 @@
+{
+  "version": 4,
+  "petPhoto": "coat",
+  "petPhotos": [],
+  "petEnabled": true,
+  "petWalking": true,
+  "petSize": 240,
+  "petSpeed": 55,
+  "petPosition": {},
+  "macDock": false,
+  "dockAutoHide": false,
+  "hideTaskbar": false,
+  "winKeySearch": false,
+  "shellRevision": 4,
+  "wallpaperQuality": "4k",
+  "nightLighting": false,
+  "theme": "apricot",
+  "backgroundMode": "image",
+  "background": "",
+  "imageBackground": "",
+  "videoBackground": "",
+  "wallpaperSlides": [],
+  "wallpaperRotation": false,
+  "screen": "",
+  "motion": true,
+  "fps": 30,
+  "photoInterval": 30,
+  "clockHourCycle": "12",
+  "clockPeriod": "english",
+  "clockPeriodPosition": "before",
+  "clockHourPadding": false,
+  "clockLoro": true,
+  "clockTemplate": "{period} {hour}:{minute}:{second}",
+  "clockOutlineWidth": 1.0,
+  "photoTransition": true,
+  "photoTransitionMs": 800,
+  "clockFormat": "ampm",
+  "clockSeconds": false,
+  "clockTimeVisible": true,
+  "clockOutline": false,
+  "clockOutlineColor": "",
+  "wallpaperFit": "fill",
+  "mediaSource": "",
+  "dim": 0.0,
+  "volume": 0.6,
+  "slideshow": true,
+  "widgets": {
+    "hanroro": {
+      "x": 820,
+      "y": 54,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "clock": {
+      "x": 64,
+      "y": 54,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "photos": {
+      "x": 1330,
+      "y": 86,
+      "scale": 0.8,
+      "visible": false,
+      "color": ""
+    },
+    "player": {
+      "x": 64,
+      "y": 296,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "memo": {
+      "x": 436,
+      "y": 296,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "calendar": {
+      "x": 820,
+      "y": 532,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "dock": {
+      "x": 64,
+      "y": 736,
+      "scale": 0.94,
+      "visible": true,
+      "color": ""
+    },
+    "visualizer": {
+      "x": 820,
+      "y": 54,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "system": {
+      "x": 1180,
+      "y": 54,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    },
+    "focus": {
+      "x": 1180,
+      "y": 270,
+      "scale": 1.0,
+      "visible": true,
+      "color": ""
+    }
+  },
+  "photos": [],
+  "playlist": [],
+  "memo": "",
+  "tasks": [],
+  "selectedTask": -1,
+  "links": [
+    {
+      "title": "팬 페이지",
+      "target": "https://hanroro.mars0216.com",
+      "glyph": "home"
+    },
+    {
+      "title": "인스타그램",
+      "target": "https://www.instagram.com/hanr0r0/",
+      "glyph": "camera"
+    },
+    {
+      "title": "사진 보관함",
+      "target": "https://drive.google.com/drive/folders/12XMxlyG-_EHeyMdRtWctJwzu_sDwnL1u",
+      "glyph": "folder"
+    },
+    {
+      "title": "유튜브",
+      "target": "https://www.youtube.com/results?search_query=HANRORO",
+      "glyph": "play"
+    },
+    {
+      "title": "음악",
+      "target": "https://open.spotify.com/search/HANRORO",
+      "glyph": "music"
+    },
+    {
+      "title": "문서",
+      "target": "special:documents",
+      "glyph": "folder"
+    },
+    {
+      "title": "다운로드",
+      "target": "special:downloads",
+      "glyph": "download"
+    },
+    {
+      "title": "메모",
+      "target": "action:memo",
+      "glyph": "edit"
+    },
+    {
+      "title": "배경 변경",
+      "target": "action:background",
+      "glyph": "image"
+    },
+    {
+      "title": "재생 앱 연결",
+      "target": "action:music",
+      "glyph": "plus"
+    },
+    {
+      "title": "기념일",
+      "target": "action:events",
+      "glyph": "calendar"
+    },
+    {
+      "title": "버튼 관리",
+      "target": "action:shortcuts",
+      "glyph": "app"
+    }
+  ],
+  "events": [],
+  "selectedTrack": 0,
+  "photoIndex": 0,
+  "layoutRevision": 4,
+  "layoutPreset": "left",
+  "hideDesktopIcons": true,
+  "fontPreset": "round",
+  "focusTimer": {
+    "minutes": 25,
+    "phase": "focus",
+    "remaining": 1500,
+    "deadline": 0,
+    "finished": false,
+    "alarmMode": "bell",
+    "alarmFile": "",
+    "alarmVolume": 0.65
+  },
+  "decorations": [],
+  "audioReactive": true,
+  "updatesAutoCheck": true,
+  "updatesAutoInstall": false,
+  "widgetColor": "",
+  "accentColor": "#edb8b4",
+  "widgetOpacity": 0.9
+}

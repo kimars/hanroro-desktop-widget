@@ -5,7 +5,10 @@ use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
     thread,
     time::Duration,
 };
@@ -23,23 +26,31 @@ pub struct UpdateState {
     pub status: String,
     pub installer: Option<PathBuf>,
     pub busy: bool,
+    pub progress: u32,
+    pub phase: String,
 }
 pub struct Updates {
     pub state: Arc<Mutex<UpdateState>>,
     directory: PathBuf,
+    cancelled: Arc<AtomicBool>,
 }
 impl Updates {
     pub fn new(directory: PathBuf) -> Self {
         Self {
             state: Arc::new(Mutex::new(UpdateState::default())),
             directory,
+            cancelled: Arc::new(AtomicBool::new(false)),
         }
     }
     pub fn check(&self) {
         if self.state.lock().unwrap().busy {
             return;
         }
-        self.state.lock().unwrap().busy = true;
+        {
+            let mut s = self.state.lock().unwrap();
+            s.busy = true;
+            s.phase = "checking".into();
+        }
         let state = self.state.clone();
         thread::spawn(move || {
             let result = (|| -> Result<Option<Feed>> {
@@ -68,6 +79,12 @@ impl Updates {
             match result {
                 Ok(f) => {
                     s.feed = f;
+                    s.phase = if s.feed.is_some() {
+                        "available"
+                    } else {
+                        "current"
+                    }
+                    .into();
                     s.status = if s.feed.is_some() {
                         "새 업데이트가 있습니다.".into()
                     } else {
@@ -75,11 +92,15 @@ impl Updates {
                     };
                 }
                 Err(e) => {
+                    s.phase = "error".into();
                     s.status = "업데이트 정보를 확인하지 못했습니다.".into();
                     log::warn!("Update check: {e:#}");
                 }
             }
         });
+    }
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::Relaxed);
     }
     pub fn download(&self) {
         let mut state = self.state.lock().unwrap();
@@ -90,6 +111,10 @@ impl Updates {
             return;
         };
         state.busy = true;
+        state.phase = "downloading".into();
+        state.progress = 0;
+        self.cancelled.store(false, Ordering::Relaxed);
+        let cancelled = self.cancelled.clone();
         state.status = "업데이트를 내려받고 있습니다.".into();
         drop(state);
         let out = self.state.clone();
@@ -111,6 +136,9 @@ impl Updates {
                 use std::io::Read;
                 let mut buf = [0; 65536];
                 loop {
+                    if cancelled.load(Ordering::Relaxed) {
+                        bail!("다운로드 취소");
+                    }
                     let n = response.read(&mut buf)?;
                     if n == 0 {
                         break;
@@ -121,6 +149,8 @@ impl Updates {
                     }
                     hasher.update(&buf[..n]);
                     file.write_all(&buf[..n])?;
+                    out.lock().unwrap().progress =
+                        ((size.saturating_mul(100) / feed.size).min(100)) as u32;
                 }
                 file.sync_all()?;
                 if size != feed.size
@@ -137,11 +167,24 @@ impl Updates {
             match result {
                 Ok(p) => {
                     s.installer = Some(p);
+                    s.phase = "ready".into();
+                    s.progress = 100;
                     s.status = "설치 준비가 끝났습니다.".into();
                 }
                 Err(e) => {
                     log::warn!("Update download: {e:#}");
-                    s.status = "업데이트 파일을 받지 못했습니다.".into();
+                    s.phase = if cancelled.load(Ordering::Relaxed) {
+                        "available"
+                    } else {
+                        "error"
+                    }
+                    .into();
+                    s.status = if cancelled.load(Ordering::Relaxed) {
+                        "다운로드를 취소했습니다."
+                    } else {
+                        "업데이트 파일을 받지 못했습니다."
+                    }
+                    .into();
                 }
             }
         });

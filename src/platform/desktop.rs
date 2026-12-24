@@ -61,6 +61,12 @@ unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
     }
 }
 pub fn attach(title: &str) -> Option<HWND> {
+    attach_surface(title, true)
+}
+pub fn attach_qt(title: &str) -> Option<HWND> {
+    attach_surface(title, false)
+}
+fn attach_surface(title: &str, direct_composition: bool) -> Option<HWND> {
     unsafe {
         let hwnd = FindWindowW(None, &HSTRING::from(title)).ok()?;
         let progman = FindWindowW(w!("Progman"), None).ok()?;
@@ -70,7 +76,11 @@ pub fn attach(title: &str) -> Option<HWND> {
             GWL_EXSTYLE,
             (ex | WS_EX_TOOLWINDOW.0 as isize
                 | WS_EX_NOACTIVATE.0 as isize
-                | WS_EX_NOREDIRECTIONBITMAP.0 as isize)
+                | if direct_composition {
+                    WS_EX_NOREDIRECTIONBITMAP.0 as isize
+                } else {
+                    0
+                })
                 & !(WS_EX_APPWINDOW.0 as isize),
         );
         log::info!("DirectComposition desktop surface attached hwnd={hwnd:?}");
@@ -113,9 +123,15 @@ pub fn text_input(hwnd: HWND, enabled: bool) {
     }
 }
 pub fn sync(hwnd: HWND) {
+    sync_surface(hwnd, true)
+}
+pub fn sync_qt(hwnd: HWND) {
+    sync_surface(hwnd, false)
+}
+fn sync_surface(hwnd: HWND, direct_composition: bool) {
     unsafe {
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
+        if direct_composition && ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
         }
         if let Ok(progman) = FindWindowW(w!("Progman"), None) {
@@ -153,11 +169,15 @@ pub fn icons(hidden: bool) {
     }
 }
 pub fn open(target: &str) {
+    let app = target
+        .strip_prefix("app:")
+        .filter(|s| !s.is_empty() && s.len() < 2048 && !s.contains(['\r', '\n', '\0']))
+        .map(|s| format!("shell:AppsFolder\\{s}"));
     let value = match target {
         "special:recycle" => "shell:RecycleBinFolder",
         "special:downloads" => "shell:Downloads",
         "special:documents" => "shell:Personal",
-        _ => target,
+        _ => app.as_deref().unwrap_or(target),
     };
     if value.starts_with("action:") {
         return;
@@ -415,8 +435,42 @@ pub fn move_to_screen(hwnd: HWND, name: &str) {
 pub fn ensure_composition(hwnd: HWND) {
     unsafe {
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-        if ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
+        if direct_composition && ex & WS_EX_NOREDIRECTIONBITMAP.0 as isize == 0 {
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_NOREDIRECTIONBITMAP.0 as isize);
+        }
+    }
+}
+
+pub fn show_desktop() {
+    unsafe {
+        if let Ok(tray) = FindWindowW(w!("Shell_TrayWnd"), None) {
+            let _ = PostMessageW(Some(tray), WM_COMMAND, WPARAM(419), LPARAM(0));
+        }
+    }
+}
+
+pub fn attach_auxiliary(hwnd: HWND) {
+    unsafe {
+        if let Ok(progman) = FindWindowW(w!("Progman"), None) {
+            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            SetWindowLongPtrW(
+                hwnd,
+                GWL_EXSTYLE,
+                (ex | WS_EX_TOOLWINDOW.0 as isize | WS_EX_NOACTIVATE.0 as isize)
+                    & !(WS_EX_APPWINDOW.0 as isize),
+            );
+            SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, progman.0 as isize);
+            if let Ok(previous) = GetWindow(progman, GW_HWNDPREV) {
+                let _ = SetWindowPos(
+                    hwnd,
+                    Some(previous),
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                );
+            }
         }
     }
 }

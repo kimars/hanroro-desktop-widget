@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><style>html,body,#player{margin:0;width:100%;height:100%;background:#151a18;overflow:hidden}</style><div id="player"></div><script>
+let player;const video=VIDEO_ID,start=START,end=END;
+function report(){if(!player||!player.getPlayerState)return;if(end>start&&player.getCurrentTime()>=end)player.pauseVideo();console.log('HANRORO_STATE:'+JSON.stringify({playing:player.getPlayerState()===1,position:Math.max(0,Math.round((player.getCurrentTime()-start)*1000)),duration:Math.round(((end>start?end:player.getDuration())-start)*1000)}));}
+function onYouTubeIframeAPIReady(){player=new YT.Player('player',{videoId:video,width:'100%',height:'100%',playerVars:{playsinline:1,autoplay:1,start:start,end:end||undefined,origin:location.origin},events:{onReady:e=>{e.target.playVideo();report();},onStateChange:report,onError:e=>console.log('HANRORO_ERROR:'+e.data)}});}
+function control(action,value){if(!player)return;if(action==='toggle'){if(player.getPlayerState()===1)player.pauseVideo();else {if(end>start&&player.getCurrentTime()>=end)player.seekTo(start,true);player.playVideo();}}if(action==='seek')player.seekTo(start+value*((end>start?end:player.getDuration())-start),true);report();}
+setInterval(report,250);setTimeout(()=>{if(!player)console.log('HANRORO_ERROR:network')},12000);
+</script><script src="https://www.youtube.com/iframe_api"></script></html>
