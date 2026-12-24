@@ -15,7 +15,12 @@ fn main() {
             config.flag(flag);
         }
         config.build("src/qt_ui/mod.rs");
-        println!("cargo:rustc-link-lib=Qt6UiTools");
+        // Match qttypes' MSVC debug suffix. Mixing release UiTools with the
+        // debug Qt GUI runtime creates two application globals in one process.
+        let qt_debug = std::env::var("DEBUG").as_deref() == Ok("true")
+            && std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+            && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
+        println!("cargo:rustc-link-lib=Qt6UiTools{}", if qt_debug { "d" } else { "" });
     }
     #[cfg(windows)]
     {
