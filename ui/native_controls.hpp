@@ -107,7 +107,8 @@
     if(auto*l=qobject_cast<QListWidget*>(w)){QObject::connect(l,&QListWidget::currentRowChanged,l,[l](int v){originalEvent(l,"currentRowChanged",v);});QObject::connect(l,&QListWidget::itemClicked,l,[l](QListWidgetItem*){originalEvent(l,"itemClicked",l->currentRow());});QObject::connect(l,&QListWidget::itemDoubleClicked,l,[l](QListWidgetItem*){originalEvent(l,"itemDoubleClicked",l->currentRow());});}
    }
   }
-  bool load(const QString&directory){
+  bool load(QString directory){
+   directory=QDir::fromNativeSeparators(directory);
    qWarning()<<"Settings load begin"<<QCoreApplication::instance()<<qobject_cast<QGuiApplication*>(QCoreApplication::instance())<<QThread::currentThreadId();
    assets=directory+"/assets";QFile manifest(directory+"/ui/settings-controls.json");if(!manifest.open(QIODevice::ReadOnly))return false;auto manifestBytes=manifest.readAll();manifestBytes.replace("@ASSETS@",assets.toUtf8());controls=QJsonDocument::fromJson(manifestBytes).object();
    QFile form(directory+"/ui/settings.ui");if(!form.open(QIODevice::ReadOnly))return false;QByteArray bytes=form.readAll();bytes.replace("@ASSETS@",assets.toUtf8());bytes.replace("@ROOT@",directory.toUtf8());bytes.replace("@VERSION@",QCoreApplication::applicationVersion().toUtf8());QBuffer buffer(&bytes);buffer.open(QIODevice::ReadOnly);OriginalLoader loader;loader.clearPluginPaths();qWarning()<<"Settings loader ready"<<QCoreApplication::instance();root=qobject_cast<QDialog*>(loader.load(&buffer));if(!root){qWarning()<<"Original settings UI load failed:"<<loader.errorString();return false;}

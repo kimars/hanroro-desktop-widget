@@ -11,6 +11,7 @@ static QPointer<QQuickWindow> originalTransition;
 static QString originalLogPath;
 static QMutex originalLogMutex;
 static void originalQtMessage(QtMsgType type,const QMessageLogContext&,const QString&message){if(type==QtDebugMsg)return;QMutexLocker lock(&originalLogMutex);QFile file(originalLogPath);if(file.open(QIODevice::WriteOnly|QIODevice::Append)){QByteArray line=QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8()+" Qt "+message.toUtf8()+"\n";file.write(line);file.flush();}}
+#include "native_crash.hpp"
 static QPointer<QSystemTrayIcon> originalTray;
 static QPointer<QMenu> originalTrayMenu;
 static QJsonValue originalRuntime(const QJsonObject&r){
@@ -29,7 +30,7 @@ static QJsonValue originalRuntime(const QJsonObject&r){
  if(op=="appWindow")return originalToggleApp(r.value("target").toString());
  if(op=="launch"){QString path=r.value("target").toString();return QDesktopServices::openUrl(QFileInfo::exists(path)?QUrl::fromLocalFile(path):QUrl(path));}
  if(op=="screens"){QJsonArray rows;for(auto*s:QGuiApplication::screens()){auto g=s->availableGeometry(),full=s->geometry();rows.append(QJsonObject{{"name",s->name()},{"x",g.x()},{"y",g.y()},{"width",g.width()},{"height",g.height()},{"fullX",full.x()},{"fullY",full.y()},{"fullWidth",full.width()},{"fullHeight",full.height()},{"dpr",s->devicePixelRatio()}});}return rows;}
- if(op=="logging"){originalLogPath=r.value("directory").toString()+"/app.log";qInstallMessageHandler(originalQtMessage);return true;}
+ if(op=="logging"){originalLogPath=r.value("directory").toString()+"/app.log";originalInstallCrashLog(originalLogPath+".crash.log");qInstallMessageHandler(originalQtMessage);return true;}
  if(!w)return QJsonValue();
  if(op=="transitionClose"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}return true;}
  if(op=="transitionCreate"){

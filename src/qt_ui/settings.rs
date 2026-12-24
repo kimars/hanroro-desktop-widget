@@ -587,7 +587,7 @@ impl SettingsAdapter {
                 ""
             }
         )
-        .replace("@ASSETS@", &c.assets.to_string_lossy());
+        .replace("@ASSETS@", &c.assets.to_string_lossy().replace('\\', "/"));
         ops.push(json!({"op":"style","dark":dark,"value":css}));
         self.op(b, json!({"op":"batch","items":ops}));
     }
