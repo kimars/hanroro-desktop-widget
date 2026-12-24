@@ -121,6 +121,7 @@ pub struct Pet {
     next_look: Instant,
     look: usize,
     path: String,
+    signature: String,
     phase: f64,
     walk_blend: f64,
     angle: f64,
@@ -139,6 +140,7 @@ impl Default for Pet {
             next_look: Instant::now() + Duration::from_secs(90),
             look: 0,
             path: String::new(),
+            signature: String::new(),
             phase: 0.,
             walk_blend: 0.,
             angle: 0.,
@@ -271,27 +273,28 @@ impl Pet {
         );
         let paths = Self::looks(c);
         let appearance = c.store.string("petPhoto");
-        let look = if appearance == "auto" {
-            if Instant::now() >= self.next_look && !matches!(self.motion.mode, "held" | "fall") {
-                self.look = (self.look + 1) % paths.len();
-                self.next_look = Instant::now() + Duration::from_secs(90);
-            }
-            self.look % paths.len()
-        } else if appearance == "tee" {
-            1
-        } else {
-            appearance
-                .strip_prefix("custom:")
-                .and_then(|s| s.parse::<usize>().ok())
-                .map(|i| i + 2)
-                .filter(|i| *i < paths.len())
-                .unwrap_or(0)
-        };
-        if self.path.is_empty() || self.path != paths[look] && appearance != "auto" {
-            self.path = paths[look].clone();
+        let signature = format!("{appearance}:{paths:?}");
+        if signature != self.signature {
+            self.signature = signature;
+            self.look = if appearance == "tee" {
+                1
+            } else {
+                appearance
+                    .strip_prefix("custom:")
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .map(|i| i + 2)
+                    .filter(|i| *i < paths.len())
+                    .unwrap_or(0)
+            };
+            self.path = paths[self.look].clone();
         }
-        if appearance == "auto" {
-            self.path = paths[look].clone();
+        if appearance == "auto"
+            && Instant::now() >= self.next_look
+            && !matches!(self.motion.mode, "held" | "fall")
+        {
+            self.look = (self.look + 1) % paths.len();
+            self.path = paths[self.look].clone();
+            self.next_look = Instant::now() + Duration::from_secs(90);
         }
         self.phase += dt.clamp(0., 0.1);
         self.walk_blend = follow(

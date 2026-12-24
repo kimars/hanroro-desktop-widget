@@ -612,7 +612,12 @@ impl QtBridge {
             settings::event(self, args)
         } else if matches!(
             name,
-            "settingsFiles" | "fileReply" | "settingsColor" | "settingsApp" | "settingsAppsReload"
+            "settingsFiles"
+                | "fileReply"
+                | "settingsColor"
+                | "settingsApp"
+                | "settingsAppsReload"
+                | "settingsWallpaperDuration"
         ) {
             settings::reply(self, name, args)
         } else {

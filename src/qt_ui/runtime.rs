@@ -3,6 +3,7 @@ use controller::{Controller, Effect};
 #[derive(Default)]
 pub struct Runtime {
     pub pet: super::pet::Pet,
+    background_attached: bool,
     #[cfg(windows)]
     hwnd: Option<windows::Win32::Foundation::HWND>,
     #[cfg(windows)]
@@ -28,6 +29,7 @@ impl Runtime {
                     &json!({"op":"desktop","enabled":enabled,"screen":c.store.data["screen"]}),
                 );
                 c.desktop = enabled;
+                self.background_attached = false;
                 #[cfg(windows)]
                 {
                     if enabled {
@@ -129,7 +131,7 @@ impl Runtime {
                 if let Ok(Some(status)) = child.try_wait() {
                     if !status.success() {
                         c.effects.push(Effect::Toast(
-                            "背景 적용 실패. 설정에서 다시 적용해 주세요.".replace("背景", "배경"),
+                            "배경 적용 실패. 설정에서 다시 적용해 주세요.".into(),
                         ));
                     }
                     self.wallpaper = None;
@@ -143,8 +145,19 @@ impl Runtime {
             }
             crate::platform::desktop::icons(c.store.flag("hideDesktopIcons"));
             if c.store.string("backgroundMode") == "video" {
+                if !self.background_attached {
+                    self.background_attached =
+                        native::runtime_op(&json!({"op":"attachBackground"})) == true;
+                    if !self.background_attached {
+                        c.effects.push(Effect::Toast(
+                            "영상 배경 연결 실패. 사진 배경을 유지합니다.".into(),
+                        ));
+                        c.set_option("backgroundMode", json!("image"));
+                    }
+                }
                 return;
             }
+            self.background_attached = false;
             let info = native::runtime_op(&json!({"op":"rootInfo"}));
             let source = c.active_wallpaper();
             if source.is_empty() {

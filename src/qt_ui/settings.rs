@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 pub struct SettingsAdapter {
     pub schema: Value,
     pub link_row: i32,
+    pub link_mode: i32,
     pub link_glyph: String,
     pub link_icon: String,
     pub event_attachment: String,
@@ -15,6 +16,7 @@ impl SettingsAdapter {
         Self {
             schema: serde_json::from_str(include_str!("../../ui/settings-bindings.json")).unwrap(),
             link_row: -1,
+            link_mode: 0,
             link_glyph: "home".into(),
             link_icon: String::new(),
             event_attachment: String::new(),
@@ -177,12 +179,29 @@ impl SettingsAdapter {
         Ok(())
     }
     fn reply(&mut self, b: &mut QtBridge, name: &str, args: Vec<Value>) {
+        if name == "settingsWallpaperDuration" {
+            if let (Some(index), Some(seconds)) = (
+                args.first().and_then(Value::as_u64),
+                args.get(1).and_then(Value::as_f64),
+            ) {
+                let c = b.controller.as_mut().unwrap();
+                if let Some(row) = c.store.data["wallpaperSlides"]
+                    .as_array_mut()
+                    .and_then(|a| a.get_mut(index as usize))
+                {
+                    row["seconds"] = json!(seconds.clamp(1., 86400.).round());
+                    c.mark();
+                }
+            }
+            return;
+        }
         if name == "settingsAppsReload" {
             self.load_apps();
             return;
         }
         if name == "settingsApp" {
             if let Some(row) = args.first() {
+                self.panel_action(b, "switch_link_mode", vec![json!(0)], &Value::Null);
                 self.set(b, "link_title", row["name"].clone());
                 self.set(
                     b,
@@ -195,11 +214,35 @@ impl SettingsAdapter {
                 );
                 self.link_glyph = "app".into();
                 self.link_icon.clear();
-                self.panel_action(b, "switch_link_mode", vec![json!(0)], &Value::Null);
             }
             return;
         }
         let kind = args.first().and_then(Value::as_str).unwrap_or("");
+        if kind == "bindHanroro" {
+            if let (Some(path), Some(id)) = (
+                args.get(1).and_then(|a| a[0].as_str()),
+                args.get(2).and_then(Value::as_str),
+            ) {
+                match b.controller.as_ref().unwrap().ingest(path) {
+                    Ok(saved) => {
+                        let c = b.controller.as_mut().unwrap();
+                        if !c.store.data["hanroroFiles"].is_object() {
+                            c.store.data["hanroroFiles"] = json!({});
+                        }
+                        c.store.data["hanroroFiles"][id] = json!(saved);
+                        c.mark();
+                        c.action("playHanroro", vec![json!(id)]);
+                    }
+                    Err(e) => b
+                        .controller
+                        .as_mut()
+                        .unwrap()
+                        .effects
+                        .push(controller::Effect::Toast(e.to_string())),
+                }
+            }
+            return;
+        }
         if name == "settingsColor" {
             let color = args.get(2).and_then(Value::as_str).unwrap_or("");
             if color.len() != 7
@@ -307,6 +350,12 @@ impl SettingsAdapter {
                 "core:scaleWidget" => {
                     Some(d["widgets"][args[0].as_str().unwrap_or("")]["scale"].clone())
                 }
+                "panel:switch_link_mode" => {
+                    Some(json!(args[0].as_i64() == Some(self.link_mode as i64)))
+                }
+                "panel:glyph" => Some(json!(
+                    args[0].as_str() == Some(self.link_glyph.as_str()) && self.link_icon.is_empty()
+                )),
                 "panel:change_clock_cycle" => {
                     Some(json!(if d["clockHourCycle"] == "24" { 1 } else { 0 }))
                 }
@@ -322,6 +371,7 @@ impl SettingsAdapter {
             }
             if command == "panel:autostart" {
                 ops.push(json!({"op":"enabled","name":name,"value":cfg!(windows)}));
+                ops.push(json!({"op":"set","name":name,"value":self.op(b,json!({"op":"autostartEnabled"}))}));
             }
         }
         let feature = c.features();
@@ -400,7 +450,79 @@ impl SettingsAdapter {
         ] {
             ops.push(json!({"op":"enabled","name":name,"value":enabled}));
         }
-        for(name,rows)in[("tasks",c.store.array("tasks").into_iter().map(|t|json!({"text":format!("{}{}",if t["done"]==true{"완료 · "}else{""},t["title"].as_str().or(t["text"].as_str()).unwrap_or("할 일"))})).collect::<Vec<_>>()),("events",c.store.array("events").into_iter().map(|e|json!({"text":format!("{}  {}",e["date"].as_str().unwrap_or(""),e["title"].as_str().unwrap_or(""))})).collect()),("wallpaper_list",c.store.array("wallpaperSlides").into_iter().map(|r|json!({"text":format!("{}  ·  {}초",std::path::Path::new(r["path"].as_str().unwrap_or("")).file_name().unwrap_or_default().to_string_lossy(),r["seconds"])})).collect()),("link_list",c.store.array("links").into_iter().map(|r|{let glyph=r["glyph"].as_str().filter(|x|!x.is_empty()).unwrap_or("app");let icon=if let Some(path)=r["icon"].as_str().filter(|x|!x.is_empty()){path.to_string()}else{c.assets.join("icons").join(if d["theme"]=="night"{"light"}else{"dark"}).join(format!("{glyph}.svg")).to_string_lossy().into()};json!({"text":r["title"],"data":if r["target"].as_str().unwrap_or("").starts_with("http"){"웹사이트"}else if r["target"].as_str().unwrap_or("").starts_with("action:"){"기능"}else{"파일 · 폴더"},"icon":icon})}).collect())]{ops.push(json!({"op":"list","name":name,"items":rows}));}
+        let tasks:Vec<_>=c.store.array("tasks").iter().map(|t|json!({"text":format!("{}{}",if t["done"]==true{"완료 · "}else{""},t["title"].as_str().or(t["text"].as_str()).unwrap_or("할 일"))})).collect();
+        let events:Vec<_>=c.store.array("events").iter().map(|e|json!({"text":format!("{}  {}",e["date"].as_str().unwrap_or(""),e["title"].as_str().unwrap_or(""))})).collect();
+        let slides:Vec<_>=c.store.array("wallpaperSlides").iter().map(|r|json!({"path":r["path"],"seconds":r["seconds"],"text":std::path::Path::new(r["path"].as_str().unwrap_or("")).file_name().unwrap_or_default().to_string_lossy()})).collect();
+        let links:Vec<_>=c.store.array("links").iter().map(|r|{let target=r["target"].as_str().unwrap_or("");let glyph=r["glyph"].as_str().filter(|x|!x.is_empty()).unwrap_or("app");let icon=r["icon"].as_str().filter(|x|!x.is_empty()).map(str::to_owned).unwrap_or_else(||c.assets.join("icons/dark").join(format!("{glyph}.svg")).to_string_lossy().into());json!({"text":r["title"],"data":if target.starts_with("http"){"웹사이트"}else if target.starts_with("app:"){"앱"}else if target.starts_with("action:")||target.starts_with("special:"){"기능"}else{"파일 · 폴더"},"icon":icon,"tooltip":target})}).collect();
+        for (name, rows) in [
+            ("tasks", tasks),
+            ("events", events),
+            ("wallpaper_list", slides),
+            ("link_list", links),
+        ] {
+            ops.push(json!({"op":"list","name":name,"items":rows}));
+        }
+        let title = self.text(b, "link_title");
+        let target = self.text(b, "link_target");
+        ops.push(json!({"op":"set","name":"link_preview_title","value":if title.trim().is_empty(){"새 버튼"}else{title.trim()}}));
+        ops.push(json!({"op":"set","name":"link_preview_type","value":if target.starts_with("http"){"웹사이트"}else if target.starts_with("app:"){"앱"}else if target.starts_with("action:")||target.starts_with("special:"){"기능"}else if target.is_empty(){""}else{"파일 · 폴더"}}));
+        let icon = if self.link_icon.is_empty() {
+            c.assets
+                .join("icons/dark")
+                .join(format!("{}.svg", self.link_glyph))
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            self.link_icon.clone()
+        };
+        ops.push(
+            json!({"op":"image","name":"link_preview_icon","path":icon,"width":24,"height":24}),
+        );
+        ops.push(json!({"op":"enabled","name":"link_save","value":!title.trim().is_empty()&&!target.trim().is_empty()}));
+        ops.push(json!({"op":"visible","name":"link_target","value":self.link_mode==1}));
+        ops.push(json!({"op":"set","name":"icon_name","value":if self.link_icon.is_empty(){"기본 아이콘"}else{"사용자 이미지"}}));
+        let screens = native::runtime_op(&json!({"op":"screens"}));
+        let screen_rows: Vec<_> = screens
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| json!({"text":r["name"],"data":r["name"]}))
+            .collect();
+        ops.push(json!({"op":"combo","name":"screen","items":screen_rows,"selected":d["screen"]}));
+        #[cfg(windows)]
+        {
+            let u = c.updates.state.lock().unwrap().clone();
+            for (name, value) in [
+                (
+                    "update_status",
+                    json!(if u.status.is_empty() {
+                        "새 버전을 확인할 수 있어요."
+                    } else {
+                        &u.status
+                    }),
+                ),
+                (
+                    "update_notes",
+                    json!(u.feed.as_ref().map(|f| f.notes.as_str()).unwrap_or("")),
+                ),
+                ("update_progress", json!(u.progress)),
+            ] {
+                ops.push(json!({"op":"set","name":name,"value":value}));
+            }
+            for (name, value) in [
+                ("update_check", !u.busy),
+                (
+                    "update_apply",
+                    u.installer.is_some() || u.feed.is_some() && !u.busy,
+                ),
+                ("update_auto_check", !c.store.flag("updatesAutoInstall")),
+            ] {
+                ops.push(json!({"op":"enabled","name":name,"value":value}));
+            }
+            ops.push(json!({"op":"visible","name":"update_progress","value":u.phase=="downloading"||u.phase=="ready"}));
+            ops.push(json!({"op":"visible","name":"update_cancel","value":u.phase=="downloading"}));
+            ops.push(json!({"op":"set","name":"auto_diagnostic","value":if !c.store.flag("updatesAutoCheck"){"자동 확인 꺼짐"}else if c.started.elapsed()<Duration::from_secs(5){"자동 확인 대기 중"}else if u.busy{"자동 확인 중"}else{&u.status}}));
+        }
         let catalog: Value =
             serde_json::from_str(include_str!("../../assets/furniture/catalog.json")).unwrap();
         let rooms = c.store.array("decorations");
@@ -424,6 +546,31 @@ impl SettingsAdapter {
             looks.push(json!({"text":std::path::Path::new(p.as_str().unwrap_or("")).file_stem().unwrap_or_default().to_string_lossy(),"data":format!("custom:{i}")}));
         }
         ops.push(json!({"op":"combo","name":"pet_look","items":looks,"selected":d["petPhoto"]}));
+        let look = c.store.string("petPhoto");
+        let pet_path = look
+            .strip_prefix("custom:")
+            .and_then(|s| s.parse::<usize>().ok())
+            .and_then(|i| {
+                c.store
+                    .array("petPhotos")
+                    .get(i)
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            })
+            .unwrap_or_else(|| {
+                c.assets
+                    .join("pet")
+                    .join(if look == "tee" {
+                        "seated.png"
+                    } else {
+                        "standing.png"
+                    })
+                    .to_string_lossy()
+                    .into_owned()
+            });
+        ops.push(
+            json!({"op":"image","name":"pet_preview","path":pet_path,"width":130,"height":150}),
+        );
         ops.push(json!({"op":"enabled","name":"pet_remove","value":c.store.string("petPhoto").starts_with("custom:")}));
         ops.push(json!({"op":"image","name":"wallpaper_preview","path":c.active_wallpaper()}));
         ops.push(
@@ -525,7 +672,7 @@ impl SettingsAdapter {
                 );
             }
             "change_screen" => {
-                self.core(b, "setOption", vec![json!("screen"), value]);
+                self.core(b, "setOption", vec![json!("screen"), extra["data"].clone()]);
             }
             "apply_desktop" => {
                 self.core(b, "desktopMode", vec![]);
@@ -646,6 +793,8 @@ impl SettingsAdapter {
             }
             "new_link" => {
                 self.link_row = -1;
+                self.link_mode = 0;
+                self.op(b, json!({"op":"set","name":"target_stack","value":0}));
                 self.link_glyph = "home".into();
                 self.link_icon.clear();
                 self.set(b, "link_title", json!(""));
@@ -676,6 +825,7 @@ impl SettingsAdapter {
                     } else {
                         2
                     };
+                    self.link_mode = mode;
                     self.op(b, json!({"op":"set","name":"target_stack","value":mode}));
                 }
             }
@@ -719,8 +869,13 @@ impl SettingsAdapter {
                 }
             }
             "switch_link_mode" => {
+                let mode = value.as_i64().unwrap_or(0) as i32;
+                if mode != self.link_mode {
+                    self.set(b, "link_target", json!(""));
+                    self.set(b, "action_combo", json!(0));
+                }
+                self.link_mode = mode;
                 self.op(b, json!({"op":"set","name":"target_stack","value":value}));
-                self.set(b, "link_target", json!(""));
             }
             "set_action" => {
                 self.set(b, "link_target", extra["data"].clone());
@@ -843,6 +998,18 @@ impl SettingsAdapter {
                 .filter(|s| !s.is_empty())
                 .unwrap_or("#f2f7fb");
                 self.op(b,json!({"op":"palette","kind":name,"context":key,"color":color,"title":"색상 선택"}));
+            }
+            "autostart" => {
+                #[cfg(windows)]
+                if let Err(e) =
+                    crate::platform::desktop::autostart(value.as_bool().unwrap_or(false))
+                {
+                    b.controller
+                        .as_mut()
+                        .unwrap()
+                        .effects
+                        .push(controller::Effect::Toast(e.to_string()));
+                }
             }
             "pick_app" => {
                 self.op(b, json!({"op":"appPicker"}));

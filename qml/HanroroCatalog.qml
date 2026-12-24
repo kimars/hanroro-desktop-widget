@@ -30,7 +30,7 @@ WidgetFrame {
             Text {x:root.selectedAlbum?10:76;y:root.selectedAlbum?9:15;width:root.selectedAlbum?232:216;text:modelData.title;elide:Text.ElideRight;color:root.cardPalette.ink;font.family:bridge.uiFont;font.pixelSize:14;font.weight:Font.DemiBold}
             Text {x:root.selectedAlbum?10:76;y:root.selectedAlbum?31:40;width:220;text:root.selectedAlbum?(modelData.duration||""):(modelData.date+" / "+modelData.type+" / "+modelData.trackSummary);elide:Text.ElideRight;color:root.cardPalette.muted;font.family:bridge.uiFont;font.pixelSize:11}
             MouseArea {id:rowMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{if(root.selectedAlbum)bridge.playHanroro(modelData.id);else root.selectedAlbum=modelData}}
-            IconButton {x:254;y:root.selectedAlbum?8:20;width:40;height:38;icon:"play";enabled:root.selectedAlbum?!!modelData.video:!!modelData.tracks[0].video;opacity:enabled?1:.3;label:enabled?"재생":"공식 영상 미연결";ink:root.cardPalette.ink;onClicked:{if(root.selectedAlbum)bridge.playHanroro(modelData.id);else bridge.playHanroro(modelData.tracks[0].id)}}
+            IconButton {x:254;y:root.selectedAlbum?8:20;width:40;height:38;icon:"play";enabled:true;opacity:enabled?1:.3;label:"재생";ink:root.cardPalette.ink;onClicked:{if(root.selectedAlbum)bridge.playHanroro(modelData.id);else bridge.playHanroro(modelData.tracks[0].id)}}
         }
     }
     Text {x:20;y:root.hasPlayer?266:57;width:250;visible:!!root.selectedAlbum;text:root.selectedAlbum?(root.selectedAlbum.date+" / "+root.selectedAlbum.type+" / "+root.selectedAlbum.trackSummary):"";color:root.cardPalette.muted;font.family:bridge.uiFont;font.pixelSize:12}

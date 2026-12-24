@@ -1,18 +1,13 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 fn main() {
+    #[cfg(feature = "original-ui")]
+    hanroro_widget::qt_ui::configure_environment();
     #[cfg(windows)]
     if let Err(error) = hanroro_widget::platform::run() {
         log::error!("{error:#}");
         if std::env::args().any(|a| {
             a.ends_with("-worker")
-                || matches!(
-                    a.as_str(),
-                    "--web-widget"
-                        | "--web-probe"
-                        | "--media-probe"
-                        | "--self-test"
-                        | "--smoke-run"
-                )
+                || matches!(a.as_str(), "--media-probe" | "--self-test" | "--smoke-run")
         }) {
             eprintln!("{error:#}");
         } else {

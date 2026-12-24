@@ -2,7 +2,7 @@
  <class>original_0</class>
  <widget class="Settings" name="original_0">
   <property name="windowTitle">
-   <string>한로로 바탕화면 위젯 · 1.8.6</string>
+   <string>한로로 바탕화면 위젯 · @VERSION@</string>
   </property>
   <property name="minimumWidth">
    <number>776</number>
@@ -10000,7 +10000,7 @@ QToolTip {background:#2d4442;color:#f3f8f4;border:1px solid #48635c;border-radiu
               <item>
                <widget class="QLabel" name="original_27">
                 <property name="text">
-                 <string>현재 버전  1.8.6</string>
+                 <string>현재 버전  @VERSION@</string>
                 </property>
                 <property name="cursor">
                  <cursorShape>ArrowCursor</cursorShape>
@@ -10019,7 +10019,7 @@ QToolTip {background:#2d4442;color:#f3f8f4;border:1px solid #48635c;border-radiu
                  <bool>true</bool>
                 </property>
                 <property name="text">
-                 <string>/tmp/hanroro-original</string>
+                 <string>@ROOT@</string>
                 </property>
                 <property name="cursor">
                  <cursorShape>ArrowCursor</cursorShape>

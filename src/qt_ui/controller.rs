@@ -43,7 +43,6 @@ pub struct Controller {
     pub ringing: bool,
     pub selected_track: Value,
     pub player_url: String,
-    pub player_host: Option<super::player::PlayerHost>,
     pub player_state: Value,
     pub pending_attachments: Vec<String>,
     pub notice: Value,
@@ -184,7 +183,6 @@ impl Controller {
             ringing: false,
             selected_track: Value::Null,
             player_url: String::new(),
-            player_host: None,
             player_state: json!({"playing":false,"position":0,"duration":0}),
             pending_attachments: vec![],
             notice: json!({"visible":false,"version":"","phase":"available","progress":0,"seconds":0,"waiting":false,"demo":false}),
@@ -203,7 +201,7 @@ impl Controller {
             metrics_link,
             #[cfg(windows)]
             updates: crate::platform::updates::Updates::new(directory),
-            last_update: t - Duration::from_secs(30),
+            last_update: t - Duration::from_secs(6 * 3600 + 1),
             notice_tick: t,
         })
     }
@@ -770,7 +768,13 @@ impl Controller {
                                 .unwrap()
                                 .iter()
                                 .flat_map(|a| a["tracks"].as_array().unwrap())
-                                .filter(|t| t["video"].as_str().is_some_and(|s| !s.is_empty()))
+                                .filter(|t| {
+                                    t["id"].as_str().is_some_and(|id| {
+                                        self.store.data["hanroroFiles"][id]
+                                            .as_str()
+                                            .is_some_and(|p| std::path::Path::new(p).is_file())
+                                    })
+                                })
                                 .collect();
                             if let Some(at) = tracks
                                 .iter()
@@ -814,38 +818,20 @@ impl Controller {
                     .flat_map(|a| a["tracks"].as_array().unwrap())
                     .find(|t| t["id"] == s(0))
                 {
-                    let video = track["video"].as_str().unwrap_or("");
-                    if !crate::model::valid_video(video) {
-                        self.effects.push(Effect::Toast(
-                            "이 곡의 공식 재생 영상은 아직 연결되지 않았습니다.".into(),
-                        ));
+                    let path = self.store.data["hanroroFiles"][s(0)]
+                        .as_str()
+                        .unwrap_or("")
+                        .to_owned();
+                    if !std::path::Path::new(&path).is_file() {
+                        self.effects.push(Effect::ChooseFiles("bindHanroro".into(),json!({"context":s(0),"title":"곡에 사용할 내 음원 파일 선택","filter":"미디어 (*.mp3 *.wav *.flac *.m4a *.ogg *.mp4 *.webm)"})));
                         return Value::Null;
-                    }
-                    if self.player_host.is_none() {
-                        match super::player::PlayerHost::new() {
-                            Ok(host) => self.player_host = Some(host),
-                            Err(e) => {
-                                self.effects
-                                    .push(Effect::Toast(format!("재생 연결 실패: {e}")));
-                                return Value::Null;
-                            }
-                        }
                     }
                     if self.media.playing {
                         self.media_command(MediaCommand::Pause);
                     }
                     self.selected_track = track.clone();
                     self.player_state = json!({"playing":false,"position":0,"duration":0});
-                    self.player_url = self
-                        .player_host
-                        .as_ref()
-                        .unwrap()
-                        .url(
-                            video,
-                            track["start"].as_u64().unwrap_or(0),
-                            track["end"].as_u64().unwrap_or(0),
-                        )
-                        .unwrap();
+                    self.player_url = local_url(std::path::Path::new(&path));
                 }
             }
             "hanroroPlaybackState" => {
@@ -865,7 +851,7 @@ impl Controller {
                 self.selected_track = Value::Null;
             }
             "hanroroPlaybackError" => self.effects.push(Effect::Toast(
-                "공식 플레이어에서 재생하지 못했습니다. 영상과 연결을 확인해 주세요.".into(),
+                "미디어 파일을 재생하지 못했습니다. 파일과 형식을 확인해 주세요.".into(),
             )),
             "addFurniture" => {
                 let kinds: Value =

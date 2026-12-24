@@ -1,13 +1,14 @@
 #pragma once
 #include <QtQuick/QQuickWindow>
 #include "native_pet.hpp"
+#include "native_desktop.hpp"
 static QQuickWindow* originalWindow(){for(auto*w:QGuiApplication::allWindows())if(w->objectName()=="originalRoot")return qobject_cast<QQuickWindow*>(w);return nullptr;}
 static QMediaPlayer* originalAlarm=nullptr;
 static QPointer<QSystemTrayIcon> originalTray;
 static QPointer<QMenu> originalTrayMenu;
 static QJsonValue originalRuntime(const QJsonObject&r){
  auto*w=originalWindow();QString op=r.value("op").toString();
- if(op=="cleanup"){if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;return true;}
+ if(op=="cleanup"){for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;return true;}
  if(op=="tray"){
   QApplication::setQuitOnLastWindowClosed(false);if(!r.value("enabled").toBool()||!QSystemTrayIcon::isSystemTrayAvailable())return false;
   originalTray=new QSystemTrayIcon(QIcon(r.value("assets").toString()+"/icon.ico"),qApp);originalTray->setToolTip("한로로 바탕화면 위젯 · "+r.value("version").toString());originalTrayMenu=new QMenu;
@@ -21,8 +22,10 @@ static QJsonValue originalRuntime(const QJsonObject&r){
  if(op=="launch"){QString path=r.value("target").toString();return QDesktopServices::openUrl(QFileInfo::exists(path)?QUrl::fromLocalFile(path):QUrl(path));}
  if(op=="screens"){QJsonArray rows;for(auto*s:QGuiApplication::screens()){auto g=s->availableGeometry(),full=s->geometry();rows.append(QJsonObject{{"name",s->name()},{"x",g.x()},{"y",g.y()},{"width",g.width()},{"height",g.height()},{"fullX",full.x()},{"fullY",full.y()},{"fullWidth",full.width()},{"fullHeight",full.height()},{"dpr",s->devicePixelRatio()}});}return rows;}
  if(!w)return QJsonValue();
+ if(op=="attachBackground"){for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"&&b->isVisible())return originalAttachChild(b);return false;}
  if(op=="desktop"){
   bool desktop=r.value("enabled").toBool();auto screens=QGuiApplication::screens();auto*s=QGuiApplication::primaryScreen();for(auto*screen:screens)if(screen->name()==r.value("screen").toString())s=screen;
+  for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}
   w->hide();w->setFlags(desktop?Qt::Tool|Qt::FramelessWindowHint:Qt::Window);w->setProperty("desktopActive",desktop);w->setScreen(s);w->setColor(desktop?QColor(Qt::transparent):QColor("#e6e7e5"));
   w->setMask(desktop?QRegion(0,0,1,1):QRegion());if(desktop)w->setGeometry(s->availableGeometry());else{w->resize(1440,810);w->setPosition(s->availableGeometry().center()-QPoint(720,405));}w->show();return QString::number(qulonglong(w->winId()));
  }

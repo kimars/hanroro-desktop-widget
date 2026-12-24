@@ -7,7 +7,6 @@ mod clock;
 mod controller;
 mod native;
 mod pet;
-mod player;
 mod runtime;
 mod settings;
 pub use bridge::QtBridge;
@@ -46,7 +45,16 @@ pub fn variant_to_json(var: &QVariant) -> Value {
         .and_then(|mut a| a.as_array_mut().map(|a| a.remove(0)))
         .unwrap_or(Value::Null)
 }
+pub fn configure_environment() {
+    cpp!(unsafe [] {
+    #ifdef Q_OS_WIN
+     if(qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))qputenv("QT_QPA_PLATFORM","windows:fontengine=gdi");
+    #endif
+     if(qgetenv("HANRORO_SOFTWARE")=="1")qputenv("QT_QUICK_BACKEND","software");
+     });
+}
 pub fn run_preview() {
+    configure_environment();
     #[cfg(windows)]
     if std::env::args().any(|s| {
         matches!(
@@ -86,12 +94,29 @@ fn run_ui(
     production: bool,
     smoke: bool,
 ) -> anyhow::Result<()> {
-    qmetaobject::webengine::initialize();
+    cpp!(unsafe [] {QQuickWindow::setDefaultAlphaBuffer(true);});
     clock::register();
     let mut engine = QmlEngine::new();
+    let version = QString::from(crate::model::VERSION);
+    cpp!(unsafe [version as "QString"] {QCoreApplication::setApplicationVersion(version);QCoreApplication::setApplicationName("HanroroDesktop");});
     let root = assets.parent().unwrap().to_path_buf();
-    let fonts = QString::from(assets.join("fonts").to_string_lossy().as_ref());
-    cpp!(unsafe [fonts as "QString"] {QDir dir(fonts);for(auto file:dir.entryList(QStringList{"*.ttf","*.otf"},QDir::Files))QFontDatabase::addApplicationFont(dir.filePath(file));});
+    let marker = directory.join("font-loading.json");
+    if !marker.exists() && std::env::var("HANRORO_SKIP_CUSTOM_FONTS").as_deref() != Ok("1") {
+        for name in [
+            "NanumSquareRoundR.ttf",
+            "NanumSquareRoundB.ttf",
+            "Jua-Regular.ttf",
+        ] {
+            let path = assets.join("fonts").join(name);
+            if !path.is_file() {
+                continue;
+            }
+            std::fs::write(&marker, name)?;
+            let font = QString::from(path.to_string_lossy().as_ref());
+            cpp!(unsafe [font as "QString"] {QFontDatabase::addApplicationFont(font);});
+            std::fs::remove_file(&marker)?;
+        }
+    }
     let bridge = QObjectBox::new(QtBridge::new(directory, assets.clone())?);
     {
         let pin = bridge.pinned();
@@ -100,6 +125,11 @@ fn run_ui(
         native::settings_op(b.get_cpp_object(), &json!({"op":"isOpen"}));
     }
     engine.set_object_property("bridge".into(), bridge.pinned());
+    {
+        let pin = bridge.pinned();
+        let b = pin.borrow();
+        native::settings_op(b.get_cpp_object(), &json!({"op":"isOpen"}));
+    }
     engine.set_property(
         "uiFont".into(),
         QVariant::from(QString::from("NanumSquareRound")),
