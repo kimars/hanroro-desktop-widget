@@ -1,8 +1,8 @@
 {
-  "sha256": "548026b4f7f36e725c87a3035f10df10e94dc7eacd2b502d5aaa5e73ce9e0519",
-  "version": "2.1.1",
-  "size": 72952895,
-  "notes": "## 한로로 위젯 2.1.1\r\n\r\n- 사진 배경 전환이 끝날 때 위젯이 종료되는 오류를 수정했습니다.\r\n- 전환 창을 안전하게 정리하고, 이전 전환에서 늦게 도착한 신호가 새 전환에 영향을 주지 않도록 했습니다.\r\n- 설정창을 연 상태에서 사진을 반복 전환하는 Windows 검사를 추가했습니다.\r\n\r\n기존 UI·배치·메모·설정과 Rust 내부 처리를 유지합니다.\r\n",
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.2.0/HanroroWidget_Setup_x64.exe",
   "repository": "kimars/hanroro-desktop-widget",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.1.1/HanroroWidget_Setup_x64.exe"
+  "size": 71198645,
+  "notes": "## 한로로 위젯 2.2.0\r\n\r\n- 흰 티셔츠 모습과 알림의 흰 티셔츠 이미지를 제거했습니다. 기존에 선택한 경우 코트 모습으로 전환됩니다.\r\n- 가구 추가 기능과 가구 리소스를 제거했습니다. 직접 추가한 사진은 보존합니다.\r\n- 설정창을 필요한 항목 위주로 정리하고 푸른색 테마로 바꿨습니다.\r\n- 앱 전용 선택 메뉴, 스크롤바와 부드러운 스크롤을 적용했습니다.\r\n- 밝은 화면과 어두운 화면 모두 같은 디자인을 사용합니다.\r\n\r\n기존 메모·사진·음악 연결과 사진 전환 오류 수정은 유지합니다.\r\n",
+  "sha256": "d1745cb4ac4795f4b38fece2e9c1a3439f7c0ea11db050cf8cd0880613144f8b",
+  "version": "2.2.0"
 }
