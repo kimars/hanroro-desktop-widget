@@ -1,8 +1,8 @@
 {
-  "size": 20302980,
+  "sha256": "fa123c254ff94a1dbd80621ce6f6a5c7566289fb382fcde0ff38f4fc1db7795b",
+  "version": "2.1.0",
   "repository": "kimars/hanroro-desktop-widget",
-  "sha256": "3bded2d89a65cb940c056fef8db980bf7de93df4fdd0fb87b6da2efd1fc9a6b3",
-  "notes": "## 한로로 위젯 2.0.2\r\n\r\n- 로컬 사진·캐릭터·앨범 커버를 표시하는 이미지 로더를 보완했습니다.\r\n- 긴 음반 제목과 달력이 위젯 영역을 넘어 겹치는 표시 문제를 수정했습니다.\r\n- Apple Music Windows 앱을 음악 위젯의 곡명·커버·재생 제어에 연결했습니다.\r\n- 앱 실행 코드와 화면을 Rust로 전환했습니다.\r\n- 기존 메모·사진·배치·타이머 설정을 가져오며, 전환 전 설정을 별도로 보관합니다.\r\n- 음악 및 시스템 정보 수집이 응답하지 않으면 자동으로 복구합니다.\r\n- Python·Qt 런타임과 사용하지 않는 기존 코드를 제거했습니다.\r\n\r\n음악 앱이 Windows에 제공하는 미디어 세션을 사용합니다. Apple Music 계정 로그인 및 구독 관리는 Apple Music 앱에서 진행합니다.\r\n",
-  "version": "2.0.2",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.0.2/HanroroWidget_Setup_x64.exe"
+  "notes": "## 한로로 위젯 2.1.0\r\n\r\n- 기존 위젯 디자인, 배치, 설정창과 버튼 애니메이션을 복구했습니다.\r\n- 내부 처리와 Windows 음악·시스템 연동은 Rust를 유지합니다.\r\n- 이전 배치를 복구하면서 최근 메모·사진·할 일·음악 연결을 보존합니다.\r\n- 사진 전환, 캐릭터 움직임·끌기, 가구 배치와 첨부 기능을 연결했습니다.\r\n- 실행 후 업데이트 확인, 알림, 다운로드 진행과 취소를 연결했습니다.\r\n- 대체된 화면 구현과 중복 런타임을 제거했습니다.\r\n\r\nApple Music 로그인과 구독은 Windows 앱에서 관리합니다. 한로로 목록의 직접 재생은 사용자가 선택한 음원·영상 파일을 사용합니다.\r\n",
+  "size": 72955106,
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.1.0/HanroroWidget_Setup_x64.exe"
 }
