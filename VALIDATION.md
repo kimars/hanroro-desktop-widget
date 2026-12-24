@@ -1,15 +1,15 @@
-# Rust validation
+# Validation
 
-`cargo test --lib --locked` checks legacy configuration backup, atomic persistence roundtrip, portable theme assets, focus timer pause/resume and single completion, video IDs, Apple Music source IDs and pinned-provider isolation.
+`cargo test --lib --locked` checks configuration backup, persistence, portable scene assets, focus timers, Apple Music identifiers and provider isolation. Linux tests also verify that restoring the original layout preserves live content and runs only once.
 
-The Windows workflow additionally builds the actual installer and verifies:
+`HanroroUiPreview --exercise --data-dir <temporary-directory>` operates the real settings controls and records `ui-interactions.json`: theme switching, memo input, task creation, furniture creation, shortcut saving and appearance restoration. It changes the supplied test profile.
 
-- Native UI startup and a captured desktop screenshot.
-- DirectComposition per-pixel transparency, checked against a known desktop background color outside the widgets.
-- Real Windows media session enumeration and WebView2 initialization/IPC.
-- Real CPU/RAM counters and recovery after forcibly terminating the metrics worker.
-- Preserved legacy memo and the original settings backup.
+The original-UI Windows workflow captures all ten settings pages and the original widget scene, then runs the same installer validation used for production:
+
+- Actual Qt/QML desktop startup and transparent-background pixels.
+- Windows media session enumeration, real CPU/RAM and metrics-worker recovery.
+- Preserved memo, original layout and migration backup.
 - Single-instance reopening and cooperative shutdown.
-- The executable launched from the installed directory, without an `_internal` Python runtime.
+- Packaged Qt dependencies, installer helper independence and the actual installed executable.
 
-Apple Music account playback and long-duration desktop use require validation on a signed-in user's PC; CI does not contain an Apple Music subscription or the user's GPU/audio device. No playback account or performance gain is inferred from source-name tests.
+The build fails if any required check fails. Apple Music account playback, long-term idle/resume and the user's GPU/audio device require observation on a signed-in user's PC; no account playback or speed improvement is inferred from identifier tests.

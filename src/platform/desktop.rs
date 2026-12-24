@@ -22,6 +22,7 @@ static REGIONS: OnceLock<Mutex<Vec<[i32; 4]>>> = OnceLock::new();
 static PREVIOUS: AtomicIsize = AtomicIsize::new(0);
 static ALLOW_Z: AtomicBool = AtomicBool::new(false);
 static INPUT: AtomicBool = AtomicBool::new(false);
+static ORIGINAL_ICONS: AtomicIsize = AtomicIsize::new(0);
 unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
         if msg == WM_NCHITTEST {
@@ -141,7 +142,25 @@ fn icon_view() -> Option<HWND> {
 pub fn icons(hidden: bool) {
     if let Some(h) = icon_view() {
         unsafe {
-            let _ = ShowWindow(h, if hidden { SW_HIDE } else { SW_SHOWNOACTIVATE });
+            if hidden {
+                if ORIGINAL_ICONS.load(Ordering::Relaxed) == 0 {
+                    ORIGINAL_ICONS.store(
+                        if IsWindowVisible(h).as_bool() { 1 } else { -1 },
+                        Ordering::Relaxed,
+                    );
+                }
+                let _ = ShowWindow(h, SW_HIDE);
+            } else {
+                match ORIGINAL_ICONS.swap(0, Ordering::Relaxed) {
+                    1 => {
+                        let _ = ShowWindow(h, SW_SHOWNOACTIVATE);
+                    }
+                    -1 => {
+                        let _ = ShowWindow(h, SW_HIDE);
+                    }
+                    _ => {}
+                }
+            }
         }
     }
 }

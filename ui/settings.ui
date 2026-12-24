@@ -98,7 +98,7 @@ QToolTip {background:#2d4442;color:#f3f8f4;border:1px solid #48635c;border-radiu
    <font>
     <family>sans-serif</family>
     <pointsize>-1</pointsize>
-    <stylestrategy />
+    <stylestrategy>PreferDefault</stylestrategy>
     <hintingpreference>PreferFullHinting</hintingpreference>
    </font>
   </property>

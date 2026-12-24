@@ -17,7 +17,7 @@ Copy-Item 'THIRD_PARTY.md' "$payload/THIRD_PARTY.md" -Force
 $exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
 & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --qmldir "$root/qml" --dir "$payload" "$exe"
 if ($LASTEXITCODE) { throw 'Qt runtime deployment failed' }
-Copy-Item "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll" "$payload/Qt6UiTools.dll" -Force
+if (Test-Path "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll") { Copy-Item "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll" "$payload/Qt6UiTools.dll" -Force }
 Get-ChildItem "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT/*.dll" | Copy-Item -Destination $payload -Force
 $imports = & dumpbin /dependents "$payload/CloseHanroro.exe"
 if ($imports -match 'Qt6.*\.dll') { throw 'Installer helper must run without Qt DLLs' }

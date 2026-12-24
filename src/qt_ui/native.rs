@@ -23,3 +23,9 @@ pub fn runtime_op(request: &Value) -> Value {
         .map(|v| v[0].clone())
         .unwrap_or(Value::Null)
 }
+
+pub fn post(name: &str, args: &Value) {
+    let name = QString::from(name);
+    let args = QString::from(args.to_string());
+    cpp!(unsafe [name as "QString",args as "QString"] {originalPost(name,QJsonDocument::fromJson(args.toUtf8()).array());});
+}

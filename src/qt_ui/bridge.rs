@@ -52,71 +52,71 @@ pub struct QtBridge {
     pub(super) updateNoticeOnDesktop: qt_property!(bool;NOTIFY stateChanged),
     pub(super) updateNotice: qt_property!(QVariantMap;NOTIFY updateNoticeChanged),
     pub(super) dismissUpdateNotice: qt_method!(
-        fn dismissUpdateNotice(&mut self) {
-            self.dispatch("dismissUpdateNotice", vec![]);
+        fn dismissUpdateNotice(&self) {
+            self.enqueue("dismissUpdateNotice", vec![]);
         }
     ),
     pub(super) previewUpdateNotice: qt_method!(
-        fn previewUpdateNotice(&mut self) {
-            self.dispatch("previewUpdateNotice", vec![]);
+        fn previewUpdateNotice(&self) {
+            self.enqueue("previewUpdateNotice", vec![]);
         }
     ),
     pub(super) updateFromNotice: qt_method!(
-        fn updateFromNotice(&mut self) {
-            self.dispatch("updateFromNotice", vec![]);
+        fn updateFromNotice(&self) {
+            self.enqueue("updateFromNotice", vec![]);
         }
     ),
     pub(super) features: qt_property!(QVariantMap;NOTIFY featureChanged),
     pub(super) telemetry: qt_property!(QVariantMap;NOTIFY telemetryChanged),
     pub(super) audioLevels: qt_property!(QVariantList;NOTIFY audioChanged),
     pub(super) timerToggle: qt_method!(
-        fn timerToggle(&mut self) {
-            self.dispatch("timerToggle", vec![]);
+        fn timerToggle(&self) {
+            self.enqueue("timerToggle", vec![]);
         }
     ),
     pub(super) timerReset: qt_method!(
-        fn timerReset(&mut self) {
-            self.dispatch("timerReset", vec![]);
+        fn timerReset(&self) {
+            self.enqueue("timerReset", vec![]);
         }
     ),
     pub(super) timerPhase: qt_method!(
-        fn timerPhase(&mut self, phase: QString) {
-            self.dispatch("timerPhase", vec![json!(phase.to_string())]);
+        fn timerPhase(&self, phase: QString) {
+            self.enqueue("timerPhase", vec![json!(phase.to_string())]);
         }
     ),
     pub(super) manageFocus: qt_method!(
-        fn manageFocus(&mut self) {
-            self.dispatch("manageFocus", vec![]);
+        fn manageFocus(&self) {
+            self.enqueue("manageFocus", vec![]);
         }
     ),
     pub(super) stopAlarm: qt_method!(
-        fn stopAlarm(&mut self) {
-            self.dispatch("stopAlarm", vec![]);
+        fn stopAlarm(&self) {
+            self.enqueue("stopAlarm", vec![]);
         }
     ),
     pub(super) decorationModel: qt_property!(RefCell<SimpleListModel<DecorationRow>>;CONST),
     pub(super) decorations: qt_property!(QVariantList;NOTIFY decorationsChanged),
     pub(super) manageRoom: qt_method!(
-        fn manageRoom(&mut self) {
-            self.dispatch("manageRoom", vec![]);
+        fn manageRoom(&self) {
+            self.enqueue("manageRoom", vec![]);
         }
     ),
     pub(super) addFurniture: qt_method!(
-        fn addFurniture(&mut self, kind: QString) {
-            self.dispatch("addFurniture", vec![json!(kind.to_string())]);
+        fn addFurniture(&self, kind: QString) {
+            self.enqueue("addFurniture", vec![json!(kind.to_string())]);
         }
     ),
     pub(super) moveDecoration: qt_method!(
-        fn moveDecoration(&mut self, identity: QString, x: f64, y: f64) {
-            self.dispatch(
+        fn moveDecoration(&self, identity: QString, x: f64, y: f64) {
+            self.enqueue(
                 "moveDecoration",
                 vec![json!(identity.to_string()), json!(x), json!(y)],
             );
         }
     ),
     pub(super) adjustDecoration: qt_method!(
-        fn adjustDecoration(&mut self, identity: QString, field: QString, value: f64) {
-            self.dispatch(
+        fn adjustDecoration(&self, identity: QString, field: QString, value: f64) {
+            self.enqueue(
                 "adjustDecoration",
                 vec![
                     json!(identity.to_string()),
@@ -127,8 +127,8 @@ pub struct QtBridge {
         }
     ),
     pub(super) actionDecoration: qt_method!(
-        fn actionDecoration(&mut self, identity: QString, action: QString) {
-            self.dispatch(
+        fn actionDecoration(&self, identity: QString, action: QString) {
+            self.enqueue(
                 "actionDecoration",
                 vec![json!(identity.to_string()), json!(action.to_string())],
             );
@@ -141,28 +141,28 @@ pub struct QtBridge {
     pub(super) clockFont: qt_property!(QString;NOTIFY stateChanged),
     pub(super) inputActive: qt_property!(bool;NOTIFY inputChanged),
     pub(super) setInputActive: qt_method!(
-        fn setInputActive(&mut self, active: bool) {
-            self.dispatch("setInputActive", vec![json!(active)]);
+        fn setInputActive(&self, active: bool) {
+            self.enqueue("setInputActive", vec![json!(active)]);
         }
     ),
     pub(super) memo: qt_property!(QString;NOTIFY memoChanged),
     pub(super) pendingTaskAttachmentCount: qt_property!(i32;NOTIFY stateChanged),
     pub(super) setMemo: qt_method!(
-        fn setMemo(&mut self, text: QString) {
-            self.dispatch("setMemo", vec![json!(text.to_string())]);
+        fn setMemo(&self, text: QString) {
+            self.enqueue("setMemo", vec![json!(text.to_string())]);
         }
     ),
     pub(super) setWidgetColor: qt_method!(
-        fn setWidgetColor(&mut self, key: QString, color: QString) {
-            self.dispatch(
+        fn setWidgetColor(&self, key: QString, color: QString) {
+            self.enqueue(
                 "setWidgetColor",
                 vec![json!(key.to_string()), json!(color.to_string())],
             );
         }
     ),
     pub(super) applyLayout: qt_method!(
-        fn applyLayout(&mut self, preset: QString) {
-            self.dispatch("applyLayout", vec![json!(preset.to_string())]);
+        fn applyLayout(&self, preset: QString) {
+            self.enqueue("applyLayout", vec![json!(preset.to_string())]);
         }
     ),
     pub(super) editMode: qt_property!(bool;NOTIFY editChanged),
@@ -170,28 +170,28 @@ pub struct QtBridge {
     pub(super) hanroroAlbums: qt_property!(QVariantList;CONST),
     pub(super) hanroroPlayerUrl: qt_property!(QString;NOTIFY hanroroChanged),
     pub(super) playHanroro: qt_method!(
-        fn playHanroro(&mut self, identity: QString) {
-            self.dispatch("playHanroro", vec![json!(identity.to_string())]);
+        fn playHanroro(&self, identity: QString) {
+            self.enqueue("playHanroro", vec![json!(identity.to_string())]);
         }
     ),
     pub(super) hanroroPlaybackState: qt_method!(
-        fn hanroroPlaybackState(&mut self, value: QString) {
-            self.dispatch("hanroroPlaybackState", vec![json!(value.to_string())]);
+        fn hanroroPlaybackState(&self, value: QString) {
+            self.enqueue("hanroroPlaybackState", vec![json!(value.to_string())]);
         }
     ),
     pub(super) hanroroBrowserReady: qt_method!(
-        fn hanroroBrowserReady(&mut self) {
-            self.dispatch("hanroroBrowserReady", vec![]);
+        fn hanroroBrowserReady(&self) {
+            self.enqueue("hanroroBrowserReady", vec![]);
         }
     ),
     pub(super) hanroroPlaybackError: qt_method!(
-        fn hanroroPlaybackError(&mut self, code: QString) {
-            self.dispatch("hanroroPlaybackError", vec![json!(code.to_string())]);
+        fn hanroroPlaybackError(&self, code: QString) {
+            self.enqueue("hanroroPlaybackError", vec![json!(code.to_string())]);
         }
     ),
     pub(super) stopHanroro: qt_method!(
-        fn stopHanroro(&mut self) {
-            self.dispatch("stopHanroro", vec![]);
+        fn stopHanroro(&self) {
+            self.enqueue("stopHanroro", vec![]);
         }
     ),
     pub(super) playing: qt_property!(bool;NOTIFY musicChanged),
@@ -207,8 +207,8 @@ pub struct QtBridge {
     pub(super) elapsed: qt_property!(QString;NOTIFY musicChanged),
     pub(super) duration: qt_property!(QString;NOTIFY musicChanged),
     pub(super) toggleEdit: qt_method!(
-        fn toggleEdit(&mut self) {
-            self.dispatch("toggleEdit", vec![]);
+        fn toggleEdit(&self) {
+            self.enqueue("toggleEdit", vec![]);
         }
     ),
     pub(super) widgetLayout: qt_method!(
@@ -217,181 +217,181 @@ pub struct QtBridge {
         }
     ),
     pub(super) layoutActivity: qt_method!(
-        fn layoutActivity(&mut self) {
-            self.dispatch("layoutActivity", vec![]);
+        fn layoutActivity(&self) {
+            self.enqueue("layoutActivity", vec![]);
         }
     ),
     pub(super) moveWidget: qt_method!(
-        fn moveWidget(&mut self, key: QString, x: f64, y: f64) {
-            self.dispatch(
+        fn moveWidget(&self, key: QString, x: f64, y: f64) {
+            self.enqueue(
                 "moveWidget",
                 vec![json!(key.to_string()), json!(x), json!(y)],
             );
         }
     ),
     pub(super) scaleWidget: qt_method!(
-        fn scaleWidget(&mut self, key: QString, value: f64) {
-            self.dispatch("scaleWidget", vec![json!(key.to_string()), json!(value)]);
+        fn scaleWidget(&self, key: QString, value: f64) {
+            self.enqueue("scaleWidget", vec![json!(key.to_string()), json!(value)]);
         }
     ),
     pub(super) hideWidget: qt_method!(
-        fn hideWidget(&mut self, key: QString) {
-            self.dispatch("hideWidget", vec![json!(key.to_string())]);
+        fn hideWidget(&self, key: QString) {
+            self.enqueue("hideWidget", vec![json!(key.to_string())]);
         }
     ),
     pub(super) settings: qt_method!(
-        fn settings(&mut self) {
-            self.dispatch("settings", vec![]);
+        fn settings(&self) {
+            self.enqueue("settings", vec![]);
         }
     ),
     pub(super) editMemo: qt_method!(
-        fn editMemo(&mut self) {
-            self.dispatch("editMemo", vec![]);
+        fn editMemo(&self) {
+            self.enqueue("editMemo", vec![]);
         }
     ),
     pub(super) editEvents: qt_method!(
-        fn editEvents(&mut self) {
-            self.dispatch("editEvents", vec![]);
+        fn editEvents(&self) {
+            self.enqueue("editEvents", vec![]);
         }
     ),
     pub(super) desktopMode: qt_method!(
-        fn desktopMode(&mut self) {
-            self.dispatch("desktopMode", vec![]);
+        fn desktopMode(&self) {
+            self.enqueue("desktopMode", vec![]);
         }
     ),
     pub(super) previewMode: qt_method!(
-        fn previewMode(&mut self) {
-            self.dispatch("previewMode", vec![]);
+        fn previewMode(&self) {
+            self.enqueue("previewMode", vec![]);
         }
     ),
     pub(super) nextPhoto: qt_method!(
-        fn nextPhoto(&mut self) {
-            self.dispatch("nextPhoto", vec![]);
+        fn nextPhoto(&self) {
+            self.enqueue("nextPhoto", vec![]);
         }
     ),
     pub(super) previousPhoto: qt_method!(
-        fn previousPhoto(&mut self) {
-            self.dispatch("previousPhoto", vec![]);
+        fn previousPhoto(&self) {
+            self.enqueue("previousPhoto", vec![]);
         }
     ),
     pub(super) toggleTask: qt_method!(
-        fn toggleTask(&mut self, index: i32) {
-            self.dispatch("toggleTask", vec![json!(index)]);
+        fn toggleTask(&self, index: i32) {
+            self.enqueue("toggleTask", vec![json!(index)]);
         }
     ),
     pub(super) addTask: qt_method!(
-        fn addTask(&mut self, title: QString, detail: QString) {
-            self.dispatch(
+        fn addTask(&self, title: QString, detail: QString) {
+            self.enqueue(
                 "addTask",
                 vec![json!(title.to_string()), json!(detail.to_string())],
             );
         }
     ),
     pub(super) selectTask: qt_method!(
-        fn selectTask(&mut self, index: i32) {
-            self.dispatch("selectTask", vec![json!(index)]);
+        fn selectTask(&self, index: i32) {
+            self.enqueue("selectTask", vec![json!(index)]);
         }
     ),
     pub(super) deleteSelectedTask: qt_method!(
-        fn deleteSelectedTask(&mut self) {
-            self.dispatch("deleteSelectedTask", vec![]);
+        fn deleteSelectedTask(&self) {
+            self.enqueue("deleteSelectedTask", vec![]);
         }
     ),
     pub(super) chooseTaskAttachments: qt_method!(
-        fn chooseTaskAttachments(&mut self) {
-            self.dispatch("chooseTaskAttachments", vec![]);
+        fn chooseTaskAttachments(&self) {
+            self.enqueue("chooseTaskAttachments", vec![]);
         }
     ),
     pub(super) clearTaskAttachments: qt_method!(
-        fn clearTaskAttachments(&mut self) {
-            self.dispatch("clearTaskAttachments", vec![]);
+        fn clearTaskAttachments(&self) {
+            self.enqueue("clearTaskAttachments", vec![]);
         }
     ),
     pub(super) addTaskAttachments: qt_method!(
-        fn addTaskAttachments(&mut self, urls: QVariantList) {
-            self.dispatch(
+        fn addTaskAttachments(&self, urls: QVariantList) {
+            self.enqueue(
                 "addTaskAttachments",
                 vec![json!(variant_to_json(&QVariant::from(urls)))],
             );
         }
     ),
     pub(super) openTaskAttachment: qt_method!(
-        fn openTaskAttachment(&mut self, task_index: i32, attachment_index: i32) {
-            self.dispatch(
+        fn openTaskAttachment(&self, task_index: i32, attachment_index: i32) {
+            self.enqueue(
                 "openTaskAttachment",
                 vec![json!(task_index), json!(attachment_index)],
             );
         }
     ),
     pub(super) chooseMusic: qt_method!(
-        fn chooseMusic(&mut self) {
-            self.dispatch("chooseMusic", vec![]);
+        fn chooseMusic(&self) {
+            self.enqueue("chooseMusic", vec![]);
         }
     ),
     pub(super) playPause: qt_method!(
-        fn playPause(&mut self) {
-            self.dispatch("playPause", vec![]);
+        fn playPause(&self) {
+            self.enqueue("playPause", vec![]);
         }
     ),
     pub(super) nextTrack: qt_method!(
-        fn nextTrack(&mut self) {
-            self.dispatch("nextTrack", vec![]);
+        fn nextTrack(&self) {
+            self.enqueue("nextTrack", vec![]);
         }
     ),
     pub(super) previousTrack: qt_method!(
-        fn previousTrack(&mut self) {
-            self.dispatch("previousTrack", vec![]);
+        fn previousTrack(&self) {
+            self.enqueue("previousTrack", vec![]);
         }
     ),
     pub(super) seek: qt_method!(
-        fn seek(&mut self, fraction: f64) {
-            self.dispatch("seek", vec![json!(fraction)]);
+        fn seek(&self, fraction: f64) {
+            self.enqueue("seek", vec![json!(fraction)]);
         }
     ),
     pub(super) videoError: qt_method!(
-        fn videoError(&mut self, code: i32, message: QString) {
-            self.dispatch("videoError", vec![json!(code), json!(message.to_string())]);
+        fn videoError(&self, code: i32, message: QString) {
+            self.enqueue("videoError", vec![json!(code), json!(message.to_string())]);
         }
     ),
     pub(super) restoreBackground: qt_method!(
-        fn restoreBackground(&mut self) {
-            self.dispatch("restoreBackground", vec![]);
+        fn restoreBackground(&self) {
+            self.enqueue("restoreBackground", vec![]);
         }
     ),
     pub(super) manageButtons: qt_method!(
-        fn manageButtons(&mut self) {
-            self.dispatch("manageButtons", vec![]);
+        fn manageButtons(&self) {
+            self.enqueue("manageButtons", vec![]);
         }
     ),
     pub(super) addDroppedFiles: qt_method!(
-        fn addDroppedFiles(&mut self, urls: QVariantList) {
-            self.dispatch(
+        fn addDroppedFiles(&self, urls: QVariantList) {
+            self.enqueue(
                 "addDroppedFiles",
                 vec![json!(variant_to_json(&QVariant::from(urls)))],
             );
         }
     ),
     pub(super) openRecycleBin: qt_method!(
-        fn openRecycleBin(&mut self) {
-            self.dispatch("openRecycleBin", vec![]);
+        fn openRecycleBin(&self) {
+            self.enqueue("openRecycleBin", vec![]);
         }
     ),
     pub(super) launch: qt_method!(
-        fn launch(&mut self, index: i32) {
-            self.dispatch("launch", vec![json!(index)]);
+        fn launch(&self, index: i32) {
+            self.enqueue("launch", vec![json!(index)]);
         }
     ),
     pub(super) hitRegions: qt_method!(
-        fn hitRegions(&mut self, regions: QVariantList) {
-            self.dispatch(
+        fn hitRegions(&self, regions: QVariantList) {
+            self.enqueue(
                 "hitRegions",
                 vec![json!(variant_to_json(&QVariant::from(regions)))],
             );
         }
     ),
     pub(super) notify: qt_method!(
-        fn notify(&mut self, text: QString) {
-            self.dispatch("notify", vec![json!(text.to_string())]);
+        fn notify(&self, text: QString) {
+            self.enqueue("notify", vec![json!(text.to_string())]);
         }
     ),
     pub(super) poll: qt_method!(
@@ -412,6 +412,10 @@ pub struct QtBridge {
 }
 
 impl QtBridge {
+    fn enqueue(&self, name: &str, args: Vec<Value>) {
+        native::post(name, &json!(args));
+    }
+
     pub(super) fn new(
         directory: std::path::PathBuf,
         assets: std::path::PathBuf,
@@ -624,6 +628,14 @@ impl QtBridge {
         };
         match stage {
             0 => {
+                #[cfg(not(windows))]
+                {
+                    self.dispatch("desktopMode", vec![]);
+                    self.controller
+                        .as_mut()
+                        .unwrap()
+                        .action("toggleEdit", vec![]);
+                }
                 settings::show(self, 0);
                 op(self, "theme", json!(true), false);
             }

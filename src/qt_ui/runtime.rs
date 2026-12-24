@@ -7,6 +7,8 @@ pub struct Runtime {
     #[cfg(windows)]
     ready_written: bool,
     #[cfg(windows)]
+    smoke_edit_stage: u8,
+    #[cfg(windows)]
     previous_wallpaper: String,
     #[cfg(windows)]
     pending_wallpaper: Option<Value>,
@@ -256,6 +258,19 @@ impl Runtime {
                     result.to_string(),
                 );
                 c.effects.push(Effect::Quit);
+            }
+            if std::env::args().any(|s| s == "--smoke-run") {
+                if self.smoke_edit_stage == 0
+                    && c.started.elapsed() > std::time::Duration::from_secs(2)
+                {
+                    c.action("toggleEdit", vec![]);
+                    self.smoke_edit_stage = 1;
+                } else if self.smoke_edit_stage == 1
+                    && c.started.elapsed() > std::time::Duration::from_secs(3)
+                {
+                    c.action("toggleEdit", vec![]);
+                    self.smoke_edit_stage = 2;
+                }
             }
             let source = c.active_wallpaper();
             if source.is_empty() {

@@ -147,6 +147,18 @@ impl Controller {
                 }
             } else if raw.get("widgets").is_none() {
                 data["widgets"] = defaults["widgets"].clone();
+            } else {
+                for (key, _, position, _) in crate::model::widget_specs() {
+                    let row = &raw["widgets"][key];
+                    if row["x"].as_f64() == Some(position[0] as f64)
+                        && row["y"].as_f64() == Some(position[1] as f64)
+                        && row["scale"].as_f64().unwrap_or(1.) == 1.
+                    {
+                        for field in ["x", "y", "scale"] {
+                            data["widgets"][key][field] = defaults["widgets"][key][field].clone();
+                        }
+                    }
+                }
             }
         }
         if !file.exists() {

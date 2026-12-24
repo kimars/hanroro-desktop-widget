@@ -49,7 +49,7 @@ static QJsonValue originalRuntime(const QJsonObject&r){
  if(op=="input"){if(r.value("enabled").toBool())w->requestActivate();return true;}
  if(op=="rootInfo"){auto*s=w->screen();auto g=s->geometry();QJsonObject result{{"hwnd",QString::number(qulonglong(w->winId()))},{"screen",s->name()},{"width",g.width()*s->devicePixelRatio()},{"height",g.height()*s->devicePixelRatio()}};for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){result.insert("background",QString::number(qulonglong(b->winId())));auto p=b->position();result.insert("x",p.x());result.insert("y",p.y());}
 #ifdef Q_OS_WIN
- RECT rect{};if(GetWindowRect(reinterpret_cast<HWND>(w->winId()),&rect)){result.insert("physicalX",rect.left);result.insert("physicalY",rect.top);}
+ RECT rect{};if(GetWindowRect(reinterpret_cast<HWND>(w->winId()),&rect)){result.insert(QStringLiteral("physicalX"),int(rect.left));result.insert(QStringLiteral("physicalY"),int(rect.top));}
 #endif
  return result;}
  return QJsonValue();
