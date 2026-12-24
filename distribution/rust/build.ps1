@@ -47,8 +47,11 @@ public class WidgetNative {
  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string name,string title);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window,int show);
  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left,Top,Right,Bottom; }
+ [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window,out Rect rect);
+ [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr window,ref Point point);
  public static Rect ClientRect(IntPtr window) { Rect r; GetClientRect(window,out r); return r; }
+ public static Point ClientOrigin(IntPtr window) { Point p=new Point(); ClientToScreen(window,ref p); return p; }
  public static IntPtr FindTitle(string title) { return FindWindow(null,title); }
  public static IntPtr FindClass(string name) { return FindWindow(name,null); }
 }
@@ -75,6 +78,9 @@ $terminal=[WidgetNative]::FindClass('CASCADIA_HOSTING_WINDOW_CLASS')
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
 $console=[WidgetNative]::FindClass('ConsoleWindowClass')
 if ($console -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($console,6) }
+# The hosted Windows image can display its own paging-file warning at logon.
+$systemProperties=[WidgetNative]::FindTitle('System Properties')
+if ($systemProperties -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($systemProperties,6) }
 try {
  Add-Type -AssemblyName System.Drawing
  Add-Type -AssemblyName System.Windows.Forms
@@ -94,8 +100,12 @@ try {
  Write-Output "Transparent desktop background pixel: $($pixel.ToString())"
  $client=[WidgetNative]::ClientRect($hwnd)
  $scale=[Math]::Min(($client.Right-$client.Left)/1600.0,($client.Bottom-$client.Top)/900.0)
+ $origin=[WidgetNative]::ClientOrigin($hwnd)
+ # Scene.qml centers its scaled 1600x900 world inside the client area.
+ $offsetX=$origin.X-$bounds.X+(($client.Right-$client.Left)-1600*$scale)/2
+ $offsetY=$origin.Y-$bounds.Y+(($client.Bottom-$client.Top)-900*$scale)/2
  foreach ($point in @(@(1240,90),@(1240,310),@(150,780))) {
-  $card=$bitmap.GetPixel([int]($point[0]*$scale),[int]($point[1]*$scale))
+  $card=$bitmap.GetPixel([int]($offsetX+$point[0]*$scale),[int]($offsetY+$point[1]*$scale))
   if ([Math]::Abs($card.R-37) -le 3 -and [Math]::Abs($card.G-69) -le 3 -and [Math]::Abs($card.B-113) -le 3) { throw "Widget clipped at logical $point; pixel=$card" }
  }
  Write-Output 'Right-side and bottom widgets are visible in the desktop capture'
