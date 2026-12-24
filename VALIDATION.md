@@ -10,6 +10,7 @@ The original-UI Windows workflow captures all ten settings pages and the origina
 - Windows media session enumeration, real CPU/RAM and metrics-worker recovery.
 - Preserved memo, original layout and migration backup.
 - Single-instance reopening and cooperative shutdown.
+- Multiple animated wallpaper rotations with settings open; requires at least two completed fades and rejects QML lifetime errors.
 - Packaged Qt dependencies, installer helper independence and the actual installed executable.
 
 The build fails if any required check fails. Apple Music account playback, long-term idle/resume and the user's GPU/audio device require observation on a signed-in user's PC; no account playback or speed improvement is inferred from identifier tests.

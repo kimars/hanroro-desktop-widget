@@ -120,6 +120,41 @@ if ($smoke.widgets.dock.x -ne 64 -or $smoke.widgets.calendar.y -ne 532) { throw 
 $settings=Get-Content "$probe/settings.json" -Raw | ConvertFrom-Json
 if ($settings.memo -ne 'Rust migration keeps this memo' -or -not (Test-Path "$probe/settings.before-rust.json")) { throw 'Legacy settings were lost' }
 Write-Output "Rust native UI, actual CPU/RAM, migration and shutdown passed: $($smoke | ConvertTo-Json -Compress)"
+# Reproduce the reported crash: multiple animated wallpaper rotations with the
+# settings dialog open, using synthetic images and an isolated profile.
+$fadeProbe=Join-Path $probe 'transitions'
+New-Item -ItemType Directory -Force $fadeProbe | Out-Null
+$nextFixture=Join-Path $fadeProbe 'next.png'
+$fixture=New-Object System.Drawing.Bitmap(1920,1080)
+$fill=[System.Drawing.Graphics]::FromImage($fixture)
+$fill.Clear([System.Drawing.Color]::FromArgb(89,126,64))
+$fixture.Save($nextFixture)
+$fill.Dispose();$fixture.Dispose()
+$fadeSeed=@{
+ version=4; hideDesktopIcons=$false; backgroundMode='image'; motion=$true
+ photoTransition=$true; photoTransitionMs=250; wallpaperRotation=$true
+ wallpaperSlides=@(
+  @{path=(Join-Path $probe 'desktop-fixture.png');seconds=3},
+  @{path=$nextFixture;seconds=3}
+ )
+}
+$fadeSeed | ConvertTo-Json -Depth 8 | Set-Content "$fadeProbe/settings.json" -Encoding utf8NoBOM
+$fade=Start-Process $exe -ArgumentList @('--smoke-run','--data-dir',"`"$fadeProbe`"") -PassThru
+try {
+ for ($attempt=0;$attempt -lt 75 -and -not (Test-Path "$fadeProbe/native-ready.json") -and -not $fade.HasExited;$attempt++) { Start-Sleep -Milliseconds 200 }
+ if ($fade.HasExited -or -not (Test-Path "$fadeProbe/native-ready.json")) { throw 'Photo transition app did not start' }
+ $settingsProcess=Start-Process $exe -ArgumentList @('--data-dir',"`"$fadeProbe`"") -PassThru
+ if (-not $settingsProcess.WaitForExit(10000) -or $settingsProcess.ExitCode -ne 0) { throw 'Could not open settings during photo transitions' }
+ if (-not $fade.WaitForExit(30000) -or $fade.ExitCode -ne 0 -or -not (Test-Path "$fadeProbe/smoke-result.json")) {
+  Get-Content "$fadeProbe/app.log" -ErrorAction SilentlyContinue
+  throw 'Animated wallpaper rotation crashed'
+ }
+ $fadeResult=Get-Content "$fadeProbe/smoke-result.json" -Raw | ConvertFrom-Json
+ if ($fadeResult.transitionsCompleted -lt 2) { throw "Animated transitions did not complete: $($fadeResult | ConvertTo-Json -Compress)" }
+ $fadeLog=Get-Content "$fadeProbe/app.log" -Raw
+ if ($fadeLog -notmatch 'Settings form loaded' -or $fadeLog -match 'destroyed while one of its QML signal handlers|This behavior is NOT supported') { throw 'Photo transition lifetime regression' }
+ Write-Output "Animated wallpaper rotations with settings open passed; completed=$($fadeResult.transitionsCompleted)"
+} finally { if (-not $fade.HasExited) { $fade.Kill() } }
 # Verify real worker reconnects after a forced worker termination.
 $recovery=Join-Path $root 'build-rust/recovery'
 New-Item -ItemType Directory -Force $recovery | Out-Null

@@ -15,6 +15,10 @@ pub struct Runtime {
     #[cfg(windows)]
     transition_deadline: Option<std::time::Instant>,
     #[cfg(windows)]
+    transition_generation: i32,
+    #[cfg(windows)]
+    transitions_completed: u32,
+    #[cfg(windows)]
     hwnd: Option<windows::Win32::Foundation::HWND>,
     #[cfg(windows)]
     wallpaper: Option<std::process::Child>,
@@ -42,6 +46,7 @@ impl Runtime {
                 {
                     self.pending_wallpaper = None;
                     self.transition_deadline = None;
+                    self.transition_generation = self.transition_generation.wrapping_add(1).max(1);
                 }
                 native::runtime_op(&json!({"op":"transitionClose"}));
                 c.desktop = enabled;
@@ -154,7 +159,11 @@ impl Runtime {
             _ => {}
         }
     }
-    pub fn event(&mut self, c: &mut Controller, name: &str) {
+    pub fn event(&mut self, c: &mut Controller, name: &str, args: &[Value]) {
+        #[cfg(windows)]
+        if args.first().and_then(Value::as_i64) != Some(self.transition_generation as i64) {
+            return;
+        }
         #[cfg(windows)]
         match name {
             "transitionReady" => {
@@ -171,11 +180,13 @@ impl Runtime {
             "transitionCompleted" => {
                 native::runtime_op(&json!({"op":"transitionClose"}));
                 self.transition_deadline = None;
+                self.transitions_completed += 1;
+                ::log::info!("Photo transition completed generation={}", self.transition_generation);
             }
             _ => {}
         }
         #[cfg(not(windows))]
-        let _ = (c, name);
+        let _ = (c, name, args);
     }
     #[cfg(windows)]
     fn start_wallpaper(&mut self, c: &mut Controller, options: Value) {
@@ -276,7 +287,7 @@ impl Runtime {
                 let catalog: Value =
                     serde_json::from_str(include_str!("../../assets/hanroro/catalog.json"))
                         .unwrap();
-                let result = json!({"runtime":"Rust","ui":"Qt/QML","catalogAlbums":catalog["albums"].as_array().map_or(0,Vec::len),"ramTotal":c.telemetry.ram_total,"memo":c.store.data["memo"],"originalUiRestored":c.store.data["originalUiRestored"],"widgets":c.store.data["widgets"]});
+                let result = json!({"runtime":"Rust","ui":"Qt/QML","catalogAlbums":catalog["albums"].as_array().map_or(0,Vec::len),"ramTotal":c.telemetry.ram_total,"memo":c.store.data["memo"],"originalUiRestored":c.store.data["originalUiRestored"],"widgets":c.store.data["widgets"],"transitionsCompleted":self.transitions_completed});
                 let _ = std::fs::write(
                     c.store.directory.join("smoke-result.json"),
                     result.to_string(),
@@ -313,8 +324,9 @@ impl Runtime {
                 && c.store.flag("motion")
                 && std::path::Path::new(&self.previous_wallpaper).is_file()
             {
+                self.transition_generation = self.transition_generation.wrapping_add(1).max(1);
                 let created = native::runtime_op(
-                    &json!({"op":"transitionCreate","directory":c.assets.parent().unwrap(),"previous":super::local_url(std::path::Path::new(&self.previous_wallpaper)),"duration":c.store.number("photoTransitionMs").clamp(150.,2000.)}),
+                    &json!({"op":"transitionCreate","generation":self.transition_generation,"directory":c.assets.parent().unwrap(),"previous":super::local_url(std::path::Path::new(&self.previous_wallpaper)),"duration":c.store.number("photoTransitionMs").clamp(150.,2000.)}),
                 ) == true;
                 if created {
                     self.pending_wallpaper = Some(options);

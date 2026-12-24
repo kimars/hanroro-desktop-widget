@@ -80,5 +80,7 @@ jobs:
             build-rust/*.png
             build-rust/probe/*.json
             build-rust/probe/*.log
+            build-rust/probe/transitions/*.json
+            build-rust/probe/transitions/*.log
             build-rust/recovery/*.log
             release/*

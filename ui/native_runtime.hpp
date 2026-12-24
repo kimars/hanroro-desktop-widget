@@ -8,6 +8,13 @@
 static QQuickWindow* originalWindow(){for(auto*w:QGuiApplication::allWindows())if(w->objectName()=="originalRoot")return qobject_cast<QQuickWindow*>(w);return nullptr;}
 static QMediaPlayer* originalAlarm=nullptr;
 static QPointer<QQuickWindow> originalTransition;
+static void originalRetireTransition(){
+ // A transition can finish from a QML animation signal. Never destroy its
+ // executing object synchronously, and release the active pointer immediately.
+ auto previous=originalTransition;
+ originalTransition=nullptr;
+ if(previous){previous->hide();originalDetachChild(previous);previous->deleteLater();}
+}
 static QString originalLogPath;
 static QMutex originalLogMutex;
 static void originalQtMessage(QtMsgType type,const QMessageLogContext&,const QString&message){if(type==QtDebugMsg)return;QMutexLocker lock(&originalLogMutex);QFile file(originalLogPath);if(file.open(QIODevice::WriteOnly|QIODevice::Append)){QByteArray line=QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8()+" Qt "+message.toUtf8()+"\n";file.write(line);file.flush();}}
@@ -16,7 +23,7 @@ static QPointer<QSystemTrayIcon> originalTray;
 static QPointer<QMenu> originalTrayMenu;
 static QJsonValue originalRuntime(const QJsonObject&r){
  auto*w=originalWindow();QString op=r.value("op").toString();
- if(op=="cleanup"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;if(originalAlarm){originalAlarm->stop();delete originalAlarm;originalAlarm=nullptr;}QList<QPointer<QWindow>> roots;for(auto*window:QGuiApplication::allWindows())if(window->objectName()=="originalRoot"||window->objectName()=="originalBackground")roots.append(window);for(auto window:roots)if(window)delete window;return true;}
+ if(op=="cleanup"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"){b->hide();originalDetachChild(b);}if(originalPet)delete originalPet;if(originalTray)delete originalTray;if(originalTrayMenu)delete originalTrayMenu;if(originalSettings.root)delete originalSettings.root;if(originalAlarm){originalAlarm->stop();delete originalAlarm;originalAlarm=nullptr;}QList<QPointer<QWindow>> roots;for(auto*window:QGuiApplication::allWindows())if(window->objectName()=="originalRoot"||window->objectName()=="originalBackground")roots.append(window);for(auto window:roots)if(window)delete window;QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);return true;}
  if(op=="tray"){
   QApplication::setQuitOnLastWindowClosed(false);if(!r.value("enabled").toBool()||!QSystemTrayIcon::isSystemTrayAvailable())return false;
   originalTray=new QSystemTrayIcon(QIcon(r.value("assets").toString()+"/icon.ico"),qApp);originalTray->setToolTip("한로로 바탕화면 위젯 · "+r.value("version").toString());originalTrayMenu=new QMenu;
@@ -32,13 +39,13 @@ static QJsonValue originalRuntime(const QJsonObject&r){
  if(op=="screens"){QJsonArray rows;for(auto*s:QGuiApplication::screens()){auto g=s->availableGeometry(),full=s->geometry();rows.append(QJsonObject{{"name",s->name()},{"x",g.x()},{"y",g.y()},{"width",g.width()},{"height",g.height()},{"fullX",full.x()},{"fullY",full.y()},{"fullWidth",full.width()},{"fullHeight",full.height()},{"dpr",s->devicePixelRatio()}});}return rows;}
  if(op=="logging"){originalLogPath=r.value("directory").toString()+"/app.log";originalInstallCrashLog(originalLogPath+".crash.log");qInstallMessageHandler(originalQtMessage);return true;}
  if(!w)return QJsonValue();
- if(op=="transitionClose"){if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}return true;}
+ if(op=="transitionClose"){originalRetireTransition();return true;}
  if(op=="transitionCreate"){
-  if(originalTransition){originalTransition->hide();originalDetachChild(originalTransition);delete originalTransition;}
+  originalRetireTransition();
   auto*engine=qmlEngine(w);if(!engine)return false;QQmlComponent component(engine,QUrl::fromLocalFile(r.value("directory").toString()+"/qml/PhotoTransitionWindow.qml"));
-  auto*object=component.createWithInitialProperties(QVariantMap{{"previousSource",QUrl(r.value("previous").toString())},{"nextSource",QUrl(r.value("previous").toString())},{"duration",r.value("duration").toInt(800)}},qmlContext(w));originalTransition=qobject_cast<QQuickWindow*>(object);if(!originalTransition){delete object;return false;}QQmlEngine::setObjectOwnership(object,QQmlEngine::CppOwnership);object->setParent(qApp);originalTransition->setScreen(w->screen());originalTransition->setGeometry(w->screen()->geometry());return true;
+  auto*object=component.createWithInitialProperties(QVariantMap{{"transitionGeneration",r.value("generation").toInt()},{"previousSource",QUrl(r.value("previous").toString())},{"nextSource",QUrl(r.value("previous").toString())},{"duration",r.value("duration").toInt(800)}},qmlContext(w));originalTransition=qobject_cast<QQuickWindow*>(object);if(!originalTransition){delete object;return false;}QQmlEngine::setObjectOwnership(object,QQmlEngine::CppOwnership);object->setParent(qApp);originalTransition->setScreen(w->screen());originalTransition->setGeometry(w->screen()->geometry());return true;
  }
- if(op=="transitionShow"){if(!originalTransition||!originalAttachChild(originalTransition))return false;QPointer<QQuickWindow> target=originalTransition;QObject::connect(originalTransition,&QQuickWindow::frameSwapped,originalTransition,[target](){if(target&&!target->property("presented").toBool()){target->setProperty("presented",true);originalPost("transitionPresented",{});}},Qt::QueuedConnection);originalTransition->show();originalTransition->requestUpdate();return true;}
+ if(op=="transitionShow"){if(!originalTransition||!originalAttachChild(originalTransition))return false;QPointer<QQuickWindow> target=originalTransition;QObject::connect(originalTransition,&QQuickWindow::frameSwapped,originalTransition,[target](){if(target&&!target->property("presented").toBool()){target->setProperty("presented",true);originalPost("transitionPresented",QJsonArray{target->property("transitionGeneration").toInt()});}},Qt::QueuedConnection);originalTransition->show();originalTransition->requestUpdate();return true;}
  if(op=="transitionFinish"){if(!originalTransition)return false;originalTransition->setProperty("nextSource",QUrl(r.value("next").toString()));QMetaObject::invokeMethod(originalTransition,"begin");return true;}
  if(op=="attachBackground"){for(auto*b:QGuiApplication::allWindows())if(b->objectName()=="originalBackground"&&b->isVisible())return originalAttachChild(b);return false;}
  if(op=="desktop"){

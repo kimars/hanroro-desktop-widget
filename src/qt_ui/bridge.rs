@@ -399,6 +399,15 @@ pub struct QtBridge {
             self.poll_runtime();
         }
     ),
+    pub(super) transitionEvent: qt_method!(
+        fn transitionEvent(&self, name: QString, generation: i32) {
+            let name = name.to_string();
+            if matches!(name.as_str(), "transitionReady" | "transitionCompleted") {
+                // Finish the QML signal handler before its window can be retired.
+                self.enqueue(&name, vec![json!(generation)]);
+            }
+        }
+    ),
     pub(super) command: qt_method!(
         fn command(&mut self, name: QString, args: QString) -> QString {
             self.dispatch(
@@ -727,7 +736,7 @@ impl QtBridge {
             self.validate_ui(args.first().and_then(Value::as_u64).unwrap_or(0) as usize);
             Value::Null
         } else if name.starts_with("transition") {
-            self.runtime.event(self.controller.as_mut().unwrap(), name);
+            self.runtime.event(self.controller.as_mut().unwrap(), name, &args);
             Value::Null
         } else if name.starts_with("pet") || name == "resetPet" {
             self.runtime
