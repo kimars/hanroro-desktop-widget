@@ -95,10 +95,12 @@ fn run_ui(
     smoke: bool,
 ) -> anyhow::Result<()> {
     cpp!(unsafe [] {QQuickWindow::setDefaultAlphaBuffer(true);});
+    std::fs::create_dir_all(&directory)?;
     clock::register();
     let mut engine = QmlEngine::new();
     let version = QString::from(crate::model::VERSION);
     cpp!(unsafe [version as "QString"] {QCoreApplication::setApplicationVersion(version);QCoreApplication::setApplicationName("HanroroDesktop");});
+    native::runtime_op(&json!({"op":"logging","directory":directory}));
     let root = assets.parent().unwrap().to_path_buf();
     let marker = directory.join("font-loading.json");
     if !marker.exists() && std::env::var("HANRORO_SKIP_CUSTOM_FONTS").as_deref() != Ok("1") {
@@ -175,6 +177,11 @@ fn run_ui(
     if let Some(path) = std::env::args().skip_while(|x| x != "--render").nth(1) {
         let render = QString::from(path);
         cpp!(unsafe [render as "QString"] {QTimer::singleShot(2500,[render](){for(auto*w:QGuiApplication::allWindows())if(w->objectName()=="originalRoot")if(auto*q=qobject_cast<QQuickWindow*>(w)){q->grabWindow().save(render);break;}QCoreApplication::quit();});});
+    }
+    if std::env::args().any(|s| s == "--exercise") {
+        let pin = bridge.pinned();
+        let mut b = pin.borrow_mut();
+        b.dispatch("uiValidation", vec![json!(0)]);
     }
     engine.exec();
     native::runtime_op(&json!({"op":"cleanup"}));

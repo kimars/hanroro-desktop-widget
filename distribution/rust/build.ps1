@@ -7,22 +7,31 @@ if ($LASTEXITCODE) { throw 'Rust build failed' }
 $payload = Join-Path $root 'build-rust/payload'
 New-Item -ItemType Directory -Force $payload | Out-Null
 Copy-Item 'target/release/HanroroWidget.exe' "$payload/한로로 바탕화면 위젯.exe" -Force
+Copy-Item 'target/release/CloseHanroro.exe' "$payload/CloseHanroro.exe" -Force
 Copy-Item 'assets' "$payload/assets" -Recurse -Force
+Copy-Item 'qml' "$payload/qml" -Recurse -Force
+Copy-Item 'ui' "$payload/ui" -Recurse -Force
 New-Item -ItemType Directory -Force "$payload/licenses" | Out-Null
+Copy-Item 'ui/licenses/*' "$payload/licenses/" -Force
 Copy-Item 'THIRD_PARTY.md' "$payload/THIRD_PARTY.md" -Force
-Copy-Item 'vendor/egui-winit/LICENSE-MIT' "$payload/licenses/egui-winit-MIT.txt" -Force
-$info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust / native Windows'; python=$false; qt=$false; architecture='x64' }
+$exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
+& "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --qmldir "$root/qml" --dir "$payload" "$exe"
+if ($LASTEXITCODE) { throw 'Qt runtime deployment failed' }
+Copy-Item "$env:QT_ROOT_DIR/bin/Qt6UiTools.dll" "$payload/Qt6UiTools.dll" -Force
+Get-ChildItem "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT/*.dll" | Copy-Item -Destination $payload -Force
+$imports = & dumpbin /dependents "$payload/CloseHanroro.exe"
+if ($imports -match 'Qt6.*\.dll') { throw 'Installer helper must run without Qt DLLs' }
+$info = @{ name='한로로 바탕화면 위젯'; version=$version; runtime='Rust'; ui='original Qt/QML'; python=$false; qt=$true; architecture='x64' }
 $info | ConvertTo-Json | Set-Content "$payload/build-info.json" -Encoding utf8
+Get-ChildItem -File -Recurse $payload | ForEach-Object { $_.FullName.Substring($payload.Length+1) } | Set-Content "$payload/runtime-files.txt" -Encoding utf8NoBOM
 $probe=Join-Path $root 'build-rust/probe'
 New-Item -ItemType Directory -Force $probe | Out-Null
 $exe=Join-Path $payload '한로로 바탕화면 위젯.exe'
 $p=Start-Process $exe -ArgumentList @('--self-test','--data-dir',"`"$probe`"") -PassThru
 if (-not $p.WaitForExit(15000) -or $p.ExitCode -ne 0 -or -not (Test-Path "$probe/self-test.ok")) { throw 'Rust settings self test failed' }
-$web=Start-Process $exe -ArgumentList @('--web-probe') -PassThru
-if (-not $web.WaitForExit(25000) -or $web.ExitCode -ne 0) { throw 'WebView2 playback initialization failed' }
 $media=Start-Process $exe -ArgumentList @('--media-probe','--data-dir',"`"$probe`"") -PassThru
 if (-not $media.WaitForExit(15000) -or $media.ExitCode -ne 0) { throw 'Windows media session API failed' }
-Write-Output 'Native WebView2 IPC and Windows media session enumeration passed'
+Write-Output 'Windows media session enumeration passed'
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -52,7 +61,7 @@ for ($attempt=0;$attempt -lt 100;$attempt++) {
  if ($native -and $native.verified -and -not $p.HasExited) { $ready=$true;break }
  Start-Sleep -Milliseconds 200
 }
-if (-not $ready) { throw "DirectComposition native window not ready: hwnd=$hwnd exited=$($p.HasExited)" }
+if (-not $ready) { throw "Original Qt desktop window not ready: hwnd=$hwnd exited=$($p.HasExited)" }
 Start-Sleep -Milliseconds 500
 $terminal=[WidgetNative]::FindClass('CASCADIA_HOSTING_WINDOW_CLASS')
 if ($terminal -ne [IntPtr]::Zero) { [void][WidgetNative]::ShowWindow($terminal,6) }
@@ -88,17 +97,8 @@ if (-not $p.WaitForExit(30000)) { $p.Kill();throw 'Rust UI did not quit' }
 if ($p.ExitCode -ne 0 -or -not (Test-Path "$probe/smoke-result.json")) { throw 'Rust UI smoke failed' }
 $smoke=Get-Content "$probe/smoke-result.json" -Raw | ConvertFrom-Json
 if ($smoke.runtime -ne 'Rust' -or $smoke.catalogAlbums -lt 20 -or $smoke.ramTotal -le 0) { throw "Invalid Rust UI / metrics result: $($smoke | ConvertTo-Json)" }
-if (-not $smoke.petImageLoaded) { throw 'Native photo texture failed to load' }
-if ($smoke.layout.Count -lt 9) { throw 'Native layout geometry missing' }
-for ($a=0;$a -lt $smoke.layout.Count;$a++) {
- for ($b=$a+1;$b -lt $smoke.layout.Count;$b++) {
-  $one=$smoke.layout[$a]; $two=$smoke.layout[$b]
-  $width=[Math]::Min($one.right,$two.right)-[Math]::Max($one.left,$two.left)
-  $height=[Math]::Min($one.bottom,$two.bottom)-[Math]::Max($one.top,$two.top)
-  if ($width -gt 1 -and $height -gt 1) { throw "Default widgets overlap: $($one.key), $($two.key)" }
- }
-}
-Write-Output 'Rendered default widgets do not overlap'
+if ($smoke.ui -ne 'Qt/QML' -or -not $smoke.originalUiRestored) { throw 'Original UI restoration did not run' }
+if ($smoke.widgets.dock.x -ne 64 -or $smoke.widgets.calendar.y -ne 532) { throw 'Original default widget positions changed' }
 $settings=Get-Content "$probe/settings.json" -Raw | ConvertFrom-Json
 if ($settings.memo -ne 'Rust migration keeps this memo' -or -not (Test-Path "$probe/settings.before-rust.json")) { throw 'Legacy settings were lost' }
 Write-Output "Rust native UI, actual CPU/RAM, migration and shutdown passed: $($smoke | ConvertTo-Json -Compress)"

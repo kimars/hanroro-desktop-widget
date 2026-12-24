@@ -18,6 +18,7 @@ pub struct QtBridge {
     pub(super) base: qt_base_class!(trait QObject),
     pub(super) payload: Value,
     pub(super) runtime: runtime::Runtime,
+    validation_errors: Vec<String>,
     pub(super) controller: Option<Box<controller::Controller>>,
     pub(super) panel: Option<Box<settings::SettingsAdapter>>,
     pub(super) hanroroChanged: qt_signal!(),
@@ -575,6 +576,7 @@ impl QtBridge {
             match effect {
                 controller::Effect::Changed => changed = true,
                 controller::Effect::MemoChanged => {}
+                controller::Effect::MemoInput => self.memoInputRequested(),
                 controller::Effect::Toast(text) => self.toast(text.into()),
                 controller::Effect::Section(section) => settings::show(self, section),
                 controller::Effect::LayoutChanged => self.layoutChanged(),
@@ -602,8 +604,120 @@ impl QtBridge {
         self.apply_effects();
         settings::sync(self);
     }
+    fn validate_ui(&mut self, stage: usize) {
+        let op = |b: &Self, name: &str, value: Value, click: bool| {
+            native::settings_op(
+                b.get_cpp_object(),
+                &json!({"op":"edit","name":name,"value":value,"click":click}),
+            );
+        };
+        let click = |b: &Self, command: &str| {
+            if let Some(sender) = b.panel.as_ref().unwrap().schema["bindings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r["command"] == command)
+                .and_then(|r| r["sender"].as_str())
+            {
+                op(b, sender, Value::Null, true);
+            }
+        };
+        match stage {
+            0 => {
+                settings::show(self, 0);
+                op(self, "theme", json!(true), false);
+            }
+            1 => {
+                if self.controller.as_ref().unwrap().store.data["theme"] != "night" {
+                    self.validation_errors
+                        .push("Theme switch did not reach Rust".into());
+                }
+                settings::show(self, 5);
+                op(self, "memo", json!("UI interaction keeps this memo"), false);
+                op(self, "task_title_input", json!("UI task"), false);
+                op(self, "task_detail_input", json!("UI detail"), false);
+                click(self, "panel:add_task");
+            }
+            2 => {
+                let c = self.controller.as_ref().unwrap();
+                if c.store.string("memo") != "UI interaction keeps this memo" {
+                    self.validation_errors
+                        .push("Memo input did not reach Rust".into());
+                }
+                if !c
+                    .store
+                    .array("tasks")
+                    .iter()
+                    .any(|t| t["title"] == "UI task" && t["detail"] == "UI detail")
+                {
+                    self.validation_errors
+                        .push("Task button did not create task".into());
+                }
+                settings::show(self, 8);
+                click(self, "core:addFurniture");
+            }
+            3 => {
+                if self
+                    .controller
+                    .as_ref()
+                    .unwrap()
+                    .store
+                    .array("decorations")
+                    .is_empty()
+                {
+                    self.validation_errors
+                        .push("Furniture button did not update model".into());
+                }
+                settings::show(self, 4);
+                op(self, "link_title", json!("UI link"), false);
+                op(self, "link_target", json!("https://example.com"), false);
+            }
+            4 => click(self, "panel:submit_link"),
+            5 => {
+                if !self
+                    .controller
+                    .as_ref()
+                    .unwrap()
+                    .store
+                    .array("links")
+                    .iter()
+                    .any(|r| r["title"] == "UI link" && r["target"] == "https://example.com")
+                {
+                    self.validation_errors
+                        .push("Shortcut save did not reach Rust".into());
+                }
+                settings::show(self, 0);
+                op(self, "theme", json!(false), false);
+            }
+            _ => {
+                let c = self.controller.as_mut().unwrap();
+                if c.store.data["theme"] != "apricot" {
+                    self.validation_errors
+                        .push("Theme switch did not restore appearance".into());
+                }
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"decorations":c.store.array("decorations").len(),"links":c.store.array("links").len()});
+                let _ = c.store.save();
+                let _ = std::fs::write(
+                    c.store.directory.join("ui-interactions.json"),
+                    result.to_string(),
+                );
+                native::runtime_op(&json!({"op":"quit"}));
+                return;
+            }
+        }
+        native::settings_op(
+            self.get_cpp_object(),
+            &json!({"op":"later","method":"uiValidation","args":[stage+1],"delay":250}),
+        );
+    }
     pub(super) fn dispatch(&mut self, name: &str, args: Vec<Value>) -> Value {
-        let value = if name.starts_with("pet") || name == "resetPet" {
+        let value = if name == "uiValidation" {
+            self.validate_ui(args.first().and_then(Value::as_u64).unwrap_or(0) as usize);
+            Value::Null
+        } else if name.starts_with("transition") {
+            self.runtime.event(self.controller.as_mut().unwrap(), name);
+            Value::Null
+        } else if name.starts_with("pet") || name == "resetPet" {
             self.runtime
                 .pet
                 .event(self.controller.as_mut().unwrap(), name, &args);

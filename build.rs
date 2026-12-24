@@ -5,6 +5,8 @@ fn main() {
         println!("cargo:rerun-if-changed=ui");
         let mut config = cpp_build::Config::new();
         config.include(std::env::var("DEP_QT_INCLUDE_PATH").expect("Qt include path"));
+        #[cfg(windows)]
+        config.flag("/utf-8");
         for flag in std::env::var("DEP_QT_COMPILE_FLAGS")
             .unwrap_or_default()
             .split(';')

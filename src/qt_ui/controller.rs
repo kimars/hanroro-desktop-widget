@@ -27,6 +27,7 @@ pub enum Effect {
     ChooseFiles(String, Value),
     Changed,
     MemoChanged,
+    MemoInput,
     LayoutChanged,
     DecorationChanged,
     PhotoChanged,
@@ -124,6 +125,12 @@ impl Controller {
         if !raw.is_object() {
             anyhow::bail!("설정 파일을 읽지 못했습니다.")
         }
+        if file.exists()
+            && raw["runtime"] != "rust"
+            && !directory.join("settings.before-rust.json").exists()
+        {
+            fs::copy(&file, directory.join("settings.before-rust.json"))?;
+        }
         merge(&mut data, raw.clone());
         if raw["runtime"] == "rust" && raw["originalUiRestored"] != true {
             let backup = directory.join("settings.before-ui-restore.json");
@@ -218,6 +225,17 @@ impl Controller {
             return;
         }
         self.store.data[key] = value;
+        if key == "screen" && self.desktop {
+            self.effects.push(Effect::Desktop(true));
+        }
+        if key == "updatesAutoInstall"
+            && self.notice["visible"] == true
+            && self.notice["demo"] != true
+        {
+            self.notice["seconds"] = json!(if self.store.flag(key) { 15 } else { 0 });
+            self.notice["waiting"] = json!(false);
+            self.notice_tick = Instant::now();
+        }
         if key == "updatesAutoInstall" && self.store.flag(key) {
             self.store.data["updatesAutoCheck"] = json!(true);
         }
@@ -644,6 +662,9 @@ impl Controller {
             })),
             "editMemo" => {
                 self.store.data["widgets"]["memo"]["visible"] = json!(true);
+                self.input = true;
+                self.effects.push(Effect::Input(true));
+                self.effects.push(Effect::MemoInput);
                 self.mark();
             }
             "desktopMode" | "previewMode" => {
@@ -1019,5 +1040,51 @@ impl Controller {
 impl Drop for Controller {
     fn drop(&mut self) {
         let _ = self.store.save();
+    }
+}
+
+#[cfg(all(test, not(windows)))]
+mod tests {
+    use super::*;
+    #[test]
+    fn restore_original_layout_once_without_losing_live_content() {
+        let directory = std::env::temp_dir().join(format!(
+            "hanroro-ui-migration-{}",
+            chrono::Utc::now().timestamp_nanos_opt().unwrap()
+        ));
+        fs::create_dir_all(&directory).unwrap();
+        let defaults: Value =
+            serde_json::from_str(include_str!("../../ui/original-defaults.json")).unwrap();
+        let mut legacy = defaults.clone();
+        legacy["widgets"]["clock"]["x"] = json!(123);
+        legacy["memo"] = json!("older memo");
+        fs::write(
+            directory.join("settings.before-rust.json"),
+            legacy.to_string(),
+        )
+        .unwrap();
+        let mut live = defaults;
+        live["runtime"] = json!("rust");
+        live["widgets"]["clock"]["x"] = json!(999);
+        live["memo"] = json!("live memo");
+        live["tasks"] = json!([{"title":"keep task","done":false}]);
+        live["mediaSource"] = json!("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App");
+        fs::write(directory.join("settings.json"), live.to_string()).unwrap();
+        let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+        {
+            let mut c = Controller::new(directory.clone(), assets.clone()).unwrap();
+            assert_eq!(c.store.data["widgets"]["clock"]["x"], 123);
+            assert_eq!(c.store.string("memo"), "live memo");
+            assert_eq!(c.store.data["tasks"][0]["title"], "keep task");
+            assert!(c.store.string("mediaSource").contains("AppleMusic"));
+            assert!(directory.join("settings.before-ui-restore.json").exists());
+            c.store.data["widgets"]["clock"]["x"] = json!(222);
+        }
+        {
+            let c = Controller::new(directory.clone(), assets).unwrap();
+            assert_eq!(c.store.data["widgets"]["clock"]["x"], 222);
+            assert_eq!(c.store.string("memo"), "live memo");
+        }
+        fs::remove_dir_all(directory).unwrap();
     }
 }

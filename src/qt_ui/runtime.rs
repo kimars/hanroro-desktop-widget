@@ -5,6 +5,14 @@ pub struct Runtime {
     pub pet: super::pet::Pet,
     background_attached: bool,
     #[cfg(windows)]
+    ready_written: bool,
+    #[cfg(windows)]
+    previous_wallpaper: String,
+    #[cfg(windows)]
+    pending_wallpaper: Option<Value>,
+    #[cfg(windows)]
+    transition_deadline: Option<std::time::Instant>,
+    #[cfg(windows)]
     hwnd: Option<windows::Win32::Foundation::HWND>,
     #[cfg(windows)]
     wallpaper: Option<std::process::Child>,
@@ -28,6 +36,12 @@ impl Runtime {
                 let handle = native::runtime_op(
                     &json!({"op":"desktop","enabled":enabled,"screen":c.store.data["screen"]}),
                 );
+                #[cfg(windows)]
+                {
+                    self.pending_wallpaper = None;
+                    self.transition_deadline = None;
+                }
+                native::runtime_op(&json!({"op":"transitionClose"}));
                 c.desktop = enabled;
                 self.background_attached = false;
                 #[cfg(windows)]
@@ -68,12 +82,10 @@ impl Runtime {
                             .flatten()
                             .filter(|r| r["paintOnly"] != true)
                             .map(|r| {
-                                let x = (r["x"].as_f64().unwrap_or(0.)
-                                    + screen["x"].as_f64().unwrap_or(0.))
-                                    * dpr;
-                                let y = (r["y"].as_f64().unwrap_or(0.)
-                                    + screen["y"].as_f64().unwrap_or(0.))
-                                    * dpr;
+                                let x = r["x"].as_f64().unwrap_or(0.) * dpr
+                                    + info["physicalX"].as_f64().unwrap_or(0.);
+                                let y = r["y"].as_f64().unwrap_or(0.) * dpr
+                                    + info["physicalY"].as_f64().unwrap_or(0.);
                                 [
                                     x.round() as i32,
                                     y.round() as i32,
@@ -116,6 +128,45 @@ impl Runtime {
             _ => {}
         }
     }
+    pub fn event(&mut self, c: &mut Controller, name: &str) {
+        #[cfg(windows)]
+        match name {
+            "transitionReady" => {
+                if native::runtime_op(&json!({"op":"transitionShow"})) != true {
+                    self.transition_deadline = Some(std::time::Instant::now());
+                }
+            }
+            "transitionPresented" => {
+                self.transition_deadline = None;
+                if let Some(options) = self.pending_wallpaper.take() {
+                    self.start_wallpaper(c, options);
+                }
+            }
+            "transitionCompleted" => {
+                native::runtime_op(&json!({"op":"transitionClose"}));
+                self.transition_deadline = None;
+            }
+            _ => {}
+        }
+        #[cfg(not(windows))]
+        let _ = (c, name);
+    }
+    #[cfg(windows)]
+    fn start_wallpaper(&mut self, c: &mut Controller, options: Value) {
+        use std::os::windows::process::CommandExt;
+        match std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--wallpaper-worker", &options.to_string()])
+            .creation_flags(crate::platform::NO_WINDOW)
+            .spawn()
+        {
+            Ok(child) => self.wallpaper = Some(child),
+            Err(e) => {
+                native::runtime_op(&json!({"op":"transitionClose"}));
+                c.effects
+                    .push(Effect::Toast(format!("배경 적용 실패: {e}")));
+            }
+        }
+    }
     pub fn poll(&mut self, c: &mut Controller) {
         self.pet.poll(c);
         #[cfg(windows)]
@@ -135,6 +186,36 @@ impl Runtime {
                         ));
                     }
                     self.wallpaper = None;
+                    if status.success() {
+                        if let Ok(bytes) =
+                            std::fs::read(c.store.directory.join("wallpaper-result.json"))
+                        {
+                            if let Ok(result) = serde_json::from_slice::<Value>(&bytes) {
+                                if let Some(path) = result["path"].as_str() {
+                                    self.previous_wallpaper = path.into();
+                                    native::runtime_op(
+                                        &json!({"op":"transitionFinish","next":super::local_url(std::path::Path::new(path))}),
+                                    );
+                                    self.transition_deadline = Some(
+                                        std::time::Instant::now()
+                                            + std::time::Duration::from_secs(4),
+                                    );
+                                }
+                            }
+                        }
+                    } else {
+                        native::runtime_op(&json!({"op":"transitionClose"}));
+                    }
+                }
+            }
+            if self
+                .transition_deadline
+                .is_some_and(|t| std::time::Instant::now() >= t)
+            {
+                self.transition_deadline = None;
+                native::runtime_op(&json!({"op":"transitionClose"}));
+                if let Some(options) = self.pending_wallpaper.take() {
+                    self.start_wallpaper(c, options);
                 }
             }
             if !c.desktop {
@@ -159,29 +240,51 @@ impl Runtime {
             }
             self.background_attached = false;
             let info = native::runtime_op(&json!({"op":"rootInfo"}));
+            if !self.ready_written && c.started.elapsed() > std::time::Duration::from_secs(1) {
+                let _=std::fs::write(c.store.directory.join("native-ready.json"),json!({"verified":self.hwnd.is_some(),"hwnd":info["hwnd"].as_str().and_then(|s|s.parse::<u64>().ok()).unwrap_or(0),"runtime":"Rust","ui":"original Qt/QML"}).to_string());
+                self.ready_written = true;
+            }
+            if std::env::args().any(|s| s == "--smoke-run")
+                && c.started.elapsed() > std::time::Duration::from_secs(12)
+            {
+                let catalog: Value =
+                    serde_json::from_str(include_str!("../../assets/hanroro/catalog.json"))
+                        .unwrap();
+                let result = json!({"runtime":"Rust","ui":"Qt/QML","catalogAlbums":catalog["albums"].as_array().map_or(0,Vec::len),"ramTotal":c.telemetry.ram_total,"memo":c.store.data["memo"],"originalUiRestored":c.store.data["originalUiRestored"],"widgets":c.store.data["widgets"]});
+                let _ = std::fs::write(
+                    c.store.directory.join("smoke-result.json"),
+                    result.to_string(),
+                );
+                c.effects.push(Effect::Quit);
+            }
             let source = c.active_wallpaper();
             if source.is_empty() {
                 return;
             }
             let options = json!({"source":source,"directory":c.store.directory,"fit":c.store.string("wallpaperFit")=="fit","dim":c.store.number("dim"),"width":info["width"],"height":info["height"],"screenName":info["screen"]});
             let key = options.to_string();
-            if key == self.wallpaper_key || self.wallpaper.is_some() {
+            if key == self.wallpaper_key
+                || self.wallpaper.is_some()
+                || self.pending_wallpaper.is_some()
+            {
                 return;
             }
-            use std::os::windows::process::CommandExt;
-            match std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--wallpaper-worker", &key])
-                .creation_flags(crate::platform::NO_WINDOW)
-                .spawn()
+            self.wallpaper_key = key;
+            if c.store.flag("photoTransition")
+                && c.store.flag("motion")
+                && std::path::Path::new(&self.previous_wallpaper).is_file()
             {
-                Ok(child) => {
-                    self.wallpaper = Some(child);
-                    self.wallpaper_key = key;
+                let created = native::runtime_op(
+                    &json!({"op":"transitionCreate","directory":c.assets.parent().unwrap(),"previous":super::local_url(std::path::Path::new(&self.previous_wallpaper)),"duration":c.store.number("photoTransitionMs").clamp(150.,2000.)}),
+                ) == true;
+                if created {
+                    self.pending_wallpaper = Some(options);
+                    self.transition_deadline =
+                        Some(std::time::Instant::now() + std::time::Duration::from_millis(2500));
+                    return;
                 }
-                Err(e) => c
-                    .effects
-                    .push(Effect::Toast(format!("배경 적용 실패: {e}"))),
             }
+            self.start_wallpaper(c, options);
         }
         #[cfg(not(windows))]
         let _ = c;
