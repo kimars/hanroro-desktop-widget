@@ -722,7 +722,7 @@ impl QtBridge {
                     self.validation_errors
                         .push("Theme switch did not restore appearance".into());
                 }
-                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"immediateScroll":true,"incrementalSettings":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
                 let _ = c.store.save();
                 let _ = std::fs::write(
                     c.store.directory.join("ui-interactions.json"),

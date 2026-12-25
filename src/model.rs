@@ -64,7 +64,7 @@ impl Settings {
         }
         let mut result = Self {
             directory,
-            data: json!({"version":5,"runtime":"rust","theme":"apricot","widgets":widgets,"memo":"","photos":[],"wallpaperSlides":[],"wallpaperRotation":false,"backgroundMode":"image","background":"","imageBackground":"","videoBackground":"","wallpaperFit":"fill","wallpaperQuality":"4k","dim":0,"motion":true,"fps":30,"photoTransition":true,"photoTransitionMs":800,"photoInterval":30,"clockSeconds":false,"clockTimeVisible":true,"clockLoro":true,"clockHourCycle":"12","clockPeriod":"english","clockPeriodPosition":"before","clockHourPadding":false,"clockFormat":"ampm","clockTemplate":"{period} {hour}:{minute}:{second}","clockOutline":false,"clockOutlineWidth":1,"clockOutlineColor":"#ffffff","mediaSource":"","audioReactive":true,"widgetOpacity":0.9,"widgetColor":"","accentColor":"#edb8b4","petEnabled":true,"petWalking":true,"petPhoto":"coat","petPhotos":[],"petSize":240,"petSpeed":55,"petPosition":{"x":0.7},"hideDesktopIcons":true,"updatesAutoCheck":true,"updatesAutoInstall":false,"links":[{"title":"팬 페이지","target":"https://hanroro.mars0216.com"},{"title":"인스타그램","target":"https://www.instagram.com/hanr0r0/"},{"title":"유튜브","target":"https://www.youtube.com/@hanroro"},{"title":"다운로드","target":"special:downloads"},{"title":"휴지통","target":"special:recycle"}],"events":[],"tasks":[],"decorations":[],"focusTimer":{"minutes":25,"remaining":1500,"deadline":0,"finished":false,"phase":"focus","alarmMode":"bell","alarmFile":"","alarmVolume":0.65}}),
+            data: json!({"version":5,"runtime":"rust","theme":"apricot","widgets":widgets,"memo":"","photos":[],"wallpaperSlides":[],"wallpaperRotation":false,"backgroundMode":"image","background":"","imageBackground":"","videoBackground":"","wallpaperFit":"fill","wallpaperQuality":"4k","dim":0,"motion":true,"fps":30,"photoTransition":true,"photoTransitionMs":800,"photoInterval":30,"clockSeconds":false,"clockTimeVisible":true,"clockLoro":true,"clockHourCycle":"12","clockPeriod":"english","clockPeriodPosition":"before","clockHourPadding":false,"clockFormat":"ampm","clockTemplate":"{period} {hour}:{minute}:{second}","clockOutline":false,"clockOutlineWidth":1,"clockOutlineColor":"#ffffff","mediaSource":"","audioReactive":true,"widgetOpacity":0.9,"widgetColor":"","accentColor":"#edb8b4","petEnabled":true,"petWalking":true,"petPhoto":"coat","petPhotos":[],"petSize":240,"petSpeed":55,"petPosition":{"x":0.7},"hideDesktopIcons":true,"updatesAutoCheck":true,"updatesAutoInstall":true,"autoInstallDefaultApplied":true,"links":[{"title":"팬 페이지","target":"https://hanroro.mars0216.com"},{"title":"인스타그램","target":"https://www.instagram.com/hanr0r0/"},{"title":"유튜브","target":"https://www.youtube.com/@hanroro"},{"title":"다운로드","target":"special:downloads"},{"title":"휴지통","target":"special:recycle"}],"events":[],"tasks":[],"decorations":[],"focusTimer":{"minutes":25,"remaining":1500,"deadline":0,"finished":false,"phase":"focus","alarmMode":"bell","alarmFile":"","alarmVolume":0.65}}),
         };
         if cfg!(feature = "original-ui") {
             result.data =
@@ -79,10 +79,13 @@ impl Settings {
         fs::create_dir_all(&directory)?;
         let path = directory.join("settings.json");
         let mut s = Self::defaults(directory);
+        let mut migrated_updates=false;
         if path.exists() {
             let bytes = fs::read(&path)?;
             match serde_json::from_slice::<Value>(&bytes) {
-                Ok(v) if v.is_object() => {
+                Ok(mut v) if v.is_object() => {
+                    migrated_updates=v["autoInstallDefaultApplied"]!=true;
+                    adopt_auto_install_default(&mut v);
                     if v["runtime"] != "rust"
                         && !s.directory.join("settings.before-rust.json").exists()
                     {
@@ -99,6 +102,7 @@ impl Settings {
         let root = std::env::current_exe()?.parent().unwrap().join("assets");
         rebase_bundled(&mut s.data, &root);
         s.normalize();
+        if migrated_updates {s.save()?;}
         Ok(s)
     }
     pub fn normalize(&mut self) {
@@ -574,3 +578,6 @@ mod tests {
         assert!(!valid_video("\";alert(1)"));
     }
 }
+
+fn adopt_auto_install_default(data:&mut Value){if data["autoInstallDefaultApplied"]!=true {data["updatesAutoInstall"]=json!(true);data["updatesAutoCheck"]=json!(true);data["autoInstallDefaultApplied"]=json!(true);}}
+#[cfg(test)]mod update_default_tests{use super::*;#[test]fn auto_install_default_is_applied_only_once(){let mut old=json!({"updatesAutoInstall":false,"memo":"keep","widgets":{"clock":{"x":45}}});adopt_auto_install_default(&mut old);assert_eq!(old["updatesAutoInstall"],true);assert_eq!(old["updatesAutoCheck"],true);assert_eq!(old["memo"],"keep");assert_eq!(old["widgets"]["clock"]["x"],45);old["updatesAutoInstall"]=json!(false);adopt_auto_install_default(&mut old);assert_eq!(old["updatesAutoInstall"],false);}}
