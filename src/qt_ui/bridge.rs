@@ -693,8 +693,14 @@ impl QtBridge {
                 op(self, "link_title", json!("UI link"), false);
                 op(self, "link_target", json!("https://example.com"), false);
             }
-            5 => click(self, "panel:submit_link"),
+            5 => {
+                click(self,"panel:submit_link");
+                let errors=native::settings_op(self.get_cpp_object(),&json!({"op":"uxChecks"}));
+                if let Some(errors)=errors.as_array(){for error in errors{self.validation_errors.push(error.as_str().unwrap_or("UX check failed").to_string());}}else{self.validation_errors.push("UX checks did not return results".into());}
+                native::settings_op(self.get_cpp_object(),&json!({"op":"numberEdit","name":"widget_spins.clock","value":"85"}));
+            },
             6 => {
+                if (self.controller.as_ref().unwrap().store.data["widgets"]["clock"]["scale"].as_f64().unwrap_or(0.)-0.85).abs()>0.001 {self.validation_errors.push("Percentage edit did not reach Rust as a scale".into());}
                 if !self
                     .controller
                     .as_ref()
@@ -716,7 +722,7 @@ impl QtBridge {
                     self.validation_errors
                         .push("Theme switch did not restore appearance".into());
                 }
-                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"links":c.store.array("links").len()});
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
                 let _ = c.store.save();
                 let _ = std::fs::write(
                     c.store.directory.join("ui-interactions.json"),
@@ -753,6 +759,7 @@ impl QtBridge {
                 | "settingsApp"
                 | "settingsAppsReload"
                 | "settingsWallpaperDuration"
+                | "settingsDelete" | "settingsReorder" | "settingsUndo"
         ) {
             settings::reply(self, name, args)
         } else {

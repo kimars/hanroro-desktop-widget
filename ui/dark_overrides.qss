@@ -26,3 +26,20 @@ QToolButton[legacyName="iconChoice"]:checked {background:#375d8f;border-color:#8
 QSlider::groove:horizontal,QProgressBar {background:#2b4264;}
 QSlider::sub-page:horizontal,QProgressBar::chunk {background:#83b0f7;}
 QSlider::handle:horizontal {background:#d6e7ff;border-color:#82adf0;}
+
+QDialog {background:#121e30;}
+QFrame[legacyName="sidebar"] {background:#192a42;border:0;}
+QFrame[legacyName="section"] {background:transparent;border:0;border-bottom:1px solid #3d5575;border-radius:0;}
+QLabel[legacyName="sub"],QLabel[legacyName="fieldLabel"] {color:#b9cce7;}
+QPushButton,QToolButton {background:transparent;border-color:#607d9f;color:#dceaff;}
+QPushButton:hover,QToolButton:hover {background:#273e5b;border-color:#9ab9e2;}
+QPushButton[legacyName="primary"] {background:#91baff;color:#102745;border-color:#91baff;}
+QPushButton[legacyName="secondary"] {background:transparent;color:#d3e5ff;border-color:#607d9f;}
+QPushButton[legacyName="danger"] {color:#ffa4b4;background:transparent;border-color:transparent;}
+QPushButton[legacyName="danger"]:hover {background:#512c3b;border-color:#b47585;}
+QPushButton[legacyName="disclosure"] {background:transparent;color:#c7dcfa;border-bottom:1px solid #3d5575;}
+QWidget#widget_preview_panel {background:#1b304a;}
+QWidget#settings_footer {border-color:#3d5575;}
+QPushButton:focus,QToolButton:focus,QLineEdit:focus,QPlainTextEdit:focus {border-color:#a4c8ff;}
+
+QLineEdit:disabled {background:#20324b;color:#869cb9;border-color:#344b69;}

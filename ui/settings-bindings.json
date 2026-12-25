@@ -161,14 +161,6 @@
       ]
     },
     {
-      "sender": "original_920",
-      "signal": "clicked",
-      "command": "panel:apply_desktop",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_922",
       "signal": "toggled",
       "command": "option",
@@ -197,14 +189,6 @@
       "sender": "original_928",
       "signal": "clicked",
       "command": "panel:remove_wallpaper",
-      "args": [
-        "$value"
-      ]
-    },
-    {
-      "sender": "bridge",
-      "signal": "stateChanged",
-      "command": "panel:refresh_wallpaper_preview",
       "args": [
         "$value"
       ]
@@ -585,14 +569,6 @@
       ]
     },
     {
-      "sender": "bridge",
-      "signal": "stateChanged",
-      "command": "panel:refresh_clock_preview",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_602",
       "signal": "clicked",
       "command": "panel:global_color",
@@ -658,14 +634,6 @@
       "signal": "clicked",
       "command": "core:nextTrack",
       "args": []
-    },
-    {
-      "sender": "bridge",
-      "signal": "musicChanged",
-      "command": "panel:refresh_music",
-      "args": [
-        "$value"
-      ]
     },
     {
       "sender": "original_418",
@@ -1084,14 +1052,6 @@
       "args": []
     },
     {
-      "sender": "bridge",
-      "signal": "featureChanged",
-      "command": "panel:refresh_focus",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_116",
       "signal": "currentIndexChanged",
       "command": "panel:change_look",
@@ -1208,14 +1168,6 @@
       ]
     },
     {
-      "sender": "bridge",
-      "signal": "decorationsChanged",
-      "command": "panel:refresh_room",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_43",
       "signal": "clicked",
       "command": "core:updatesCheck",
@@ -1253,14 +1205,6 @@
       ]
     },
     {
-      "sender": "bridge",
-      "signal": "changed",
-      "command": "panel:refresh_update",
-      "args": [
-        "$value"
-      ]
-    },
-    {
       "sender": "original_5",
       "signal": "currentRowChanged",
       "command": "panel:nav",
@@ -1272,30 +1216,6 @@
       "sender": "original_5",
       "signal": "itemClicked",
       "command": "panel:nav",
-      "args": [
-        "$value"
-      ]
-    },
-    {
-      "sender": "bridge",
-      "signal": "stateChanged",
-      "command": "panel:refresh_pet",
-      "args": [
-        "$value"
-      ]
-    },
-    {
-      "sender": "bridge",
-      "signal": "stateChanged",
-      "command": "panel:refresh_theme",
-      "args": [
-        "$value"
-      ]
-    },
-    {
-      "sender": "bridge",
-      "signal": "mediaImported",
-      "command": "panel:imported_background",
       "args": [
         "$value"
       ]
@@ -1361,19 +1281,6 @@
         ".txt",
         ".webp",
         ".xlsx"
-      ]
-    },
-    "original_487": {
-      "command": "set_link_paths",
-      "multiple": false,
-      "filters": []
-    },
-    "original_498": {
-      "command": "set_link_paths",
-      "multiple": false,
-      "filters": [
-        ".exe",
-        ".lnk"
       ]
     },
     "original_882": {

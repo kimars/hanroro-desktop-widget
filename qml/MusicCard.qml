@@ -25,7 +25,7 @@ WidgetFrame {
         readonly property var bins:root.visible&&root.moving&&bridge.state.audioReactive?bridge.audioLevels:[]
         Row {anchors.fill:parent;spacing:3
             Repeater {model:32
-                Rectangle {required property int index;width:6.59;height:2+(audioSpectrum.bins[index]||0)*21;anchors.bottom:parent.bottom;radius:2;color:root.ink;opacity:.2+(audioSpectrum.bins[index]||0)*.65
+                Rectangle {required property int index;width:6.59;height:2+(audioSpectrum.bins[index]||0)*21;anchors.bottom:parent?parent.bottom:undefined;radius:2;color:root.ink;opacity:.2+(audioSpectrum.bins[index]||0)*.65
                     Behavior on height {enabled:root.moving;NumberAnimation {duration:65}}
                 }
             }
