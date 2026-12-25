@@ -1,8 +1,8 @@
 {
-  "notes": "## 한로로 위젯 2.3.2\r\n\r\n- 설정 사이드바 상단의 큰 ‘한로로’ 제목을 제거했습니다.\r\n",
-  "version": "2.3.2",
   "repository": "kimars/hanroro-desktop-widget",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.3.2/HanroroWidget_Setup_x64.exe",
-  "sha256": "c066ab67e84db01b1f56a8d13ccc1839fbf749cf6d6b4d9c595eb398202fe2ee",
-  "size": 71224434
+  "notes": "## 한로로 위젯 2.3.3\r\n\r\n- 바탕화면 모드에서 업데이트 알림이 숨겨지던 조건을 제거했습니다.\r\n- 새 버전은 앱 안의 알림과 Windows 알림으로 함께 안내합니다.\r\n- 새 버전 확인 주기를 6시간에서 10분으로 줄이고, 확인 실패 시 1분 뒤 재시도합니다.\r\n- ‘나중에’로 닫았어도 수동으로 업데이트를 확인하면 다시 알림을 표시합니다.\r\n- 업데이트 정보가 캐시에 남지 않도록 요청을 개선했습니다.\r\n",
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.3.3/HanroroWidget_Setup_x64.exe",
+  "sha256": "364ba767587bec93017ced2857644847dc0f7039859163f8f6384fd32bd2d975",
+  "version": "2.3.3",
+  "size": 71228958
 }
