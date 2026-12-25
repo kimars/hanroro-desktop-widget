@@ -28,6 +28,7 @@ class OriginalScrollArea:public QScrollArea {
  QVariantAnimation movement_;
  public:
  explicit OriginalScrollArea(QWidget*p=nullptr):QScrollArea(p){originalScrollBars(this);QObject::connect(verticalScrollBar(),&QScrollBar::sliderPressed,this,[this](){movement_.stop();});movement_.setDuration(140);movement_.setEasingCurve(QEasingCurve::OutCubic);QObject::connect(&movement_,&QVariantAnimation::valueChanged,this,[this](const QVariant&v){verticalScrollBar()->setValue(v.toInt());});}
+ void resetToTop(){movement_.stop();verticalScrollBar()->setValue(0);horizontalScrollBar()->setValue(0);}
  protected:
  void wheelEvent(QWheelEvent*e)override{auto*b=verticalScrollBar();int delta=!e->pixelDelta().isNull()?e->pixelDelta().y():qRound(e->angleDelta().y()/120.0*72);if(!delta||b->maximum()<=b->minimum()){e->ignore();return;}int base=movement_.state()==QAbstractAnimation::Running?movement_.endValue().toInt():b->value();int target=std::clamp(base-delta,b->minimum(),b->maximum());if(target==b->value()){e->ignore();return;}movement_.stop();if(!e->pixelDelta().isNull())b->setValue(target);else{movement_.setStartValue(b->value());movement_.setEndValue(target);movement_.start();}e->accept();}
 };
@@ -65,6 +66,20 @@ class OriginalSelect:public QComboBox {
 };
 class OriginalNavigationDelegate:public QStyledItemDelegate {
  public:using QStyledItemDelegate::QStyledItemDelegate;
- QSize sizeHint(const QStyleOptionViewItem&,const QModelIndex&)const override{return {160,44};}
- void paint(QPainter*p,const QStyleOptionViewItem&o,const QModelIndex&i)const override{bool dark=originalDark(o.widget),selected=o.state&QStyle::State_Selected,hover=o.state&QStyle::State_MouseOver;auto r=o.rect.adjusted(0,2,0,-2);QColor ink=selected?QColor("#ffffff"):dark?QColor("#aec4e8"):QColor("#4b668d");p->save();p->setRenderHint(QPainter::Antialiasing);p->setPen(Qt::NoPen);if(selected||hover){p->setBrush(selected?QColor("#326bc4"):dark?QColor("#243957"):QColor("#dde9fc"));p->drawRoundedRect(r,10,10);}auto icon=qvariant_cast<QIcon>(i.data(Qt::DecorationRole));auto pix=icon.pixmap(18,18);if(!pix.isNull()){QPainter tint(&pix);tint.setCompositionMode(QPainter::CompositionMode_SourceIn);tint.fillRect(pix.rect(),ink);tint.end();p->drawPixmap(r.left()+13,r.center().y()-9,pix);}p->setPen(ink);p->drawText(r.adjusted(43,0,-8,0),Qt::AlignVCenter,i.data().toString());p->restore();}
+ QSize sizeHint(const QStyleOptionViewItem&,const QModelIndex&)const override{return {170,38};}
+ void paint(QPainter*p,const QStyleOptionViewItem&o,const QModelIndex&i)const override{bool dark=originalDark(o.widget),selected=o.state&QStyle::State_Selected,hover=o.state&QStyle::State_MouseOver;auto r=o.rect.adjusted(0,2,0,-2);QColor ink=selected?QColor("#ffffff"):dark?QColor("#aec4e8"):QColor("#4b668d");p->save();p->setRenderHint(QPainter::Antialiasing);p->setPen(Qt::NoPen);if(selected||hover){p->setBrush(selected?QColor("#326bc4"):dark?QColor("#243957"):QColor("#dde9fc"));p->drawRoundedRect(r,6,6);}auto icon=qvariant_cast<QIcon>(i.data(Qt::DecorationRole));auto pix=icon.pixmap(18,18);if(!pix.isNull()){QPainter tint(&pix);tint.setCompositionMode(QPainter::CompositionMode_SourceIn);tint.fillRect(pix.rect(),ink);tint.end();p->drawPixmap(r.left()+13,r.center().y()-9,pix);}p->setPen(ink);p->drawText(r.adjusted(43,0,-8,0),Qt::AlignVCenter,i.data().toString());p->restore();}
+};
+
+class OriginalElideLabel:public QLabel {
+ public:using QLabel::QLabel;
+ QSize minimumSizeHint()const override{return {0,22};}
+ QSize sizeHint()const override{return {120,22};}
+ protected:void paintEvent(QPaintEvent*)override{QPainter p(this);p.setFont(font());p.setPen(palette().color(QPalette::WindowText));p.drawText(rect(),Qt::AlignVCenter,fontMetrics().elidedText(text(),Qt::ElideRight,width()));}
+};
+static void originalRequestDelete(const QString&name,int row){if(row<0)return;QTimer::singleShot(0,qApp,[name,row](){if(QMessageBox::question(QApplication::activeWindow(),"목록에서 삭제","선택한 항목을 목록에서 제거할까요? 원본 파일은 유지됩니다.",QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes)originalPost("settingsDelete",QJsonArray{name,row});});}
+class OriginalReorderList:public QListWidget {
+ public:using QListWidget::QListWidget;
+ protected:
+ void dropEvent(QDropEvent*e)override{QSignalBlocker blocker(this);QListWidget::dropEvent(e);if(!e->isAccepted())return;QJsonArray order;for(int i=0;i<count();++i)order.append(item(i)->data(Qt::UserRole+4).toInt());originalPost("settingsReorder",QJsonArray{objectName(),order,currentRow()});}
+ void keyPressEvent(QKeyEvent*e)override{if(e->key()==Qt::Key_Delete&&currentRow()>=0){originalRequestDelete(objectName(),currentRow());e->accept();}else QListWidget::keyPressEvent(e);}
 };

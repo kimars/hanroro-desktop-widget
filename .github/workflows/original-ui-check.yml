@@ -34,6 +34,15 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force build-rust/ui-check | Out-Null
           $env:QT_QUICK_BACKEND='software'
+          $profile="$env:GITHUB_WORKSPACE/build-rust/ui-check/profile"
+          New-Item -ItemType Directory -Force $profile | Out-Null
+          $slides=@()
+          foreach ($i in 1,2,3) {
+            $photo=Join-Path $profile ((('e82f1892' * 8)+"-$i.jpg"))
+            Copy-Item "assets/photos/photo$i.jpg" $photo
+            $slides+=@{path=$photo;seconds=30}
+          }
+          @{version=5;runtime='rust';originalUiRestored=$true;wallpaperSlides=$slides} | ConvertTo-Json -Depth 8 | Set-Content "$profile/settings.json" -Encoding utf8NoBOM
           foreach ($page in 0,1,2,3,4,5,6,7,8,9) {
             $path = Join-Path (Get-Location) "build-rust/ui-check/settings-$page.png"
             $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section',"$page",'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru -WorkingDirectory $env:GITHUB_WORKSPACE -RedirectStandardOutput "$path.stdout.log" -RedirectStandardError "$path.stderr.log"
@@ -57,6 +66,20 @@ jobs:
               throw "Original settings page $page failed; exit=$($p.ExitCode)"
             }
           }
+          foreach ($scale in '1.25','1.5') {
+            $env:QT_SCALE_FACTOR=$scale
+            foreach ($font in 'round','clean','soft') {
+              $scaled="$env:GITHUB_WORKSPACE/build-rust/ui-check/scaled-$scale-$font"
+              New-Item -ItemType Directory -Force $scaled | Out-Null
+              @{version=5;runtime='rust';originalUiRestored=$true;wallpaperSlides=$slides;fontPreset=$font} | ConvertTo-Json -Depth 8 | Set-Content "$scaled/settings.json" -Encoding utf8NoBOM
+              foreach ($page in 1,2,4) {
+                $path=Join-Path (Get-Location) "build-rust/ui-check/scale-$scale-$font-$page.png"
+                $p=Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render-settings',$path,'--section',"$page",'--data-dir',$scaled) -PassThru
+                if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw "Scaled settings failed: $scale/$font/$page" }
+              }
+            }
+          }
+          Remove-Item Env:QT_SCALE_FACTOR
           $dark="$env:GITHUB_WORKSPACE/build-rust/ui-check/dark-profile"
           New-Item -ItemType Directory -Force $dark | Out-Null
           @{version=5;runtime='rust';originalUiRestored=$true;theme='night'} | ConvertTo-Json | Set-Content "$dark/settings.json" -Encoding utf8NoBOM

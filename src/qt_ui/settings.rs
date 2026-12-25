@@ -9,6 +9,7 @@ pub struct SettingsAdapter {
     pub link_icon: String,
     pub event_attachment: String,
     pub last_sync: Instant,
+    pub removed: Option<(String, usize, Value)>,
     pub apps_result: std::sync::Arc<std::sync::Mutex<Option<Value>>>,
 }
 impl SettingsAdapter {
@@ -21,6 +22,7 @@ impl SettingsAdapter {
             link_icon: String::new(),
             event_attachment: String::new(),
             last_sync: Instant::now() - Duration::from_secs(5),
+            removed: None,
             apps_result: Default::default(),
         }
     }
@@ -180,6 +182,24 @@ impl SettingsAdapter {
         Ok(())
     }
     fn reply(&mut self, b: &mut QtBridge, name: &str, args: Vec<Value>) {
+        if name == "settingsReorder" {
+            let key=match args.first().and_then(Value::as_str) {Some("original_930")=>"wallpaperSlides",Some("original_422")=>"links",_=>return};
+            let c=b.controller.as_mut().unwrap();
+            if let Some(order)=args.get(1).and_then(Value::as_array) {
+                if let Some(rows)=reordered(&c.store.array(key),order) {c.store.data[key]=json!(rows);c.mark();if key=="links" {self.link_row=args.get(2).and_then(Value::as_i64).unwrap_or(-1) as i32;}}
+            }
+            return;
+        }
+        if name == "settingsDelete" {
+            let list=args.first().and_then(Value::as_str).unwrap_or("");
+            let (target,command)=match list {"original_930"=>("wallpaper_list","remove_wallpaper"),"original_422"=>("link_list","delete_link"),_=>return};
+            self.set(b,target,args.get(1).cloned().unwrap_or(json!(-1)));
+            self.panel_action(b,command,vec![],&Value::Null);return;
+        }
+        if name == "settingsUndo" {
+            if let Some((key,index,item))=self.removed.take() {let c=b.controller.as_mut().unwrap();let rows=c.store.data[&key].as_array_mut().unwrap();rows.insert(index.min(rows.len()),item);c.mark();}
+            return;
+        }
         if name == "settingsWallpaperDuration" {
             if let (Some(index), Some(seconds)) = (
                 args.first().and_then(Value::as_u64),
@@ -392,7 +412,7 @@ impl SettingsAdapter {
                 )),
             ),
             ("now_title", music["title"].clone()),
-            ("now_artist", music["artist"].clone()),
+            ("now_artist", json!(clean_metadata(music["artist"].as_str().unwrap_or("")))),
             (
                 "media_status",
                 json!(if !c.media.error.is_empty() {
@@ -400,7 +420,7 @@ impl SettingsAdapter {
                 } else if c.media.source.is_empty() {
                     "음악 앱에서 먼저 재생하세요.".into()
                 } else {
-                    c.media.source_name.clone()
+                    format!("연결됨 · {}",c.media.source_name)
                 }),
             ),
             (
@@ -453,7 +473,7 @@ impl SettingsAdapter {
         }
         let tasks:Vec<_>=c.store.array("tasks").iter().map(|t|json!({"text":format!("{}{}",if t["done"]==true{"완료 · "}else{""},t["title"].as_str().or(t["text"].as_str()).unwrap_or("할 일"))})).collect();
         let events:Vec<_>=c.store.array("events").iter().map(|e|json!({"text":format!("{}  {}",e["date"].as_str().unwrap_or(""),e["title"].as_str().unwrap_or(""))})).collect();
-        let slides:Vec<_>=c.store.array("wallpaperSlides").iter().map(|r|json!({"path":r["path"],"seconds":r["seconds"],"text":std::path::Path::new(r["path"].as_str().unwrap_or("")).file_name().unwrap_or_default().to_string_lossy()})).collect();
+        let slides:Vec<_>=c.store.array("wallpaperSlides").iter().enumerate().map(|(i,r)|json!({"path":r["path"],"seconds":r["seconds"],"text":format!("사진 {}",i+1),"tooltip":r["path"]})).collect();
         let links:Vec<_>=c.store.array("links").iter().map(|r|{let target=r["target"].as_str().unwrap_or("");let glyph=r["glyph"].as_str().filter(|x|!x.is_empty()).unwrap_or("app");let icon=r["icon"].as_str().filter(|x|!x.is_empty()).map(str::to_owned).unwrap_or_else(||c.assets.join("icons/dark").join(format!("{glyph}.svg")).to_string_lossy().into());json!({"text":r["title"],"data":if target.starts_with("http"){"웹사이트"}else if target.starts_with("app:"){"앱"}else if target.starts_with("action:")||target.starts_with("special:"){"기능"}else{"파일 · 폴더"},"icon":icon,"tooltip":target})}).collect();
         for (name, rows) in [
             ("tasks", tasks),
@@ -465,6 +485,18 @@ impl SettingsAdapter {
         }
         let title = self.text(b, "link_title");
         let target = self.text(b, "link_target");
+        ops.push(json!({"op":"visible","name":"undo_remove","value":self.removed.is_some()}));
+        ops.push(json!({"op":"set","name":"link_feedback","value":if title.trim().is_empty(){"이름을 입력하세요."}else if target.trim().is_empty(){match self.link_mode {0=>"앱을 먼저 선택하세요.",1=>"웹사이트 주소를 입력하세요.",2=>"파일 또는 폴더를 선택하세요.",_=>"실행할 기능을 선택하세요."}}else if self.link_row<0{"새 바로가기를 추가할 준비가 됐습니다."}else{"선택한 바로가기를 편집 중입니다."}}));
+        ops.push(json!({"op":"set","name":"link_save","value":if self.link_row<0{"추가"}else{"저장"}}));
+        for key in ["clock","player","hanroro","memo","calendar","dock","system","focus"] {
+            let enabled=d["widgets"][key]["visible"]==true;
+            for prefix in ["widget_spins","color_buttons"] {ops.push(json!({"op":"enabled","name":format!("{prefix}.{key}"),"value":enabled}));}
+            let color=d["widgets"][key]["color"].as_str().filter(|s|!s.is_empty()).or(d["widgetColor"].as_str()).unwrap_or("#FFFFFF");
+            ops.push(json!({"op":"swatch","name":format!("color_buttons.{key}"),"value":color}));
+        }
+        for name in ["original_924","original_926","original_928"] {ops.push(json!({"op":"enabled","name":name,"value":self.row(b,"wallpaper_list")<c.store.array("wallpaperSlides").len()}));}
+        for name in ["original_434","original_436","original_438"] {ops.push(json!({"op":"enabled","name":name,"value":self.row(b,"link_list")<c.store.array("links").len()}));}
+
         ops.push(json!({"op":"set","name":"link_preview_title","value":if title.trim().is_empty(){"새 버튼"}else{title.trim()}}));
         ops.push(json!({"op":"set","name":"link_preview_type","value":if target.starts_with("http"){"웹사이트"}else if target.starts_with("app:"){"앱"}else if target.starts_with("action:")||target.starts_with("special:"){"기능"}else if target.is_empty(){""}else{"파일 · 폴더"}}));
         let icon = if self.link_icon.is_empty() {
@@ -588,6 +620,7 @@ impl SettingsAdapter {
         .replace("@ASSETS@", &c.assets.to_string_lossy().replace('\\', "/"));
         ops.push(json!({"op":"style","dark":dark,"value":css}));
         self.op(b, json!({"op":"batch","items":ops}));
+        self.op(b,json!({"op":"mediaIcons","playing":music["playing"],"source":c.media.source_name}));
     }
     pub fn event(&mut self, b: &mut QtBridge, args: Vec<Value>) -> Value {
         let sender = args.first().and_then(Value::as_str).unwrap_or("");
@@ -778,7 +811,7 @@ impl SettingsAdapter {
                 let c = b.controller.as_mut().unwrap();
                 let rows = c.store.data["wallpaperSlides"].as_array_mut().unwrap();
                 if row < rows.len() {
-                    rows.remove(row);
+                    self.removed=Some(("wallpaperSlides".into(),row,rows.remove(row)));
                     c.mark();
                 }
             }
@@ -849,7 +882,7 @@ impl SettingsAdapter {
                 let c = b.controller.as_mut().unwrap();
                 let rows = c.store.data["links"].as_array_mut().unwrap();
                 if row < rows.len() {
-                    rows.remove(row);
+                    self.removed=Some(("links".into(),row,rows.remove(row)));
                     c.mark();
                 }
                 self.panel_action(b, "new_link", vec![], extra);
@@ -1084,4 +1117,18 @@ pub fn reply(b: &mut QtBridge, name: &str, args: Vec<Value>) -> Value {
     pane.sync(b, true);
     b.panel = Some(pane);
     Value::Null
+}
+
+fn reordered(rows: &[Value], order: &[Value]) -> Option<Vec<Value>> {
+    if rows.len()!=order.len(){return None;}
+    let mut seen=vec![false;rows.len()];let mut output=Vec::with_capacity(rows.len());
+    for value in order {let i=value.as_u64()? as usize;if i>=rows.len()||seen[i]{return None;}seen[i]=true;output.push(rows[i].clone());}Some(output)
+}
+fn clean_metadata(value:&str)->String {
+    value.split(" — ").filter(|part| !matches!(part.trim().to_ascii_lowercase().as_str(),"n/a"|"unknown"|"null"|"none"|"")).collect::<Vec<_>>().join(" — ")
+}
+#[cfg(test)]mod ux_tests {
+ use super::*;
+ #[test]fn reorder_requires_a_complete_permutation(){let rows=vec![json!("a"),json!("b"),json!("c")];assert_eq!(reordered(&rows,&[json!(2),json!(0),json!(1)]),Some(vec![json!("c"),json!("a"),json!("b")]));for bad in [vec![json!(0)],vec![json!(0),json!(0),json!(1)],vec![json!(0),json!(1),json!(3)]]{assert!(reordered(&rows,&bad).is_none());}}
+ #[test]fn missing_metadata_is_hidden(){assert_eq!(clean_metadata("솔루션스 — N/A"),"솔루션스");assert_eq!(clean_metadata("N/A"),"");assert_eq!(clean_metadata("HANRORO — Home"),"HANRORO — Home");}
 }

@@ -669,69 +669,8 @@
     "original_485": {
       "_press_scale": 1.0
     },
-    "original_487": {
-      "filters": [],
-      "multiple": false,
-      "callback": {
-        "name": "set_link_paths",
-        "owner": {
-          "object": "original_0"
-        },
-        "names": [
-          "link_target",
-          "setText",
-          "link_title",
-          "Path",
-          "stem",
-          "link_glyph",
-          "setCurrentText",
-          "update_link_preview"
-        ],
-        "file": "panels.py",
-        "line": 411,
-        "vars": {},
-        "defaults": null,
-        "constants": [
-          null,
-          0,
-          "app"
-        ]
-      }
-    },
     "original_496": {
       "_press_scale": 1.0
-    },
-    "original_498": {
-      "filters": [
-        ".exe",
-        ".lnk"
-      ],
-      "multiple": false,
-      "callback": {
-        "name": "set_link_paths",
-        "owner": {
-          "object": "original_0"
-        },
-        "names": [
-          "link_target",
-          "setText",
-          "link_title",
-          "Path",
-          "stem",
-          "link_glyph",
-          "setCurrentText",
-          "update_link_preview"
-        ],
-        "file": "panels.py",
-        "line": 411,
-        "vars": {},
-        "defaults": null,
-        "constants": [
-          null,
-          0,
-          "app"
-        ]
-      }
     },
     "original_508": {
       "icon": "@ASSETS@/icons/dark/home.svg"
@@ -1104,9 +1043,6 @@
           "data": null
         }
       ]
-    },
-    "original_920": {
-      "_press_scale": 1.0
     },
     "original_922": {
       "_position": 0.0
