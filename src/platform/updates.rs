@@ -62,6 +62,8 @@ impl Updates {
                         "https://raw.githubusercontent.com/{}/main/update-feed.json",
                         crate::model::REPO
                     ))
+                    .query(&[("check",chrono::Utc::now().timestamp_millis().to_string())])
+                    .header(reqwest::header::CACHE_CONTROL,"no-cache")
                     .send()?
                     .error_for_status()?
                     .json()?;

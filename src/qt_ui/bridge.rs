@@ -500,10 +500,7 @@ impl QtBridge {
             self.backgroundPaused = c.paused;
             self.pausedChanged();
         }
-        if self.updateNoticeOnDesktop != c.desktop {
-            self.updateNoticeOnDesktop = c.desktop;
-            self.stateChanged();
-        }
+        if self.updateNoticeOnDesktop != c.desktop {self.updateNoticeOnDesktop=c.desktop;self.stateChanged();}
         let photo = QString::from(c.photo(0));
         if self.photo != photo {
             self.photo = photo;
@@ -514,6 +511,7 @@ impl QtBridge {
         if self.updateNotice != notice {
             self.updateNotice = notice;
             self.updateNoticeChanged();
+            if c.notice["visible"]==true && c.notice["demo"]!=true && c.notice["phase"]=="available" {native::runtime_op(&json!({"op":"updateToast","version":c.notice["version"],"autoInstall":c.store.flag("updatesAutoInstall")}));}
         }
         let features = json_to_map(&c.features());
         if self.features != features {
@@ -716,6 +714,16 @@ impl QtBridge {
                 }
                 settings::show(self, 0);
                 op(self, "theme", json!(false), false);
+                self.controller.as_mut().unwrap().desktop=true;
+                self.dispatch("previewUpdateNotice",vec![]);
+                let path=self.controller.as_ref().unwrap().store.directory.join("desktop-update-notice.png");
+                if native::runtime_op(&json!({"op":"noticeTest","path":path}))!=true {self.validation_errors.push("Desktop update announcement did not become visible".into());}
+                self.controller.as_mut().unwrap().desktop=false;
+            }
+            7 => {
+                if native::runtime_op(&json!({"op":"noticeVisible"}))!=true {self.validation_errors.push("Update notice is hidden in desktop layer".into());}
+                self.dispatch("dismissUpdateNotice",vec![]);
+                native::runtime_op(&json!({"op":"noticeTestEnd"}));
             }
             _ => {
                 let c = self.controller.as_mut().unwrap();
@@ -723,7 +731,7 @@ impl QtBridge {
                     self.validation_errors
                         .push("Theme switch did not restore appearance".into());
                 }
-                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"immediateScroll":true,"incrementalSettings":true,"autoInstallSynced":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"immediateScroll":true,"incrementalSettings":true,"autoInstallSynced":true,"desktopNoticeVisible":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
                 let _ = c.store.save();
                 let _ = std::fs::write(
                     c.store.directory.join("ui-interactions.json"),
@@ -735,7 +743,7 @@ impl QtBridge {
         }
         native::settings_op(
             self.get_cpp_object(),
-            &json!({"op":"later","method":"uiValidation","args":[stage+1],"delay":250}),
+            &json!({"op":"later","method":"uiValidation","args":[stage+1],"delay":if stage==6{900}else{250}}),
         );
     }
     pub(super) fn dispatch(&mut self, name: &str, args: Vec<Value>) -> Value {

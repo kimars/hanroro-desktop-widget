@@ -540,16 +540,14 @@ impl Controller {
     }
     #[cfg(windows)]
     fn poll_updates(&mut self) {
-        if self.store.flag("updatesAutoCheck")
-            && self.started.elapsed() > Duration::from_secs(5)
-            && self.last_update.elapsed() > Duration::from_secs(6 * 3600)
-        {
+        let (failed,busy)={let state=self.updates.state.lock().unwrap();(state.phase=="error",state.busy)};
+        if automatic_check_due(self.store.flag("updatesAutoCheck"),self.started.elapsed(),self.last_update.elapsed(),failed,busy) {
             self.last_update = Instant::now();
             self.updates.check();
         }
         let state = self.updates.state.lock().unwrap().clone();
         if let Some(feed) = &state.feed {
-            if self.notice["demo"] != true
+            if matches!(state.phase.as_str(),"available"|"downloading"|"ready") && self.notice["demo"] != true
                 && self.notice["version"] != feed.version
                 && !self.dismissed.contains(&feed.version)
             {
@@ -557,6 +555,7 @@ impl Controller {
                 self.notice_tick = Instant::now();
             }
         }
+        if state.phase=="current" && self.notice["demo"]!=true {self.notice["visible"]=json!(false);}
         if self.notice["visible"] == true && self.notice["demo"] != true {
             self.notice["progress"] = json!(state.progress);
             if state.phase == "downloading" || state.phase == "ready" || state.phase == "error" {
@@ -978,7 +977,9 @@ impl Controller {
             }
             "updatesCheck" => {
                 #[cfg(windows)]
-                self.updates.check();
+                let busy=self.updates.state.lock().unwrap().busy;
+                #[cfg(windows)]
+                if !busy {rearm_update_notice(&mut self.notice,&mut self.dismissed);self.last_update=Instant::now();self.updates.check();}
             }
             "updatesCancel" => {
                 #[cfg(windows)]
@@ -1115,3 +1116,7 @@ mod retired_feature_tests {
         assert_eq!(old["petPhoto"], "custom:0");
     }
 }
+
+fn automatic_check_due(enabled:bool,uptime:Duration,since_check:Duration,failed:bool,busy:bool)->bool{enabled&&!busy&&uptime>=Duration::from_secs(5)&&since_check>=Duration::from_secs(if failed{60}else{600})}
+fn rearm_update_notice(notice:&mut Value,dismissed:&mut Vec<String>){dismissed.clear();if notice["demo"]!=true{notice["visible"]=json!(false);notice["version"]=json!("");}}
+#[cfg(test)]mod update_notice_tests{use super::*;#[test]fn checks_startup_periodic_retry_and_busy(){let due=|on,up,since,err,busy|automatic_check_due(on,Duration::from_secs(up),Duration::from_secs(since),err,busy);assert!(!due(true,4,21601,false,false));assert!(due(true,5,21601,false,false));assert!(!due(true,60,599,false,false));assert!(due(true,600,600,false,false));assert!(due(true,60,60,true,false));assert!(!due(false,600,600,false,false));assert!(!due(true,600,600,false,true));}#[test]fn explicit_check_reopens_a_dismissed_version(){let mut notice=json!({"version":"9.0.0","visible":false,"demo":false});let mut dismissed=vec!["9.0.0".into()];rearm_update_notice(&mut notice,&mut dismissed);assert!(dismissed.is_empty());assert_eq!(notice["version"],"");assert_eq!(notice["visible"],false);}}
