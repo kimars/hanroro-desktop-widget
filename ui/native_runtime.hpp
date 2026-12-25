@@ -7,6 +7,7 @@
 #include "native_pet.hpp"
 #include "native_desktop.hpp"
 static QQuickWindow* originalWindow(){for(auto*w:QGuiApplication::allWindows())if(w->objectName()=="originalRoot")return qobject_cast<QQuickWindow*>(w);return nullptr;}
+static QQuickItem* originalVisibleNotice(QQuickItem*root){if(!root)return nullptr;if(root->objectName()=="updateAnnouncement"&&root->isVisible())return root;for(auto*child:root->childItems())if(auto*notice=originalVisibleNotice(child))return notice;return nullptr;}
 static QMediaPlayer* originalAlarm=nullptr;
 static QPointer<QQuickWindow> originalTransition;
 static void originalRetireTransition(){
@@ -32,8 +33,8 @@ static QJsonValue originalRuntime(const QJsonObject&r){
   for(auto row:QList<QPair<QString,QString>>{{"설정","settings"},{"업데이트 확인","trayUpdates"},{"배치 편집","toggleEdit"},{"바탕화면에 적용","desktopMode"},{"미리보기","previewMode"},{"",""},{"애니메이션 일시 정지","toggleBackground"},{"종료","quit"}}){if(row.first.isEmpty()){originalTrayMenu->addSeparator();continue;}auto*a=originalTrayMenu->addAction(row.first);QObject::connect(a,&QAction::triggered,a,[row](){originalPost(row.second,{});});}QObject::connect(originalTray,&QSystemTrayIcon::messageClicked,originalTray,[](){originalPost("trayUpdates",{});});originalTray->setContextMenu(originalTrayMenu);QObject::connect(originalTray,&QSystemTrayIcon::activated,originalTray,[](QSystemTrayIcon::ActivationReason reason){if(reason==QSystemTrayIcon::Trigger||reason==QSystemTrayIcon::DoubleClick)originalPost("settings",{});});originalTray->show();return true;
  }
  if(op=="updateToast"){QString version=r.value("version").toString();if(!originalTray||!originalTray->isVisible()||version.isEmpty())return false;if(originalNotifiedUpdate==version)return true;originalNotifiedUpdate=version;originalTray->showMessage("한로로 위젯 업데이트",version+" 버전을 사용할 수 있습니다."+(r.value("autoInstall").toBool()?" 자동 설치를 준비합니다.":" 눌러서 업데이트를 확인하세요."),QSystemTrayIcon::Information,12000);return true;}
- if(op=="noticeTest"&&w){w->setProperty("desktopActive",true);QString path=r.value("path").toString();QPointer<QQuickWindow> target=w;QTimer::singleShot(600,w,[target,path](){if(target)target->grabWindow().save(path);});auto*notice=w->findChild<QQuickItem*>("updateAnnouncement");return notice&&notice->isVisible();}
- if(op=="noticeVisible"&&w){auto*notice=w->findChild<QQuickItem*>("updateAnnouncement");return notice&&notice->isVisible()&&notice->opacity()>.9;}
+ if(op=="noticeTest"&&w){w->setProperty("desktopActive",true);QString path=r.value("path").toString();QPointer<QQuickWindow> target=w;QTimer::singleShot(600,w,[target,path](){if(target)target->grabWindow().save(path);});auto*notice=originalVisibleNotice(w->contentItem());return notice&&notice->isVisible();}
+ if(op=="noticeVisible"&&w){auto*notice=originalVisibleNotice(w->contentItem());return notice&&notice->isVisible()&&notice->opacity()>.9;}
  if(op=="noticeTestEnd"&&w){w->setProperty("desktopActive",false);return true;}
  if(op=="pet")return originalPetUpdate(r);
  if(op=="modal"){auto*focus=QApplication::focusWidget();return QApplication::activeModalWidget()!=nullptr||qobject_cast<QLineEdit*>(focus)||qobject_cast<QPlainTextEdit*>(focus)||qobject_cast<QTextEdit*>(focus);}
