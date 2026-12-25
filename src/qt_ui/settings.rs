@@ -367,6 +367,7 @@ impl SettingsAdapter {
             let args = binding["args"].as_array().unwrap();
             let value = match command {
                 "option" => Some(Self::inverse(&args[1], &d[args[0].as_str().unwrap_or("")])),
+                "panel:set_auto_install" => Some(d["updatesAutoInstall"].clone()),
                 "panel:visibility" => {
                     Some(d["widgets"][args[0].as_str().unwrap_or("")]["visible"].clone())
                 }
