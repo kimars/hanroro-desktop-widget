@@ -1,8 +1,8 @@
 {
+  "notes": "## 한로로 위젯 2.3.2\r\n\r\n- 설정 사이드바 상단의 큰 ‘한로로’ 제목을 제거했습니다.\r\n",
+  "version": "2.3.2",
   "repository": "kimars/hanroro-desktop-widget",
-  "size": 71227013,
-  "sha256": "1615ea453571f1c87a299ad74eb871b1725016baab037b2788b9ca6fa746fcf1",
-  "notes": "## 한로로 위젯 2.3.1\r\n\r\n- 설정 스크롤의 지연 애니메이션을 제거해 입력을 즉시 반영합니다.\r\n- 설정 미리보기의 반복 화면 캡처를 없애고 배치 정보로 그려 GPU 읽기와 메인 스레드 대기를 줄였습니다.\r\n- 변경되지 않은 설정 재적용과 Windows 테마 재적용을 줄였습니다.\r\n- 해시 파일명 표시와 사진 목록의 파일명 툴팁을 제거했습니다.\r\n- ‘실제 크기로 보기’ 버튼을 제거했습니다.\r\n- 자동 다운로드·설치를 기본으로 켭니다. 기존 설정에도 이번 한 번 적용하며, 이후 직접 끈 선택은 유지합니다.\r\n\r\n기존 사진·메모·위젯 배치는 유지합니다.\r\n",
-  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.3.1/HanroroWidget_Setup_x64.exe",
-  "version": "2.3.1"
+  "url": "https://github.com/kimars/hanroro-desktop-widget/releases/download/v2.3.2/HanroroWidget_Setup_x64.exe",
+  "sha256": "c066ab67e84db01b1f56a8d13ccc1839fbf749cf6d6b4d9c595eb398202fe2ee",
+  "size": 71224434
 }
