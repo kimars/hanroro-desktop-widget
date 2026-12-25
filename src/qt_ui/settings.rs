@@ -488,10 +488,12 @@ impl SettingsAdapter {
         ops.push(json!({"op":"visible","name":"undo_remove","value":self.removed.is_some()}));
         ops.push(json!({"op":"set","name":"link_feedback","value":if title.trim().is_empty(){"이름을 입력하세요."}else if target.trim().is_empty(){match self.link_mode {0=>"앱을 먼저 선택하세요.",1=>"웹사이트 주소를 입력하세요.",2=>"파일 또는 폴더를 선택하세요.",_=>"실행할 기능을 선택하세요."}}else if self.link_row<0{"새 바로가기를 추가할 준비가 됐습니다."}else{"선택한 바로가기를 편집 중입니다."}}));
         ops.push(json!({"op":"set","name":"link_save","value":if self.link_row<0{"추가"}else{"저장"}}));
+        ops.push(json!({"op":"set","name":"ui_163","value":if self.link_row<0{"새 바로가기"}else{"바로가기 편집"}}));
+        let appearance=c.appearance();
         for key in ["clock","player","hanroro","memo","calendar","dock","system","focus"] {
             let enabled=d["widgets"][key]["visible"]==true;
             for prefix in ["widget_spins","color_buttons"] {ops.push(json!({"op":"enabled","name":format!("{prefix}.{key}"),"value":enabled}));}
-            let color=d["widgets"][key]["color"].as_str().filter(|s|!s.is_empty()).or(d["widgetColor"].as_str()).unwrap_or("#FFFFFF");
+            let color=appearance[key]["solid"].as_str().unwrap_or("#FFFFFF");
             ops.push(json!({"op":"swatch","name":format!("color_buttons.{key}"),"value":color}));
         }
         for name in ["original_924","original_926","original_928"] {ops.push(json!({"op":"enabled","name":name,"value":self.row(b,"wallpaper_list")<c.store.array("wallpaperSlides").len()}));}
@@ -607,6 +609,8 @@ impl SettingsAdapter {
             json!({"op":"image","name":"now_cover","path":music["cover"],"width":140,"height":140}),
         );
         ops.push(json!({"op":"visible","name":"now_cover","value":music["cover"].as_str().is_some_and(|s|!s.is_empty())}));
+        ops.push(json!({"op":"font","family":match c.store.string("fontPreset").as_str(){"soft"=>"Jua","clean"=>if cfg!(windows){"Malgun Gothic"}else{"sans-serif"},_=>"NanumSquareRound"}}));
+        ops.push(json!({"op":"visible","name":"now_artist","value":!clean_metadata(music["artist"].as_str().unwrap_or("")).is_empty()}));
         let dark = d["theme"] == "night";
         let css = format!(
             "{}{}",
@@ -824,6 +828,7 @@ impl SettingsAdapter {
             }
             "new_link" => {
                 self.link_row = -1;
+                self.set(b,"link_list",json!(-1));
                 self.link_mode = 0;
                 self.op(b, json!({"op":"set","name":"target_stack","value":0}));
                 self.link_glyph = "home".into();

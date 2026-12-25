@@ -383,7 +383,7 @@ impl Controller {
         }
         d
     }
-    fn appearance(&self) -> Value {
+    pub(super) fn appearance(&self) -> Value {
         let mut out = json!({});
         let night = self.store.string("theme") == "night";
         for (key, row) in self.store.data["widgets"].as_object().unwrap() {

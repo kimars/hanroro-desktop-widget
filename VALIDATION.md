@@ -16,3 +16,5 @@ The original-UI Windows workflow captures all ten settings pages and the origina
 The build fails if any required check fails. Apple Music account playback, long-term idle/resume and the user's GPU/audio device require observation on a signed-in user's PC; no account playback or speed improvement is inferred from identifier tests.
 
 Settings captures include the light and dark blue themes and the app-owned select popup. A migration test verifies removal of the built-in tee/furniture while retaining imported photographs.
+
+2.3 settings checks reset background/widget/shortcut scrolling after revisiting a page, reject sidebar overflow, verify wallpaper rows have no duplicate default text or overlapping filename/duration areas, search for clock controls, and verify percentage input reaches Rust as a scale. The Windows capture matrix includes 125% and 150% with all three font presets and long hashed wallpaper filenames. Reordering rejects incomplete or duplicate model indices; missing music metadata is hidden.

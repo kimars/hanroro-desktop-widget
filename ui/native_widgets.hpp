@@ -83,3 +83,9 @@ class OriginalReorderList:public QListWidget {
  void dropEvent(QDropEvent*e)override{QSignalBlocker blocker(this);QListWidget::dropEvent(e);if(!e->isAccepted())return;QJsonArray order;for(int i=0;i<count();++i)order.append(item(i)->data(Qt::UserRole+4).toInt());originalPost("settingsReorder",QJsonArray{objectName(),order,currentRow()});}
  void keyPressEvent(QKeyEvent*e)override{if(e->key()==Qt::Key_Delete&&currentRow()>=0){originalRequestDelete(objectName(),currentRow());e->accept();}else QListWidget::keyPressEvent(e);}
 };
+
+class OriginalResponsiveRow:public QWidget {
+ public:using QWidget::QWidget;
+ QSize minimumSizeHint()const override{return {0,32};}
+ protected:void resizeEvent(QResizeEvent*e)override{QWidget::resizeEvent(e);if(auto*box=qobject_cast<QBoxLayout*>(layout())){auto direction=width()<390?QBoxLayout::TopToBottom:QBoxLayout::LeftToRight;if(box->direction()!=direction){box->setDirection(direction);box->invalidate();updateGeometry();}}}
+};

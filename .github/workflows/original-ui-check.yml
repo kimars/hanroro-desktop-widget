@@ -95,6 +95,12 @@ jobs:
           $path = Join-Path (Get-Location) 'build-rust/ui-check/widgets.png' 
           $p = Start-Process target/debug/HanroroUiPreview.exe -ArgumentList @('--render',$path,'--data-dir',"$env:GITHUB_WORKSPACE/build-rust/ui-check/profile") -PassThru
           if (-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $path)) { throw 'Original QML rendering failed' }
+      - name: Upload settings screenshots before installer verification
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Settings-Screens
+          path: build-rust/ui-check/**
       - name: Install NSIS
         run: choco install nsis --no-progress -y
       - name: Verify packaged and installed original UI
