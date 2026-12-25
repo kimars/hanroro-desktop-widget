@@ -45,16 +45,6 @@
               <number>10</number>
             </property>
             <item>
-              <widget class="QLabel" name="ui_4">
-                <property name="legacyName" stdset="0">
-                  <string>brand</string>
-                </property>
-                <property name="text">
-                  <string>한로로</string>
-                </property>
-              </widget>
-            </item>
-            <item>
               <widget class="QLineEdit" name="settings_search">
                 <property name="placeholderText">
                   <string>설정 검색</string>
