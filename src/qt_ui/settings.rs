@@ -9,6 +9,7 @@ pub struct SettingsAdapter {
     pub link_icon: String,
     pub event_attachment: String,
     pub last_sync: Instant,
+    pub applied_ops: std::collections::HashMap<String,Value>,
     pub removed: Option<(String, usize, Value)>,
     pub apps_result: std::sync::Arc<std::sync::Mutex<Option<Value>>>,
 }
@@ -23,6 +24,7 @@ impl SettingsAdapter {
             event_attachment: String::new(),
             last_sync: Instant::now() - Duration::from_secs(5),
             removed: None,
+            applied_ops: Default::default(),
             apps_result: Default::default(),
         }
     }
@@ -365,6 +367,7 @@ impl SettingsAdapter {
             let args = binding["args"].as_array().unwrap();
             let value = match command {
                 "option" => Some(Self::inverse(&args[1], &d[args[0].as_str().unwrap_or("")])),
+                "panel:set_auto_install" => Some(d["updatesAutoInstall"].clone()),
                 "panel:visibility" => {
                     Some(d["widgets"][args[0].as_str().unwrap_or("")]["visible"].clone())
                 }
@@ -432,22 +435,8 @@ impl SettingsAdapter {
                 }),
             ),
             (
-                "background_name",
-                json!(
-                    std::path::Path::new(&if d["backgroundMode"]=="video" { c.store.string("videoBackground") } else { c.active_wallpaper() })
-                        .file_name()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                ),
-            ),
-            (
                 "alarm_file_name",
-                json!(
-                    std::path::Path::new(d["focusTimer"]["alarmFile"].as_str().unwrap_or(""))
-                        .file_name()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                ),
+                json!(if d["focusTimer"]["alarmFile"].as_str().is_some_and(|p|!p.is_empty()){ "선택한 알람 파일" }else{ "" }),
             ),
             (
                 "link_count",
@@ -473,7 +462,7 @@ impl SettingsAdapter {
         }
         let tasks:Vec<_>=c.store.array("tasks").iter().map(|t|json!({"text":format!("{}{}",if t["done"]==true{"완료 · "}else{""},t["title"].as_str().or(t["text"].as_str()).unwrap_or("할 일"))})).collect();
         let events:Vec<_>=c.store.array("events").iter().map(|e|json!({"text":format!("{}  {}",e["date"].as_str().unwrap_or(""),e["title"].as_str().unwrap_or(""))})).collect();
-        let slides:Vec<_>=c.store.array("wallpaperSlides").iter().enumerate().map(|(i,r)|json!({"path":r["path"],"seconds":r["seconds"],"text":format!("사진 {}",i+1),"tooltip":r["path"]})).collect();
+        let slides:Vec<_>=c.store.array("wallpaperSlides").iter().enumerate().map(|(i,r)|json!({"path":r["path"],"seconds":r["seconds"],"text":format!("사진 {}",i+1),"tooltip":format!("사진 {}",i+1)})).collect();
         let links:Vec<_>=c.store.array("links").iter().map(|r|{let target=r["target"].as_str().unwrap_or("");let glyph=r["glyph"].as_str().filter(|x|!x.is_empty()).unwrap_or("app");let icon=r["icon"].as_str().filter(|x|!x.is_empty()).map(str::to_owned).unwrap_or_else(||c.assets.join("icons/dark").join(format!("{glyph}.svg")).to_string_lossy().into());json!({"text":r["title"],"data":if target.starts_with("http"){"웹사이트"}else if target.starts_with("app:"){"앱"}else if target.starts_with("action:")||target.starts_with("special:"){"기능"}else{"파일 · 폴더"},"icon":icon,"tooltip":target})}).collect();
         for (name, rows) in [
             ("tasks", tasks),
@@ -574,8 +563,8 @@ impl SettingsAdapter {
             json!({"text":"코트","data":"coat"}),
         ];
         if !c.store.array("petPhotos").is_empty() { looks.push(json!({"text":"자동 전환","data":"auto"})); }
-        for (i, p) in c.store.array("petPhotos").iter().enumerate() {
-            looks.push(json!({"text":std::path::Path::new(p.as_str().unwrap_or("")).file_stem().unwrap_or_default().to_string_lossy(),"data":format!("custom:{i}")}));
+        for (i, _) in c.store.array("petPhotos").iter().enumerate() {
+            looks.push(json!({"text":format!("내 사진 {}",i+1),"data":format!("custom:{i}")}));
         }
         ops.push(json!({"op":"visible","name":"pet_look","value":looks.len()>1}));
         ops.push(json!({"op":"visible","name":"pet_remove","value":c.store.string("petPhoto").starts_with("custom:")}));
@@ -624,8 +613,11 @@ impl SettingsAdapter {
         )
         .replace("@ASSETS@", &c.assets.to_string_lossy().replace('\\', "/"));
         ops.push(json!({"op":"style","dark":dark,"value":css}));
-        self.op(b, json!({"op":"batch","items":ops}));
-        self.op(b,json!({"op":"mediaIcons","playing":music["playing"],"source":c.media.source_name}));
+        let specs:Vec<_>=crate::model::widget_specs().iter().map(|(key,title,_,size)|json!({"key":key,"title":title,"width":size[0],"height":size[1]})).collect();
+        ops.push(json!({"op":"desktopPreview","name":"desktop_preview","value":{"widgets":d["widgets"],"appearance":appearance,"specs":specs,"background":c.active_wallpaper(),"fit":d["wallpaperFit"],"dim":d["dim"],"opacity":d["widgetOpacity"],"clock":c.store.clock(chrono::Local::now())}}));
+        ops.push(json!({"op":"mediaIcons","playing":music["playing"],"source":c.media.source_name,"dark":dark}));
+        retain_changed_ops(&mut self.applied_ops,&mut ops);
+        if !ops.is_empty(){self.op(b, json!({"op":"batch","items":ops}));}
     }
     pub fn event(&mut self, b: &mut QtBridge, args: Vec<Value>) -> Value {
         let sender = args.first().and_then(Value::as_str).unwrap_or("");
@@ -1138,3 +1130,6 @@ fn clean_metadata(value:&str)->String {
  #[test]fn reorder_requires_a_complete_permutation(){let rows=vec![json!("a"),json!("b"),json!("c")];assert_eq!(reordered(&rows,&[json!(2),json!(0),json!(1)]),Some(vec![json!("c"),json!("a"),json!("b")]));for bad in [vec![json!(0)],vec![json!(0),json!(0),json!(1)],vec![json!(0),json!(1),json!(3)]]{assert!(reordered(&rows,&bad).is_none());}}
  #[test]fn missing_metadata_is_hidden(){assert_eq!(clean_metadata("솔루션스 — N/A"),"솔루션스");assert_eq!(clean_metadata("N/A"),"");assert_eq!(clean_metadata("HANRORO — Home"),"HANRORO — Home");}
 }
+
+fn retain_changed_ops(cache:&mut std::collections::HashMap<String,Value>,ops:&mut Vec<Value>){ops.retain(|op|{let key=format!("{}:{}:{}",op["op"].as_str().unwrap_or(""),op["name"].as_str().unwrap_or(""),op["property"].as_str().unwrap_or(""));if cache.get(&key)==Some(op){false}else{cache.insert(key,op.clone());true}});}
+#[cfg(test)]mod incremental_tests {use super::*;#[test]fn unchanged_settings_do_not_reenter_qt(){let mut cache=Default::default();let mut first=vec![json!({"op":"style","dark":false,"value":"css"}),json!({"op":"set","name":"clock","value":"12:00"})];retain_changed_ops(&mut cache,&mut first);assert_eq!(first.len(),2);let mut unchanged=first.clone();retain_changed_ops(&mut cache,&mut unchanged);assert!(unchanged.is_empty());let mut changed=vec![first[0].clone(),json!({"op":"set","name":"clock","value":"12:01"})];retain_changed_ops(&mut cache,&mut changed);assert_eq!(changed.len(),1);assert_eq!(changed[0]["value"],"12:01");}}

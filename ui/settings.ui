@@ -875,19 +875,6 @@
                                     </widget>
                                   </item>
                                   <item>
-                                    <widget class="QLabel" name="original_881">
-                                      <property name="text">
-                                        <string>기본 배경</string>
-                                      </property>
-                                      <property name="cursor">
-                                        <cursorShape>ArrowCursor</cursorShape>
-                                      </property>
-                                      <property name="legacyName" stdset="0">
-                                        <string>sub</string>
-                                      </property>
-                                    </widget>
-                                  </item>
-                                  <item>
                                     <widget class="QWidget" name="image_options">
                                       <layout class="QVBoxLayout" name="layout_61">
                                         <property name="leftMargin">
@@ -5011,7 +4998,7 @@
                                 <item>
                                   <widget class="QLabel" name="ux_24">
                                     <property name="text">
-                                      <string>실시간 미리보기</string>
+                                      <string>배치 미리보기</string>
                                     </property>
                                     <property name="legacyName" stdset="0">
                                       <string>cardTitle</string>
@@ -5022,7 +5009,7 @@
                                   </widget>
                                 </item>
                                 <item>
-                                  <widget class="AspectPreview" name="desktop_preview">
+                                  <widget class="DesktopPreview" name="desktop_preview">
                                     <property name="minimumSize">
                                       <size>
                                         <width>180</width>
@@ -5047,13 +5034,6 @@
                                     </property>
                                     <property name="wordWrap">
                                       <bool>true</bool>
-                                    </property>
-                                  </widget>
-                                </item>
-                                <item>
-                                  <widget class="AnimatedButton" name="desktop_preview_open">
-                                    <property name="text">
-                                      <string>실제 크기로 보기</string>
                                     </property>
                                   </widget>
                                 </item>

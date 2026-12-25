@@ -203,8 +203,9 @@
   "decorations": [],
   "audioReactive": true,
   "updatesAutoCheck": true,
-  "updatesAutoInstall": false,
+  "updatesAutoInstall": true,
   "widgetColor": "",
   "accentColor": "#edb8b4",
-  "widgetOpacity": 0.9
+  "widgetOpacity": 0.9,
+  "autoInstallDefaultApplied": true
 }

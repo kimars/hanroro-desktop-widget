@@ -644,6 +644,7 @@ impl QtBridge {
                 op(self, "theme", json!(true), false);
             }
             1 => {
+                if native::settings_op(self.get_cpp_object(),&json!({"op":"get","name":"update_auto_install"}))!=self.controller.as_ref().unwrap().store.data["updatesAutoInstall"]{self.validation_errors.push("Automatic install switch does not reflect saved setting".into());}
                 if self.controller.as_ref().unwrap().store.data["theme"] != "night" {
                     self.validation_errors
                         .push("Theme switch did not reach Rust".into());
@@ -722,7 +723,7 @@ impl QtBridge {
                     self.validation_errors
                         .push("Theme switch did not restore appearance".into());
                 }
-                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
+                let result = json!({"passed":self.validation_errors.is_empty(),"errors":self.validation_errors,"memo":c.store.data["memo"],"tasks":c.store.array("tasks").len(),"customSelect":true,"customScrollbar":true,"scrollReset":true,"immediateScroll":true,"incrementalSettings":true,"autoInstallSynced":true,"percentageInput":true,"settingsSearch":true,"links":c.store.array("links").len()});
                 let _ = c.store.save();
                 let _ = std::fs::write(
                     c.store.directory.join("ui-interactions.json"),

@@ -25,12 +25,11 @@ class OriginalScrollBar:public QScrollBar {
 };
 static void originalScrollBars(QAbstractScrollArea*w){if(!dynamic_cast<OriginalScrollBar*>(w->verticalScrollBar()))w->setVerticalScrollBar(new OriginalScrollBar(Qt::Vertical,w));if(!dynamic_cast<OriginalScrollBar*>(w->horizontalScrollBar()))w->setHorizontalScrollBar(new OriginalScrollBar(Qt::Horizontal,w));}
 class OriginalScrollArea:public QScrollArea {
- QVariantAnimation movement_;
  public:
- explicit OriginalScrollArea(QWidget*p=nullptr):QScrollArea(p){originalScrollBars(this);QObject::connect(verticalScrollBar(),&QScrollBar::sliderPressed,this,[this](){movement_.stop();});movement_.setDuration(140);movement_.setEasingCurve(QEasingCurve::OutCubic);QObject::connect(&movement_,&QVariantAnimation::valueChanged,this,[this](const QVariant&v){verticalScrollBar()->setValue(v.toInt());});}
- void resetToTop(){movement_.stop();verticalScrollBar()->setValue(0);horizontalScrollBar()->setValue(0);}
+ explicit OriginalScrollArea(QWidget*p=nullptr):QScrollArea(p){originalScrollBars(this);}
+ void resetToTop(){verticalScrollBar()->setValue(0);horizontalScrollBar()->setValue(0);}
  protected:
- void wheelEvent(QWheelEvent*e)override{auto*b=verticalScrollBar();int delta=!e->pixelDelta().isNull()?e->pixelDelta().y():qRound(e->angleDelta().y()/120.0*72);if(!delta||b->maximum()<=b->minimum()){e->ignore();return;}int base=movement_.state()==QAbstractAnimation::Running?movement_.endValue().toInt():b->value();int target=std::clamp(base-delta,b->minimum(),b->maximum());if(target==b->value()){e->ignore();return;}movement_.stop();if(!e->pixelDelta().isNull())b->setValue(target);else{movement_.setStartValue(b->value());movement_.setEndValue(target);movement_.start();}e->accept();}
+ void wheelEvent(QWheelEvent*e)override{auto*b=verticalScrollBar();int delta=!e->pixelDelta().isNull()?e->pixelDelta().y():qRound(e->angleDelta().y()/120.0*72);int target=std::clamp(b->value()-delta,b->minimum(),b->maximum());if(!delta||target==b->value()){e->ignore();return;}b->setValue(target);e->accept();}
 };
 class OriginalOptionDelegate:public QStyledItemDelegate {
  public:using QStyledItemDelegate::QStyledItemDelegate;
@@ -88,4 +87,17 @@ class OriginalResponsiveRow:public QWidget {
  public:using QWidget::QWidget;
  QSize minimumSizeHint()const override{return {0,32};}
  protected:void resizeEvent(QResizeEvent*e)override{QWidget::resizeEvent(e);if(auto*box=qobject_cast<QBoxLayout*>(layout())){auto direction=width()<390?QBoxLayout::TopToBottom:QBoxLayout::LeftToRight;if(box->direction()!=direction){box->setDirection(direction);setMinimumHeight(direction==QBoxLayout::TopToBottom?78:36);box->invalidate();updateGeometry();}}}
+};
+
+// A lightweight layout preview: no Qt Quick frame capture or GPU readback.
+class OriginalDesktopPreview:public QWidget {
+ QJsonObject model_;QPixmap photo_;QString path_;
+ public:using QWidget::QWidget;
+ void sync(const QJsonObject&model){if(model_==model)return;model_=model;QString path=model.value("background").toString();if(path_!=path){path_=path;QImageReader reader(path);auto size=reader.size();if(size.isValid())reader.setScaledSize(size.scaled(800,450,Qt::KeepAspectRatio));photo_=QPixmap::fromImage(reader.read());}update();}
+ QSize sizeHint()const override{return {188,126};}
+ QSize minimumSizeHint()const override{return {0,80};}
+ protected:void paintEvent(QPaintEvent*)override{
+  QPainter p(this);p.setRenderHint(QPainter::Antialiasing);p.setRenderHint(QPainter::SmoothPixmapTransform);auto canvas=QSizeF(1600,900).scaled(QSizeF(width()-8,height()-8),Qt::KeepAspectRatio);QRectF frame((width()-canvas.width())/2,(height()-canvas.height())/2,canvas.width(),canvas.height());p.setClipRect(frame);p.fillRect(frame,QColor("#152439"));if(!photo_.isNull()){auto fit=model_.value("fit").toString()=="fit"?Qt::KeepAspectRatio:Qt::KeepAspectRatioByExpanding;QSizeF scaled=QSizeF(photo_.size()).scaled(frame.size(),fit);QRectF dest(frame.center().x()-scaled.width()/2,frame.center().y()-scaled.height()/2,scaled.width(),scaled.height());p.drawPixmap(dest,photo_,QRectF(photo_.rect()));}p.fillRect(frame,QColor(0,0,0,qRound(model_.value("dim").toDouble()*255)));p.translate(frame.topLeft());p.scale(canvas.width()/1600,canvas.height()/900);
+  auto widgets=model_.value("widgets").toObject(),appearance=model_.value("appearance").toObject();for(const auto&v:model_.value("specs").toArray()){auto spec=v.toObject();QString key=spec.value("key").toString();if(key=="photos"||key=="visualizer")continue;auto item=widgets.value(key).toObject();if(!item.value("visible").toBool())continue;auto colors=appearance.value(key).toObject();double scale=item.value("scale").toDouble(1);QRectF box(item.value("x").toDouble(),item.value("y").toDouble(),spec.value("width").toDouble()*scale,spec.value("height").toDouble()*scale);p.save();p.setPen(Qt::NoPen);QColor surface(colors.value("solid").toString());surface.setAlphaF(model_.value("opacity").toDouble(.9));if(key!="clock"){p.setBrush(surface);p.drawRoundedRect(box,20,20);}p.setPen(QColor(colors.value("ink").toString()));QFont font=this->font();font.setPixelSize(qRound((key=="clock"?84:25)*scale));p.setFont(font);p.drawText(box.adjusted(14,12,-10,-12),Qt::AlignLeft|Qt::AlignTop,key=="clock"?model_.value("clock").toString():spec.value("title").toString());p.restore();}
+ }
 };
