@@ -71,3 +71,5 @@ QPushButton[legacyName="disclosure"] {background:transparent;border:0;border-bot
 QWidget#settings_footer {border-top:1px solid #cdd8e7;}
 QWidget#widget_preview_panel {background:#edf2f9;border-radius:6px;}
 QListWidget::item {padding:4px;border-radius:4px;}
+
+QLineEdit:disabled {background:#e9eef5;color:#77869a;border-color:#d0dae8;}

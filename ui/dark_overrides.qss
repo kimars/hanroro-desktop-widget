@@ -41,3 +41,5 @@ QPushButton[legacyName="disclosure"] {background:transparent;color:#c7dcfa;borde
 QWidget#widget_preview_panel {background:#1b304a;}
 QWidget#settings_footer {border-color:#3d5575;}
 QPushButton:focus,QToolButton:focus,QLineEdit:focus,QPlainTextEdit:focus {border-color:#a4c8ff;}
+
+QLineEdit:disabled {background:#20324b;color:#869cb9;border-color:#344b69;}
