@@ -411,7 +411,7 @@ impl SettingsAdapter {
                     }
                 )),
             ),
-            ("now_title", music["title"].clone()),
+            ("now_title", json!(clean_metadata(music["title"].as_str().unwrap_or("")))),
             ("now_artist", json!(clean_metadata(music["artist"].as_str().unwrap_or("")))),
             (
                 "media_status",
@@ -610,6 +610,7 @@ impl SettingsAdapter {
         );
         ops.push(json!({"op":"visible","name":"now_cover","value":music["cover"].as_str().is_some_and(|s|!s.is_empty())}));
         ops.push(json!({"op":"font","family":match c.store.string("fontPreset").as_str(){"soft"=>"Jua","clean"=>if cfg!(windows){"Malgun Gothic"}else{"sans-serif"},_=>"NanumSquareRound"}}));
+        ops.push(json!({"op":"visible","name":"now_title","value":!clean_metadata(music["title"].as_str().unwrap_or("")).is_empty()}));
         ops.push(json!({"op":"visible","name":"now_artist","value":!clean_metadata(music["artist"].as_str().unwrap_or("")).is_empty()}));
         let dark = d["theme"] == "night";
         let css = format!(

@@ -4,7 +4,7 @@
 
 `HanroroUiPreview --exercise --data-dir <temporary-directory>` operates the real settings controls and records `ui-interactions.json`: theme switching, memo input, task creation, custom select menu clicks, smooth wheel scrolling, shortcut saving and appearance restoration. It changes the supplied test profile.
 
-The original-UI Windows workflow captures all ten settings pages and the original widget scene, then runs the same installer validation used for production:
+The settings Windows workflow captures all ten pages, the original widget scene, and scaled/font layouts. The production Windows workflow builds and verifies the actual installer before publishing:
 
 - Actual Qt/QML desktop startup and transparent-background pixels.
 - Windows media session enumeration, real CPU/RAM and metrics-worker recovery.

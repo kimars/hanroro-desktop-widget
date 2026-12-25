@@ -101,21 +101,3 @@ jobs:
         with:
           name: Settings-Screens
           path: build-rust/ui-check/**
-      - name: Install NSIS
-        run: choco install nsis --no-progress -y
-      - name: Verify packaged and installed original UI
-        shell: pwsh
-        run: ./distribution/rust/build.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Original-UI-Windows
-          path: |
-            build-rust/ui-check/**
-            build-rust/*.png
-            build-rust/probe/*.json
-            build-rust/probe/*.log
-            build-rust/probe/transitions/*.json
-            build-rust/probe/transitions/*.log
-            build-rust/recovery/*.log
-            release/*
